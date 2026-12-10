@@ -1,6 +1,6 @@
 // Auto-generated 24h Rolling Stream Timeline
 window.A23_TIMELINE = {
-  "updated_at": "2026-12-11 05:00:45",
+  "updated_at": "2026-12-11 06:00:47",
   "topics": [
     {
       "id": 0,
@@ -223,21 +223,6 @@ window.A23_TIMELINE = {
   ],
   "frame_count": 24,
   "frames": [
-    {
-      "timestamp": "2026-12-10 06:00",
-      "missing": false,
-      "total": 261,
-      "cluster_counts": [
-        37,
-        15,
-        12,
-        39,
-        36,
-        5,
-        5,
-        112
-      ]
-    },
     {
       "timestamp": "2026-12-10 07:00",
       "missing": false,
@@ -581,6 +566,21 @@ window.A23_TIMELINE = {
         2,
         5,
         121
+      ]
+    },
+    {
+      "timestamp": "2026-12-11 06:00",
+      "missing": false,
+      "total": 285,
+      "cluster_counts": [
+        45,
+        15,
+        16,
+        29,
+        56,
+        2,
+        5,
+        117
       ]
     }
   ]

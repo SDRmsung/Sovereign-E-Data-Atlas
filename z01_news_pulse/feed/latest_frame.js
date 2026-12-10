@@ -1,20 +1,20 @@
 // Auto-generated Zero-CORS Feed
 window.A23_FEED = {
-  "captured_at": "2026-12-10 16:00:41",
+  "captured_at": "2026-12-10 17:00:43",
   "date_key": "20261210",
   "source_mode": "live",
-  "total_articles": 291,
+  "total_articles": 289,
   "update_interval_min": 30,
   "region_counts": {
-    "tw": 118,
+    "tw": 116,
     "tech": 60,
     "intl": 113
   },
   "zh_stats": {
-    "orig": 55,
+    "orig": 54,
     "cache": 8,
     "ollama": 0,
-    "cut": 61,
+    "cut": 60,
     "none": 167,
     "model": null
   },
@@ -257,8 +257,164 @@ window.A23_FEED = {
   ],
   "articles": [
     {
+      "ts": "2026-12-10T08:45:19+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "東生華估明年自費占比5成　拚2030年營收翻倍",
+      "url": "https://www.cna.com.tw/news/afe/202612100220.aspx",
+      "cluster_id": 7,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "東生華估明年自費占比5成　拚2030年營收翻倍",
+      "zh_by": "orig"
+    },
+    {
+      "ts": "2026-12-10T08:45:17+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "65行員涉收取地政士回扣　金管會開罰15家銀行共3800萬",
+      "url": "https://www.cna.com.tw/news/afe/202612100219.aspx",
+      "cluster_id": 7,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "65行員涉收取地政士回扣　金管會開罰15家銀行共…",
+      "zh_by": "cut"
+    },
+    {
+      "ts": "2026-12-10T08:41:12+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "外資賣超83億元連5賣　減碼00981A、0050",
+      "url": "https://www.cna.com.tw/news/afe/202612100216.aspx",
+      "cluster_id": 3,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
+      "ts": "2026-12-10T08:13:01+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "新光銀前主管配合詐團辦理授信　金管會開罰1000萬元",
+      "url": "https://www.cna.com.tw/news/afe/202612100211.aspx",
+      "cluster_id": 7,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "新光銀前主管配合詐團辦理授信　金管會開罰1000…",
+      "zh_by": "cut"
+    },
+    {
+      "ts": "2026-12-10T08:08:51+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "新台幣升0.8分　收33.008元",
+      "url": "https://www.cna.com.tw/news/afe/202612100206.aspx",
+      "cluster_id": 3,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "新台幣升0.8分　收33.008元",
+      "zh_by": "orig"
+    },
+    {
+      "ts": "2026-12-10T08:08:49+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "中鋼看好明年鋼市回溫　推減法經營聚焦高值鋼品",
+      "url": "https://www.cna.com.tw/news/afe/202612100205.aspx",
+      "cluster_id": 7,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "中鋼看好明年鋼市回溫　推減法經營聚焦高值鋼品",
+      "zh_by": "orig"
+    },
+    {
+      "ts": "2026-12-10T07:59:38+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "國泰世華銀行估Fed明年續升息　2028年釋寬鬆訊號",
+      "url": "https://www.cna.com.tw/news/afe/202612100200.aspx",
+      "cluster_id": 3,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "國泰世華銀行估Fed明年續升息　2028年釋寬鬆…",
+      "zh_by": "cut"
+    },
+    {
+      "ts": "2026-12-10T07:47:23+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "國際機構StartupBlink肯定　台灣獲譽全球AI機房",
+      "url": "https://www.cna.com.tw/news/afe/202612100193.aspx",
+      "cluster_id": 0,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "國際機構StartupBlink肯定　台灣獲譽全…",
+      "zh_by": "cut"
+    },
+    {
+      "ts": "2026-12-10T07:27:00+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "機械公會：11月出口值創新高　連22個月成長",
+      "url": "https://www.cna.com.tw/news/afe/202612100182.aspx",
+      "cluster_id": 7,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "機械公會：11月出口值創新高　連22個月成長",
+      "zh_by": "orig"
+    },
+    {
+      "ts": "2026-12-10T07:23:54+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "失智母照護費924萬列遺產扣除額　一審准列獲選最佳稅法判決",
+      "url": "https://www.cna.com.tw/news/afe/202612100179.aspx",
+      "cluster_id": 7,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "失智母照護費924萬列遺產扣除額　一審准列獲選最…",
+      "zh_by": "cut"
+    },
+    {
+      "ts": "2026-12-10T07:21:51+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "滙豐貿易調查：逾8成台灣企業成本壓力來自原物料與關稅",
+      "url": "https://www.cna.com.tw/news/afe/202612100178.aspx",
+      "cluster_id": 3,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "滙豐貿易調查：逾8成台灣企業成本壓力來自原物料與…",
+      "zh_by": "cut"
+    },
+    {
+      "ts": "2026-12-10T07:07:43+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "三大法人賣超台股74.92億元",
+      "url": "https://www.cna.com.tw/news/afe/202612100174.aspx",
+      "cluster_id": 3,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "三大法人賣超台股74.92億元",
+      "zh_by": "orig"
+    },
+    {
+      "ts": "2026-12-10T06:59:36+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "美國Fed一如預期升息1碼　日股收高",
+      "url": "https://www.cna.com.tw/news/afe/202612100171.aspx",
+      "cluster_id": 3,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "美國Fed一如預期升息1碼　日股收高",
+      "zh_by": "orig"
+    },
+    {
       "ts": "2026-12-10T06:55:30+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "AI需求助攻　亞銀上修台灣今年經濟成長率至12.8%冠亞太",
       "url": "https://www.cna.com.tw/news/afe/202612100168.aspx",
@@ -270,7 +426,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:52:26+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "榮昌11月營收創歷史次高　低軌衛星整合通訊系統量產",
       "url": "https://www.cna.com.tw/news/afe/202612100166.aspx",
@@ -282,7 +438,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:34:11+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "工具機公會：11月整機及零組件出口月增　市場需求回溫",
       "url": "https://www.cna.com.tw/news/afe/202612100159.aspx",
@@ -294,7 +450,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:09:58+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "12月電子期金融期齊漲",
       "url": "https://www.cna.com.tw/news/afe/202612100153.aspx",
@@ -306,7 +462,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:04:56+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "台股持續量縮反彈受限　39000點關卡得而復失",
       "url": "https://www.cna.com.tw/news/afe/202612100152.aspx",
@@ -318,7 +474,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:04:51+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "台北金融科技展18日登場　FinTechSpace秀3大成果",
       "url": "https://www.cna.com.tw/news/afe/202612100150.aspx",
@@ -330,7 +486,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:01:43+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "金融併購案再添一樁？中信金安泰銀：不予評論",
       "url": "https://www.cna.com.tw/news/afe/202612100146.aspx",
@@ -341,164 +497,32 @@ window.A23_FEED = {
       "zh_by": "orig"
     },
     {
-      "ts": "2026-12-10T06:00:29+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "ts": "2026-12-10T08:34:04+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
-      "title": "12月台股期指漲306點",
-      "url": "https://www.cna.com.tw/news/afe/202612100139.aspx",
-      "cluster_id": 3,
+      "title": "北韓發射不明飛行物　疑似連續兩天射彈",
+      "url": "https://www.cna.com.tw/news/aopl/202612100203.aspx",
+      "cluster_id": 4,
       "region": "tw",
       "paywall": null,
-      "title_zh": "12月台股期指漲306點",
+      "title_zh": "北韓發射不明飛行物　疑似連續兩天射彈",
       "zh_by": "orig"
     },
     {
-      "ts": "2026-12-10T05:56:22+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "ts": "2026-12-10T08:04:03+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
-      "title": "台積電11月營收5619億年增63.5%　創歷年同期新高",
-      "url": "https://www.cna.com.tw/news/afe/202612100136.aspx",
-      "cluster_id": 2,
+      "title": "AI衝擊真人劇  中國演員收入銳減日薪掉到3000元",
+      "url": "https://www.cna.com.tw/news/acn/202612100196.aspx",
+      "cluster_id": 0,
       "region": "tw",
       "paywall": null,
-      "title_zh": "台積電11月營收5619億年增63.5%　創歷年…",
+      "title_zh": "AI衝擊真人劇  中國演員收入銳減日薪掉到300…",
       "zh_by": "cut"
-    },
-    {
-      "ts": "2026-12-10T05:48:16+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "台股漲246.83點",
-      "url": "https://www.cna.com.tw/news/afe/202612100133.aspx",
-      "cluster_id": 3,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
-      "ts": "2026-12-10T05:42:06+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "台積電小跌5元　台股收漲246點39000點關卡得而復失",
-      "url": "https://www.cna.com.tw/news/afe/202612100128.aspx",
-      "cluster_id": 3,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "台積電小跌5元　台股收漲246點39000點關卡…",
-      "zh_by": "cut"
-    },
-    {
-      "ts": "2026-12-10T05:34:59+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "美國聯準會鷹式升息　中經院：台灣央行壓力增加",
-      "url": "https://www.cna.com.tw/news/afe/202612100125.aspx",
-      "cluster_id": 3,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "美國聯準會鷹式升息　中經院：台灣央行壓力增加",
-      "zh_by": "orig"
-    },
-    {
-      "ts": "2026-12-10T05:30:55+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "張忠謀談台灣供電疑慮　經部：未聽聞台積電反映水電問題",
-      "url": "https://www.cna.com.tw/news/afe/202612100123.aspx",
-      "cluster_id": 2,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "張忠謀談台灣供電疑慮　經部：未聽聞台積電反映水電…",
-      "zh_by": "cut"
-    },
-    {
-      "ts": "2026-12-10T05:19:44+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "技鋼算力中心啟用即近滿載　第2期擴建下週提前展開",
-      "url": "https://www.cna.com.tw/news/afe/202612100118.aspx",
-      "cluster_id": 2,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "技鋼算力中心啟用即近滿載　第2期擴建下週提前展開",
-      "zh_by": "orig"
-    },
-    {
-      "ts": "2026-12-10T04:38:19+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "軍工股起飛台船漢翔走強　華航領漲航空族群",
-      "url": "https://www.cna.com.tw/news/afe/202612100107.aspx",
-      "cluster_id": 7,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "軍工股起飛台船漢翔走強　華航領漲航空族群",
-      "zh_by": "orig"
-    },
-    {
-      "ts": "2026-12-10T04:04:41+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "新台幣午盤貶3.4分　暫收33.05元",
-      "url": "https://www.cna.com.tw/news/afe/202612100089.aspx",
-      "cluster_id": 3,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "新台幣午盤貶3.4分　暫收33.05元",
-      "zh_by": "orig"
-    },
-    {
-      "ts": "2026-12-10T03:55:32+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "央行示警代幣化金融潛在風險　將與金管會共促平台治理",
-      "url": "https://www.cna.com.tw/news/afe/202612100085.aspx",
-      "cluster_id": 3,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "央行示警代幣化金融潛在風險　將與金管會共促平台治理",
-      "zh_by": "orig"
-    },
-    {
-      "ts": "2026-12-10T03:55:30+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "本田公布新社長　相隔半世紀由40多歲人士掌舵",
-      "url": "https://www.cna.com.tw/news/aopl/202612100084.aspx",
-      "cluster_id": 7,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "本田公布新社長　相隔半世紀由40多歲人士掌舵",
-      "zh_by": "orig"
-    },
-    {
-      "ts": "2026-12-10T03:37:13+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "輝達重審台灣出貨　技嘉：嚴守合規、違規轉運將依法追究",
-      "url": "https://www.cna.com.tw/news/afe/202612100076.aspx",
-      "cluster_id": 2,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "輝達重審台灣出貨　技嘉：嚴守合規、違規轉運將依法…",
-      "zh_by": "cut"
-    },
-    {
-      "ts": "2026-12-10T03:23:07+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "財部更新CFC低稅負區參考名單　新增索馬利蘭",
-      "url": "https://www.cna.com.tw/news/afe/202612100073.aspx",
-      "cluster_id": 7,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "財部更新CFC低稅負區參考名單　新增索馬利蘭",
-      "zh_by": "orig"
     },
     {
       "ts": "2026-12-10T07:34:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "中國移民廚師梁傑財紐約遇害　表親：開餐廳夢想成空",
       "url": "https://www.cna.com.tw/news/aopl/202612100090.aspx",
@@ -510,7 +534,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T07:34:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "輝達：未見駭客掌握客戶員工資料　外洩資訊多來自供應商",
       "url": "https://www.cna.com.tw/news/aopl/202612100093.aspx",
@@ -522,7 +546,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T07:34:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "智慧眼鏡引隱私疑慮　新加坡：隨科技發展檢討監管制度",
       "url": "https://www.cna.com.tw/news/aopl/202612100169.aspx",
@@ -534,7 +558,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T07:04:03+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "AI攻擊美國失業救濟系統　至少7州被迫關閉網站",
       "url": "https://www.cna.com.tw/news/aopl/202612100086.aspx",
@@ -546,7 +570,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T07:04:03+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "澳洲兒少社媒禁令實施週年　當局坦言成效不彰將加強執法",
       "url": "https://www.cna.com.tw/news/aopl/202612100162.aspx",
@@ -558,7 +582,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T07:04:03+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "韓國司法史上首次大法院長遭彈劾   國會下午表決",
       "url": "https://www.cna.com.tw/news/aopl/202612100165.aspx",
@@ -570,7 +594,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:34:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "港人對新聞自由評分下跌　媒體批官方時更顧慮、經常自我審查",
       "url": "https://www.cna.com.tw/news/acn/202612100156.aspx",
@@ -582,7 +606,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:04:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "日本記者被俄法院裁定延押　向妻女喊話報平安",
       "url": "https://www.cna.com.tw/news/aopl/202612100121.aspx",
@@ -594,7 +618,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:04:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "南韓、美國深化核嚇阻合作　重申北韓無核化目標",
       "url": "https://www.cna.com.tw/news/aopl/202612100131.aspx",
@@ -606,7 +630,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:04:02+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "澤倫斯基未獲邀G20疑美對烏立場　盧比歐批忘恩負義",
       "url": "https://www.cna.com.tw/news/aopl/202612100102.aspx",
@@ -618,7 +642,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:04:02+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "哥倫比亞傳無人機攻擊　總統座機遇襲、另起攻擊釀3死12傷",
       "url": "https://www.cna.com.tw/news/aopl/202612100105.aspx",
@@ -630,7 +654,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T04:34:03+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "獨撐全家赴美打工卻遇害　紐約華裔按摩師遭假釋犯刺77刀身亡",
       "url": "https://www.cna.com.tw/news/aopl/202612100079.aspx",
@@ -642,7 +666,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T03:34:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "美國11月成屋銷售跌至16年低點　房貸利率逾7%壓抑買氣",
       "url": "https://www.cna.com.tw/news/aopl/202612100061.aspx",
@@ -654,7 +678,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T03:34:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "山東10多萬人冬天挨凍　為能源政績未保障供暖",
       "url": "https://www.cna.com.tw/news/acn/202612100062.aspx",
@@ -666,7 +690,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T03:34:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "迎接AI浪潮　阿里巴巴成立企業AI事業部",
       "url": "https://www.cna.com.tw/news/acn/202612100065.aspx",
@@ -678,7 +702,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T03:04:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "港媒：中國總理李強傳2027年1月訪英",
       "url": "https://www.cna.com.tw/news/acn/202612100049.aspx",
@@ -690,7 +714,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T03:04:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "AI晶片需求強勁 博通上調2027會計年度營收預測",
       "url": "https://www.cna.com.tw/news/aopl/202612100050.aspx",
@@ -702,7 +726,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T03:04:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "FBI局長突訪俄羅斯　美司法部長揭會談涉及網安與反恐",
       "url": "https://www.cna.com.tw/news/aopl/202612100052.aspx",
@@ -713,32 +737,20 @@ window.A23_FEED = {
       "zh_by": "cut"
     },
     {
-      "ts": "2026-12-10T03:04:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "詐嫌在台藏身5年　駐德代表投書籲國際刑警組織納台灣參與",
-      "url": "https://www.cna.com.tw/news/aopl/202612100053.aspx",
+      "ts": "2026-12-10T07:47:28+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "公視",
+      "title": "因應「廢非核家園」公投過關 政院修法改列溫室氣體淨零目標",
+      "url": "https://news.pts.org.tw/article/839434",
       "cluster_id": 7,
       "region": "tw",
       "paywall": null,
-      "title_zh": "詐嫌在台藏身5年　駐德代表投書籲國際刑警組織納台…",
+      "title_zh": "因應「廢非核家園」公投過關 政院修法改列溫室氣體…",
       "zh_by": "cut"
     },
     {
-      "ts": "2026-12-10T02:34:03+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "港媒：10人座低空電動小飛機可能改變大灣區出行格局",
-      "url": "https://www.cna.com.tw/news/acn/202612100043.aspx",
-      "cluster_id": 7,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "港媒：10人座低空電動小飛機可能改變大灣區出行格局",
-      "zh_by": "orig"
-    },
-    {
       "ts": "2026-12-10T06:36:08+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "揭露藏人幼童遭剝奪母語教育 嘉洛博士獲頒亞洲民主人權獎",
       "url": "https://news.pts.org.tw/article/839432",
@@ -750,7 +762,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:01:21+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "台美利差擴大、物價走高 學者估央行將升息抗通膨",
       "url": "https://news.pts.org.tw/article/839429",
@@ -762,7 +774,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:16:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "鄭麗文訪中申請補助 王義川提凍結民主基金會預算",
       "url": "https://news.pts.org.tw/article/839428",
@@ -774,7 +786,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:00:06+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "明年起教召改1年1召 朝野立委關切對民眾生活影響",
       "url": "https://news.pts.org.tw/article/839427",
@@ -786,7 +798,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:13:02+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "台北車站棋盤格區外禁坐躺臥 屢勸不聽最高罰7500元",
       "url": "https://news.pts.org.tw/article/839426",
@@ -798,7 +810,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:58:51+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "輝達季報揭審查台灣晶片交貨 坦言若違規恐遭重罰",
       "url": "https://news.pts.org.tw/article/839424",
@@ -810,7 +822,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:58:16+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "輝達財報揭調查輸台管制品 技嘉董座強調未接獲調查",
       "url": "https://news.pts.org.tw/article/839423",
@@ -822,7 +834,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:41:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "食用油漲價、供不應求 中央跨部會稽查41業者及盤商",
       "url": "https://news.pts.org.tw/article/839422",
@@ -834,7 +846,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:57:36+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "高雄曳引車撞機車釀1死 駕駛肇事逃逸遭逮",
       "url": "https://news.pts.org.tw/article/839420",
@@ -846,7 +858,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:18:29+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "近期發生多起勞資爭議 勞團赴經部抗議要求監督資方",
       "url": "https://news.pts.org.tw/article/839419",
@@ -858,7 +870,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:18:11+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "半年內共7名教師輕生 鄭英耀允2週內提初步報告",
       "url": "https://news.pts.org.tw/article/839418",
@@ -870,7 +882,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:17:38+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "高雄橋科出租住宅成移工宿舍 台糖：已協調4個月內遷出",
       "url": "https://news.pts.org.tw/article/839417",
@@ -882,7 +894,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:17:10+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "世界人權日民團赴政院抗議 籲政府勿讓台灣人權繼續倒退",
       "url": "https://news.pts.org.tw/article/839416",
@@ -894,7 +906,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:42:03+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "南投果農肖像遭盜用 合成AI影片賣假枇杷乾",
       "url": "https://news.pts.org.tw/article/839414",
@@ -906,7 +918,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:16:06+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "勾結慈濟骨科醫師製作假車禍 詐保集團2023至今詐逾4000萬",
       "url": "https://news.pts.org.tw/article/839413",
@@ -918,7 +930,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:15:34+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "台南大灣排水渠道魚群暴斃 環保局採檢初判水體缺氧",
       "url": "https://news.pts.org.tw/article/839412",
@@ -930,7 +942,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:43:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "疑氣候變遷改變洄游路徑 台東鬼頭刀漁獲量銳減",
       "url": "https://news.pts.org.tw/article/839411",
@@ -942,7 +954,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:14:41+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "因應無人載具產業發展 海委會申請3處外海測試場域",
       "url": "https://news.pts.org.tw/article/839410",
@@ -954,7 +966,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T03:57:40+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "公視",
       "title": "輝達季報揭黃仁勳年薪降為1美元 出口台灣晶片可能遭鉅額罰款",
       "url": "https://news.pts.org.tw/article/839402",
@@ -965,20 +977,80 @@ window.A23_FEED = {
       "zh_by": "cut"
     },
     {
-      "ts": "2026-12-10T03:48:43+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "公視",
-      "title": "假車禍詐團疑勾結慈濟骨科醫 聯手詐領近4千萬理賠金",
-      "url": "https://news.pts.org.tw/article/839401",
+      "ts": "2026-12-10T08:12:59+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "家事移工爭取加薪休假　勞動部：持續蒐集各界意見",
+      "url": "https://www.cna.com.tw/news/aipl/202612100210.aspx",
+      "cluster_id": 6,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "家事移工爭取加薪休假　勞動部：持續蒐集各界意見",
+      "zh_by": "orig"
+    },
+    {
+      "ts": "2026-12-10T07:52:34+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "政院：防治仇恨言論納人權行動計畫　最晚2028年完成研議",
+      "url": "https://www.cna.com.tw/news/aipl/202612100198.aspx",
       "cluster_id": 7,
       "region": "tw",
       "paywall": null,
-      "title_zh": "假車禍詐團疑勾結慈濟骨科醫 聯手詐領近4千萬理賠金",
+      "title_zh": "政院：防治仇恨言論納人權行動計畫　最晚2028年…",
+      "zh_by": "cut"
+    },
+    {
+      "ts": "2026-12-10T07:34:04+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "副總統：台美避免雙重課稅法案突圍　盼加速推進",
+      "url": "https://www.cna.com.tw/news/aipl/202612100184.aspx",
+      "cluster_id": 4,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "副總統：台美避免雙重課稅法案突圍　盼加速推進",
+      "zh_by": "orig"
+    },
+    {
+      "ts": "2026-12-10T07:20:49+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "台灣2026年度代表字　沈伯洋推薦「洋」字獲選",
+      "url": "https://www.cna.com.tw/news/ahel/202612100177.aspx",
+      "cluster_id": 7,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "台灣2026年度代表字　沈伯洋推薦「洋」字獲選",
+      "zh_by": "orig"
+    },
+    {
+      "ts": "2026-12-10T07:05:39+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "南非海關矮化台灣　外交部：一中原則非國際共識",
+      "url": "https://www.cna.com.tw/news/aipl/202612100172.aspx",
+      "cluster_id": 4,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "南非海關矮化台灣　外交部：一中原則非國際共識",
+      "zh_by": "orig"
+    },
+    {
+      "ts": "2026-12-10T06:56:34+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "中央社",
+      "title": "政院通過新版國家人權行動計畫　納AI數位監控與隱私",
+      "url": "https://www.cna.com.tw/news/aipl/202612100170.aspx",
+      "cluster_id": 0,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "政院通過新版國家人權行動計畫　納AI數位監控與隱私",
       "zh_by": "orig"
     },
     {
       "ts": "2026-12-10T06:55:28+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "政院提修法回應公投　民眾黨團籲非核家園改低碳",
       "url": "https://www.cna.com.tw/news/aipl/202612100167.aspx",
@@ -990,7 +1062,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:44:21+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "美麗島事件47週年　蕭副總統：逆風中抱緊民主",
       "url": "https://www.cna.com.tw/news/aipl/202612100164.aspx",
@@ -1002,7 +1074,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:38:13+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "陸委會：初步研議禁止境外敵對勢力在台設立代理人",
       "url": "https://www.cna.com.tw/news/aipl/202612100160.aspx",
@@ -1014,7 +1086,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:51:18+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "創立亞銀協定修法　卓榮泰：善用資本助經濟發展",
       "url": "https://www.cna.com.tw/news/aipl/202612100134.aspx",
@@ -1026,7 +1098,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:32:57+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "直播抖內引發修法討論　綠籲建立制度朝野共同遵守",
       "url": "https://www.cna.com.tw/news/aipl/202612100124.aspx",
@@ -1038,7 +1110,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:29:53+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "陸戰隊左高守備演練　勁蜂一型無人機夜間精準打擊",
       "url": "https://www.cna.com.tw/news/aipl/202612100122.aspx",
@@ -1050,7 +1122,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:16:42+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "地方選舉選務爭議　民眾黨團提開票全程錄影等修法方向",
       "url": "https://www.cna.com.tw/news/aipl/202612100117.aspx",
@@ -1062,7 +1134,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:07:40+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
       "title": "教召新制引發討論　綠：可訂例外條款",
       "url": "https://www.cna.com.tw/news/aipl/202612100116.aspx",
@@ -1074,91 +1146,67 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T04:38:21+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "中央社",
-      "title": "內政部擬修政治獻金法　規管網路抖內禁收境外資金、加密資產",
+      "title": "內政部擬修政治獻金法　規管網路抖內禁收境外資金",
       "url": "https://www.cna.com.tw/news/aipl/202612100108.aspx",
       "cluster_id": 3,
       "region": "tw",
       "paywall": null,
-      "title_zh": "內政部擬修政治獻金法　規管網路抖內禁收境外資金、…",
-      "zh_by": "cut"
-    },
-    {
-      "ts": "2026-12-10T04:38:17+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "李逸洋出席日台親善協會理事會　盼深化合作維護台海和平",
-      "url": "https://www.cna.com.tw/news/aipl/202612100106.aspx",
-      "cluster_id": 7,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "李逸洋出席日台親善協會理事會　盼深化合作維護台海…",
-      "zh_by": "cut"
-    },
-    {
-      "ts": "2026-12-10T04:32:12+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "世界人權日　民團籲政府完善制度政黨勿煽動仇恨對立",
-      "url": "https://www.cna.com.tw/news/aipl/202612100104.aspx",
-      "cluster_id": 7,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "世界人權日　民團籲政府完善制度政黨勿煽動仇恨對立",
+      "title_zh": "內政部擬修政治獻金法　規管網路抖內禁收境外資金",
       "zh_by": "orig"
     },
     {
-      "ts": "2026-12-10T04:26:06+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "花蓮、雲林縣長選舉驗票　游盈隆：很快就有結果",
-      "url": "https://www.cna.com.tw/news/aipl/202612100101.aspx",
+      "ts": "2026-12-10T08:28:01+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "自由時報",
+      "title": "「反歧視法」立法  行政院：盼最晚明年完成",
+      "url": "https://news.ltn.com.tw/news/politics/breakingnews/5669022",
+      "cluster_id": 7,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "「反歧視法」立法  行政院：盼最晚明年完成",
+      "zh_by": "orig"
+    },
+    {
+      "ts": "2026-12-10T08:18:04+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "自由時報",
+      "title": "找挺沈伯洋網紅「公子沈」行銷台灣 外交部：非為特定政黨宣傳",
+      "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668990",
       "cluster_id": 4,
       "region": "tw",
       "paywall": null,
-      "title_zh": "花蓮、雲林縣長選舉驗票　游盈隆：很快就有結果",
-      "zh_by": "orig"
-    },
-    {
-      "ts": "2026-12-10T04:26:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "台灣11月總人口數2319萬7511人　連35個月負成長",
-      "url": "https://www.cna.com.tw/news/aipl/202612100100.aspx",
-      "cluster_id": 7,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "台灣11月總人口數2319萬7511人　連35個…",
+      "title_zh": "找挺沈伯洋網紅「公子沈」行銷台灣 外交部：非為特…",
       "zh_by": "cut"
     },
     {
-      "ts": "2026-12-10T04:17:57+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "國民黨出席國際民主聯盟論壇　中華民國納決議案獲通過",
-      "url": "https://www.cna.com.tw/news/aipl/202612100097.aspx",
+      "ts": "2026-12-10T08:17:54+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "自由時報",
+      "title": "中捷傳出疑似採購弊案   江肇國爆料：內部人員怕證據消失主動檢舉",
+      "url": "https://news.ltn.com.tw/news/politics/breakingnews/5669057",
       "cluster_id": 7,
       "region": "tw",
       "paywall": null,
-      "title_zh": "國民黨出席國際民主聯盟論壇　中華民國納決議案獲通過",
-      "zh_by": "orig"
+      "title_zh": "中捷傳出疑似採購弊案   江肇國爆料：內部人員怕…",
+      "zh_by": "cut"
     },
     {
-      "ts": "2026-12-10T04:10:55+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "中央社",
-      "title": "鄭麗文喊無私整合最強人選　藍委：提名工作宜早不宜遲",
-      "url": "https://www.cna.com.tw/news/aipl/202612100096.aspx",
+      "ts": "2026-12-10T08:09:58+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "自由時報",
+      "title": "贏1票變輸1票！全國最高齡當選鄉代  90歲黃藍田驗票翻盤從政夢碎",
+      "url": "https://news.ltn.com.tw/news/politics/breakingnews/5669028",
       "cluster_id": 7,
       "region": "tw",
       "paywall": null,
-      "title_zh": "鄭麗文喊無私整合最強人選　藍委：提名工作宜早不宜遲",
-      "zh_by": "orig"
+      "title_zh": "贏1票變輸1票！全國最高齡當選鄉代  90歲黃藍…",
+      "zh_by": "cut"
     },
     {
       "ts": "2026-12-10T07:56:06+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "自由時報",
       "title": "侯友宜出席行政院會 籲加速核定新北重大建設",
       "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668974",
@@ -1170,7 +1218,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T07:38:14+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "自由時報",
       "title": "沈伯洋推書掀「讀癮」！賴品妤笑稱發「讀品」萬人按讚瘋狂接龍",
       "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668918",
@@ -1182,7 +1230,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T07:20:34+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "自由時報",
       "title": "卸任前回母校洛津國小動土  王惠美感性說像「回娘家」",
       "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668927",
@@ -1194,7 +1242,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T07:14:03+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "自由時報",
       "title": "批九合一選務缺失  民眾黨團提修法：開票程序入法、官方全程錄影",
       "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668937",
@@ -1206,7 +1254,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T07:00:45+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "自由時報",
       "title": "外交部116年預算初審 媒宣費刪凍案保留、CPTPP遭凍50％",
       "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668921",
@@ -1218,7 +1266,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:50:19+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "自由時報",
       "title": "黃敏惠談立委補選未鬆口 強調卸任後再思考",
       "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668894",
@@ -1230,7 +1278,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:42:22+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "自由時報",
       "title": "出席感恩茶會 李四川：上任後推動發展讓農漁民有更好生活",
       "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668754",
@@ -1242,7 +1290,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:31:14+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "自由時報",
       "title": "自由觀點》國民黨簽了兩張賣身契 2028未選先敗死胡同",
       "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668908",
@@ -1254,7 +1302,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:28:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "自由時報",
       "title": "藍白追打沈伯洋200萬抖內  行政院曝「政治獻金法」修法進度",
       "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668899",
@@ -1266,7 +1314,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:16:41+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "自由時報",
       "title": "漏網鏡頭》蔣萬安體驗製作酒瓶燈 向旁人比了這手勢！",
       "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668826",
@@ -1278,7 +1326,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:15:53+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "自由時報",
       "title": "美麗島事件47週年！解嚴時間首超戒嚴 林俊憲曝台灣「1評分」亞洲第一",
       "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668752",
@@ -1290,7 +1338,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:11:10+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "自由時報",
       "title": "一都五縣市翻轉  前高雄「師父」議員鄭新助12/11發300份雞排、也有素的",
       "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668868",
@@ -1302,7 +1350,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:00:20+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "自由時報",
       "title": "美參議員才說「國民黨阻礙台灣強化國防」 這位前主席赴中大讚解放軍武器",
       "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668809",
@@ -1314,7 +1362,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:55:12+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "自由時報",
       "title": "新北藍白合不合？國民黨今喬議長選舉 陳世軒：民眾黨團不設限",
       "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668790",
@@ -1326,7 +1374,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:52:33+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "自由時報",
       "title": "揭露中國在地協力者「外國代理人登記制」  行政院：修法2方向研議中",
       "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668846",
@@ -1338,7 +1386,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:52:05+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "自由時報",
       "title": "台美與聖文森辦GCTF研討會 聚焦智慧農業與糧食韌性",
       "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668830",
@@ -1349,56 +1397,68 @@ window.A23_FEED = {
       "zh_by": "cut"
     },
     {
-      "ts": "2026-12-10T05:42:27+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "自由時報",
-      "title": "中正紀念堂前廣場放「1:1鋼彈」？ 沈伯洋直播暢談理由嗨翻宅宅",
-      "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668624",
+      "ts": "2026-12-10T08:06:49+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "Newtalk",
+      "title": "去年出席白色恐怖秋祭引爭議 互助會：鄭麗文今年可能不會來",
+      "url": "https://newtalk.tw/news/view/2026-12-10/1076373",
       "cluster_id": 7,
       "region": "tw",
       "paywall": null,
-      "title_zh": "中正紀念堂前廣場放「1:1鋼彈」？ 沈伯洋直播暢…",
+      "title_zh": "去年出席白色恐怖秋祭引爭議 互助會：鄭麗文今年可…",
       "zh_by": "cut"
     },
     {
-      "ts": "2026-12-10T05:39:11+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "自由時報",
-      "title": "南市議會正副議長綠營黨團假投票 成員資格引論戰",
-      "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668814",
+      "ts": "2026-12-10T07:58:20+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "Newtalk",
+      "title": "黃暐瀚曝國民黨選後三亂 「2028藍白沒有任何優勢可言」",
+      "url": "https://newtalk.tw/news/view/2026-12-10/1076370",
       "cluster_id": 7,
       "region": "tw",
       "paywall": null,
-      "title_zh": "南市議會正副議長綠營黨團假投票 成員資格引論戰",
-      "zh_by": "orig"
-    },
-    {
-      "ts": "2026-12-10T05:28:16+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "自由時報",
-      "title": "羅智強直播抖內捐國民黨違法？ 行政院：個案問題須調查",
-      "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668780",
-      "cluster_id": 7,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "羅智強直播抖內捐國民黨違法？ 行政院：個案問題須…",
+      "title_zh": "黃暐瀚曝國民黨選後三亂 「2028藍白沒有任何優…",
       "zh_by": "cut"
     },
     {
-      "ts": "2026-12-10T05:20:27+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "自由時報",
-      "title": "藍白追打沈伯洋200萬抖內！律師揭「打王」策略 籲修法別打假球",
-      "url": "https://news.ltn.com.tw/news/politics/breakingnews/5668737",
+      "ts": "2026-12-10T07:38:37+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "Newtalk",
+      "title": "中選會頒發當選證書　陳亭妃：感謝市民託付　團隊已準備好  全力啟動市政交接",
+      "url": "https://newtalk.tw/news/view/2026-12-10/1076365",
       "cluster_id": 7,
       "region": "tw",
       "paywall": null,
-      "title_zh": "藍白追打沈伯洋200萬抖內！律師揭「打王」策略 …",
+      "title_zh": "中選會頒發當選證書　陳亭妃：感謝市民託付　團隊已…",
+      "zh_by": "cut"
+    },
+    {
+      "ts": "2026-12-10T07:31:50+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "Newtalk",
+      "title": "政院擬修法刪「非核家園」　洪毓祥酸咬文嚼字：改「低碳家園」就好",
+      "url": "https://newtalk.tw/news/view/2026-12-10/1076359",
+      "cluster_id": 7,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "政院擬修法刪「非核家園」　洪毓祥酸咬文嚼字：改「…",
+      "zh_by": "cut"
+    },
+    {
+      "ts": "2026-12-10T07:24:45+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "Newtalk",
+      "title": "總統票能合、政黨票難分！她揭2028藍白合各懷鬼胎的「膽小鬼」賽局",
+      "url": "https://newtalk.tw/news/view/2026-12-10/1076353",
+      "cluster_id": 4,
+      "region": "tw",
+      "paywall": null,
+      "title_zh": "總統票能合、政黨票難分！她揭2028藍白合各懷鬼…",
       "zh_by": "cut"
     },
     {
       "ts": "2026-12-10T07:15:11+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Newtalk",
       "title": "美光、森崴、大連化工爆勞資爭議  工會怒轟經濟部回應千篇一律",
       "url": "https://newtalk.tw/news/view/2026-12-10/1076336",
@@ -1410,7 +1470,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T07:06:14+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Newtalk",
       "title": "沈伯洋收逾200萬抖內惹議　洪毓祥曝不敢開抖內、嗆雙標：有黨證天下無敵",
       "url": "https://newtalk.tw/news/view/2026-12-10/1076349",
@@ -1422,7 +1482,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:40:35+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Newtalk",
       "title": "雲林驗票爭議擴大！張嘉郡揪出有效票遭放錯票袋 綠急喊話：別質疑選務人員",
       "url": "https://newtalk.tw/news/view/2026-12-10/1076334",
@@ -1434,7 +1494,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:36:24+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Newtalk",
       "title": "民眾黨團提選務改革　開票錄影、公報限用半年內近照、民調提前封關",
       "url": "https://newtalk.tw/news/view/2026-12-10/1076345",
@@ -1446,7 +1506,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:36:13+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Newtalk",
       "title": "政院提出新版「國家人權行動計畫」 卓揆：因應新興人權挑戰",
       "url": "https://newtalk.tw/news/view/2026-12-10/1076346",
@@ -1458,7 +1518,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:29:19+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Newtalk",
       "title": "在野批缺電 綠營列藍白卡燃氣、罵光電：到底要怎麼發電？",
       "url": "https://newtalk.tw/news/view/2026-12-10/1076347",
@@ -1469,8 +1529,8 @@ window.A23_FEED = {
       "zh_by": "cut"
     },
     {
-      "ts": "2026-12-10T06:20:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "ts": "2026-12-10T07:26:51+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Newtalk",
       "title": "藍白合2028穩贏？獨盟拿2026選票試算：相加仍少綠營9.2萬票",
       "url": "https://newtalk.tw/news/view/2026-12-10/1076338",
@@ -1482,7 +1542,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:17:19+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Newtalk",
       "title": "缷任前最後一次出席行政院會  侯友宜肯定「核安三原則」入法",
       "url": "https://newtalk.tw/news/view/2026-12-10/1076339",
@@ -1494,7 +1554,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:56:10+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Newtalk",
       "title": "沈伯洋直播「抖內」惹議  內政部：政治獻金法修正中",
       "url": "https://newtalk.tw/news/view/2026-12-10/1076333",
@@ -1506,7 +1566,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:43:06+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Newtalk",
       "title": "世界人權日民團集結政院前！痛批台灣人權倒退、歧視橫行",
       "url": "https://newtalk.tw/news/view/2026-12-10/1076292",
@@ -1518,7 +1578,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:19:05+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Newtalk",
       "title": "營養午餐爆鼠糞！她轟蔣萬安：老鼠屎都管不好！別拿孩子健康替大撒幣政策墊背",
       "url": "https://newtalk.tw/news/view/2026-12-10/1076320",
@@ -1530,7 +1590,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:14:08+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Newtalk",
       "title": "來台40次未見過中央官員  政院：尊重黃仁勳個人行程安排",
       "url": "https://newtalk.tw/news/view/2026-12-10/1076326",
@@ -1542,7 +1602,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:04:41+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Newtalk",
       "title": "殺3人才算情節最嚴重？司法院秘書長直言：法官自己講的",
       "url": "https://newtalk.tw/news/view/2026-12-10/1076324",
@@ -1554,7 +1614,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T04:48:48+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Newtalk",
       "title": "核安三原則入法  卓揆促環境部：積極對外溝通、推動低碳轉型",
       "url": "https://newtalk.tw/news/view/2026-12-10/1076317",
@@ -1566,7 +1626,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T04:34:28+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Newtalk",
       "title": "「最無辜枉死候選人」秦慧珠批國民黨「棄國保眾」：吳旭智遭黨內丟包孤軍奮鬥",
       "url": "https://newtalk.tw/news/view/2026-12-10/1076305",
@@ -1577,68 +1637,8 @@ window.A23_FEED = {
       "zh_by": "cut"
     },
     {
-      "ts": "2026-12-10T04:29:47+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Newtalk",
-      "title": "曾自掏30萬支持庇護工場　蔣萬安再推春節禮品、籲各界挺身障就業",
-      "url": "https://newtalk.tw/news/view/2026-12-10/1076314",
-      "cluster_id": 7,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "曾自掏30萬支持庇護工場　蔣萬安再推春節禮品、籲…",
-      "zh_by": "cut"
-    },
-    {
-      "ts": "2026-12-10T04:25:34+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Newtalk",
-      "title": "李南慶涉詐5.3億交保未科控 司法院：程序違失將究責",
-      "url": "https://newtalk.tw/news/view/2026-12-10/1076313",
-      "cluster_id": 6,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "李南慶涉詐5.3億交保未科控 司法院：程序違失將…",
-      "zh_by": "cut"
-    },
-    {
-      "ts": "2026-12-10T04:13:27+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Newtalk",
-      "title": "北市正副議長爭奪戰！民進黨推劉耀仁、洪健益　林亮君向民眾黨釋善意",
-      "url": "https://newtalk.tw/news/view/2026-12-10/1076311",
-      "cluster_id": 7,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "北市正副議長爭奪戰！民進黨推劉耀仁、洪健益　林亮…",
-      "zh_by": "cut"
-    },
-    {
-      "ts": "2026-12-10T04:07:41+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Newtalk",
-      "title": "國民黨前立委狂讚沈伯洋！羅淑蕾突急踩煞車：不然等下跟秦慧珠一樣",
-      "url": "https://newtalk.tw/news/view/2026-12-10/1076309",
-      "cluster_id": 7,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "國民黨前立委狂讚沈伯洋！羅淑蕾突急踩煞車：不然等…",
-      "zh_by": "cut"
-    },
-    {
-      "ts": "2026-12-10T04:05:36+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Newtalk",
-      "title": "榮獲亞洲民主人權獎 嘉洛博士：西藏有一天能擺脫中國的殖民統治",
-      "url": "https://newtalk.tw/news/view/2026-12-10/1076306",
-      "cluster_id": 4,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "榮獲亞洲民主人權獎 嘉洛博士：西藏有一天能擺脫中…",
-      "zh_by": "cut"
-    },
-    {
       "ts": "2026-12-09T05:10:46+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Google新聞",
       "title": "2026九合一選舉｜全台22縣市長當選名單，雲林、花蓮驗票最新進度一次看",
       "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE85UHMzck13bDdyTXU5S2lUN0oyaExObXdpYkVuNTZ5ZXJZaFgtaVUxcFlDYlozVjI1MDdvaVV2bEpUajd2Q2t5Nk5JYzl5OTV5ZXp1NG11RXFmZktPUEFTYmZTenlYZFNfM21WTHM1U2I5NExPNVFVVTJWdGlQdw?oc=5",
@@ -1649,32 +1649,8 @@ window.A23_FEED = {
       "zh_by": "cut"
     },
     {
-      "ts": "2026-12-09T08:58:40+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Google新聞",
-      "title": "2026縣市長選戰 陳玉珍、許淑華得票率高救藍營士氣 鄭麗文：以南投為師",
-      "url": "https://news.google.com/rss/articles/CBMiwANBVV95cUxOOG93LXRJSzk3NnU4TUU5TEwwQmtmNGJ4ZnhsLVdhTnN0M0NVWUhYN2V0SzZDdjlZbGNPbzBaakdEYTBKVkxQREtyYWVZVkpJN0NsYWJEQ0syTEJYLWxCWTRnQjVzQ01oTktlTXJoakFFQXZUY25ydWVDTGVVMVVFZXZhSlpYT2s5ZU5VbjNtdHRyeHVUaWc2d1lhcGlTYk9kMFd6NkVaOEVMTnhvQjZ3UC00bG1nQW5xNE5xYV9yWmVmZnA1cEI2bEQ3RDdXblh4M1otSXg3aEVCZk1tT1o3SFZ4dUhiZ1AwMGlTTm5JNFBiU0pFT2txSWV1MVhObW12OVJ1aDVLbS1adE1jQ3ctQS1JQUJ5c0VNZFNQXzJHRV9SRV9ySGxBLUpRYWtlaWltVEIzcFJFYVBOR2MxT1g2Wm5yTnRMS0VhVnA5aDZLeUlXT19ieWhpdC1FV1ZveGp5NVZtRWZQVmIzYzJFM1Rrb2VQd0lxVVJiaklwMWQ0MmtjSVBFY2sybDlOOFpVUWRMVXR0RF96Wk9mRnliYXRfTGlDSWNKeXVYX3ZOZnEtZWhZQVlhN1kweEFRWUhrbHl4?oc=5",
-      "cluster_id": 7,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "2026縣市長選戰 陳玉珍、許淑華得票率高救藍營…",
-      "zh_by": "cut"
-    },
-    {
-      "ts": "2026-12-09T23:30:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Google新聞",
-      "title": "搶攻中彰立委補選！民眾黨「這3人」傳出戰 六連霸女將也被點名",
-      "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBDUHBQay1HakhWbmtibFdrRGVlWTN0enZEV0RYUlFxLXBEbC03eHRJbVdDWU5yMnU3NmxuWjZIeGtnSjd3ckRCYTlZa05TSzRITlVj?oc=5",
-      "cluster_id": 7,
-      "region": "tw",
-      "paywall": null,
-      "title_zh": "搶攻中彰立委補選！民眾黨「這3人」傳出戰 六連霸…",
-      "zh_by": "cut"
-    },
-    {
       "ts": "2026-12-09T18:59:52+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "arXiv",
       "title": "Let's Fail Step by Step: Better Contrastive Distillation with Reliable Worse Teachers",
       "url": "http://arxiv.org/abs/2612.15491v1",
@@ -1686,7 +1662,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T18:59:03+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "arXiv",
       "title": "On the science of autonomous research and discovery I",
       "url": "http://arxiv.org/abs/2612.15488v1",
@@ -1698,7 +1674,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T18:58:34+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "arXiv",
       "title": "AHa-3D: 3D-Based Feedback and Refinement Loop for Agentic Real2Sim",
       "url": "http://arxiv.org/abs/2612.15487v1",
@@ -1710,7 +1686,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T18:54:52+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "arXiv",
       "title": "CLEER-Text: An Empirical Framework for Estimating Closed-Model Inference Energy from Pruned Proxies",
       "url": "http://arxiv.org/abs/2612.15475v1",
@@ -1722,7 +1698,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T18:50:10+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "arXiv",
       "title": "Proof or Hack? Hacks are Contagious, Intelligence is Less So",
       "url": "http://arxiv.org/abs/2612.15466v1",
@@ -1734,7 +1710,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T18:42:44+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "arXiv",
       "title": "Pretraining Generalizable Optimizers for Constrained Multi-Objective Optimization",
       "url": "http://arxiv.org/abs/2612.15448v1",
@@ -1746,7 +1722,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T18:40:59+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "arXiv",
       "title": "Training LLMs to Guide Research by Studying AI Research Papers",
       "url": "http://arxiv.org/abs/2612.15445v1",
@@ -1758,7 +1734,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T18:33:24+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "arXiv",
       "title": "Can Language Models Learn from Failures Alone at Test Time?",
       "url": "http://arxiv.org/abs/2612.15433v1",
@@ -1770,7 +1746,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T18:23:06+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "arXiv",
       "title": "One-Step Feature Learning in Two-Layer Networks: Polynomial Features",
       "url": "http://arxiv.org/abs/2612.15423v1",
@@ -1782,7 +1758,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T18:22:03+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "arXiv",
       "title": "When English Says Only \"You\": Script and Social Register in LLM Generation",
       "url": "http://arxiv.org/abs/2612.15419v1",
@@ -1794,7 +1770,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T18:15:47+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "arXiv",
       "title": "From Predicting to Deciding:A Causal Agentic Framework for Conversational Intervention Analysis in Retail",
       "url": "http://arxiv.org/abs/2612.15411v1",
@@ -1806,7 +1782,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T18:11:18+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "arXiv",
       "title": "MAPP: Cross-Lingual Transfer through Representation Alignment with Performance-Gap Probing",
       "url": "http://arxiv.org/abs/2612.15402v1",
@@ -1818,7 +1794,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T18:06:55+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "arXiv",
       "title": "SwitchXL-Think - Pick Any Language of Thought: A Cold-Start Recipe for Switchable Reasoning Languages in LLMs",
       "url": "http://arxiv.org/abs/2612.15396v1",
@@ -1830,7 +1806,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T18:06:25+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "arXiv",
       "title": "Coding Agents Can Hide and Restore Facts in Model Weights",
       "url": "http://arxiv.org/abs/2612.15395v1",
@@ -1842,7 +1818,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T18:00:19+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "arXiv",
       "title": "Metric-Based Few-Shot Learning with Stochastic-Lyapunov Regularization",
       "url": "http://arxiv.org/abs/2612.15391v1",
@@ -1853,8 +1829,8 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
-      "ts": "2026-12-10T07:56:32+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "ts": "2026-12-10T08:53:46+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "GitHub",
       "title": "rea: Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord: ",
       "url": "https://github.com/morluto/rea",
@@ -1866,7 +1842,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T22:54:29+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "GitHub",
       "title": "freeCodeCamp: freeCodeCamp.org's open-source codebase and curriculum. Learn math, programming, and computer science for ",
       "url": "https://github.com/freeCodeCamp/freeCodeCamp",
@@ -1878,7 +1854,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T03:17:26+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "GitHub",
       "title": "free-programming-books: :books: Freely available programming books",
       "url": "https://github.com/EbookFoundation/free-programming-books",
@@ -1889,8 +1865,8 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
-      "ts": "2026-12-10T07:58:43+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "ts": "2026-12-10T08:58:58+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "GitHub",
       "title": "openclaw: The AI that really does things. Any OS. Any Platform. The lobster way. 🦞 ",
       "url": "https://github.com/openclaw/openclaw",
@@ -1902,7 +1878,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T12:41:50+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "GitHub",
       "title": "developer-roadmap: Interactive roadmaps, guides and other educational content to help developers grow in their careers.",
       "url": "https://github.com/nilbuild/developer-roadmap",
@@ -1914,7 +1890,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-08T17:40:18+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "GitHub",
       "title": "awesome-selfhosted: A list of Free Software network services and web applications which can be hosted on your own server",
       "url": "https://github.com/awesome-selfhosted/awesome-selfhosted",
@@ -1926,7 +1902,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T11:24:15+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "GitHub",
       "title": "skills: Skills for Real Engineers. Straight from my .agents directory.",
       "url": "https://github.com/mattpocock/skills",
@@ -1938,7 +1914,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-08T20:09:01+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "GitHub",
       "title": "awesome-python: The definitive list that answers \"I want to do X in Python, which tool should I use?\"",
       "url": "https://github.com/vinta/awesome-python",
@@ -1949,8 +1925,8 @@ window.A23_FEED = {
       "zh_by": "cache"
     },
     {
-      "ts": "2026-12-10T07:38:03+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "ts": "2026-12-10T08:17:53+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "GitHub",
       "title": "superpowers: An agentic skills framework & software development methodology that works.",
       "url": "https://github.com/obra/superpowers",
@@ -1962,7 +1938,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T04:25:46+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "GitHub",
       "title": "ECC: The agent harness performance optimization system. Skills, instincts, memory, security, and research-first developm",
       "url": "https://github.com/affaan-m/ECC",
@@ -1974,7 +1950,7 @@ window.A23_FEED = {
     },
     {
       "ts": null,
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HuggingFace",
       "title": "Trending Model: Qwen/Qwen4-35B-A3B",
       "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
@@ -1986,7 +1962,7 @@ window.A23_FEED = {
     },
     {
       "ts": null,
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HuggingFace",
       "title": "Trending Model: unsloth/Qwen4-35B-A3B-GGUF",
       "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF",
@@ -1998,7 +1974,7 @@ window.A23_FEED = {
     },
     {
       "ts": null,
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HuggingFace",
       "title": "Trending Model: AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
       "url": "https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
@@ -2010,7 +1986,7 @@ window.A23_FEED = {
     },
     {
       "ts": null,
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HuggingFace",
       "title": "Trending Model: ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
       "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
@@ -2022,7 +1998,7 @@ window.A23_FEED = {
     },
     {
       "ts": null,
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HuggingFace",
       "title": "Trending Model: baidu/Unlimited-SVG",
       "url": "https://huggingface.co/baidu/Unlimited-SVG",
@@ -2034,7 +2010,7 @@ window.A23_FEED = {
     },
     {
       "ts": null,
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HuggingFace",
       "title": "Trending Model: Amazon-FMR/Ergo",
       "url": "https://huggingface.co/Amazon-FMR/Ergo",
@@ -2046,7 +2022,7 @@ window.A23_FEED = {
     },
     {
       "ts": null,
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HuggingFace",
       "title": "Trending Model: openbmb/MiniCPM5-15B-A2.5B",
       "url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B",
@@ -2058,7 +2034,7 @@ window.A23_FEED = {
     },
     {
       "ts": null,
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HuggingFace",
       "title": "Trending Model: CohereLabs/cohere-transcribe-2.0",
       "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
@@ -2070,7 +2046,7 @@ window.A23_FEED = {
     },
     {
       "ts": null,
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HuggingFace",
       "title": "Trending Model: Qwen/Qwen4-35B-A3B-FP8",
       "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8",
@@ -2082,7 +2058,7 @@ window.A23_FEED = {
     },
     {
       "ts": null,
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HuggingFace",
       "title": "Trending Model: google/medgemma-2-26B-A4B-it",
       "url": "https://huggingface.co/google/medgemma-2-26B-A4B-it",
@@ -2094,7 +2070,7 @@ window.A23_FEED = {
     },
     {
       "ts": null,
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HuggingFace",
       "title": "Trending Model: strata-engine/Qwen4-35B-A3B-Strata",
       "url": "https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata",
@@ -2106,7 +2082,7 @@ window.A23_FEED = {
     },
     {
       "ts": null,
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HuggingFace",
       "title": "Trending Model: orcarouter/Qwen4-35B-A3B-abliterated-GGUF",
       "url": "https://huggingface.co/orcarouter/Qwen4-35B-A3B-abliterated-GGUF",
@@ -2118,7 +2094,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T03:59:52+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "BBC",
       "title": "Nvidia cuts Jensen Huang's pay to $1 and warns of potential fines after alleged China spy scandal",
       "url": "https://www.bbc.co.uk/news/articles/cw62pd2vdv0go?at_medium=RSS&at_campaign=rss",
@@ -2129,8 +2105,20 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
+      "ts": "2026-12-10T08:18:07+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "BBC",
+      "title": "Ofcom not 'shying away from fight' with tech firms on under-16s social media ban",
+      "url": "https://www.bbc.co.uk/news/articles/c84gnypv12qxo?at_medium=RSS&at_campaign=rss",
+      "cluster_id": 6,
+      "region": "intl",
+      "paywall": "free",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
       "ts": "2026-12-09T21:02:37+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "BBC",
       "title": "Federal Reserve hikes US interest rate and signals further rises likely in 2027",
       "url": "https://www.bbc.co.uk/news/articles/cxlylp5lg25vo?at_medium=RSS&at_campaign=rss",
@@ -2142,7 +2130,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T19:05:08+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "BBC",
       "title": "Businesses told to patch systems over vulnerability in Microsoft software",
       "url": "https://www.bbc.co.uk/news/articles/c6j9mpxz8e7go?at_medium=RSS&at_campaign=rss",
@@ -2154,7 +2142,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T19:19:54+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "BBC",
       "title": "NI numbers and account information stolen in Hargreaves Lansdown cyber-attack",
       "url": "https://www.bbc.co.uk/news/articles/c6vg2zw3z7wqo?at_medium=RSS&at_campaign=rss",
@@ -2165,20 +2153,8 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
-      "ts": "2026-12-09T23:05:22+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "BBC",
-      "title": "Can $34,000 buy you a decent job in China? This family thought so",
-      "url": "https://www.bbc.co.uk/news/articles/cwx2e13md5k8o?at_medium=RSS&at_campaign=rss",
-      "cluster_id": 4,
-      "region": "intl",
-      "paywall": "free",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
       "ts": "2026-12-10T00:00:10+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "BBC",
       "title": "More teetotallers, more trade wars - the woes facing California's wine industry",
       "url": "https://www.bbc.co.uk/news/articles/crx20e1vw5gno?at_medium=RSS&at_campaign=rss",
@@ -2189,12 +2165,12 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
-      "ts": "2026-12-09T20:30:14+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "ts": "2026-12-09T23:05:22+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "BBC",
-      "title": "UK government drops JCB from event after claims it sold diggers to Russia",
-      "url": "https://www.bbc.co.uk/news/articles/cq1j62w4drdgo?at_medium=RSS&at_campaign=rss",
-      "cluster_id": 7,
+      "title": "Can $34,000 buy you a decent job in China? This family thought so",
+      "url": "https://www.bbc.co.uk/news/articles/cwx2e13md5k8o?at_medium=RSS&at_campaign=rss",
+      "cluster_id": 4,
       "region": "intl",
       "paywall": "free",
       "title_zh": null,
@@ -2202,7 +2178,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T21:05:59+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "BBC",
       "title": "Fed raises interest rates as Trump demands a cut - here's what it means",
       "url": "https://www.bbc.co.uk/news/articles/cr15jxzv4w24o?at_medium=RSS&at_campaign=rss",
@@ -2213,20 +2189,8 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
-      "ts": "2026-12-09T17:45:48+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "BBC",
-      "title": "Megaspeed denies links to man accused of diverting Nvidia chips to China",
-      "url": "https://www.bbc.co.uk/news/articles/c6jd7pvllve8o?at_medium=RSS&at_campaign=rss",
-      "cluster_id": 2,
-      "region": "intl",
-      "paywall": "free",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
       "ts": "2026-12-09T14:44:10+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "BBC",
       "title": "Why the Man City scandal's been met by a wall of silence in Abu Dhabi",
       "url": "https://www.bbc.co.uk/news/articles/c5rmgpnkwr4xo?at_medium=RSS&at_campaign=rss",
@@ -2237,8 +2201,32 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
+      "ts": "2026-12-09T20:30:14+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "BBC",
+      "title": "UK government drops JCB from event after claims it sold diggers to Russia",
+      "url": "https://www.bbc.co.uk/news/articles/cq1j62w4drdgo?at_medium=RSS&at_campaign=rss",
+      "cluster_id": 7,
+      "region": "intl",
+      "paywall": "free",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
+      "ts": "2026-12-09T17:45:48+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "BBC",
+      "title": "Megaspeed denies links to man accused of diverting Nvidia chips to China",
+      "url": "https://www.bbc.co.uk/news/articles/c6jd7pvllve8o?at_medium=RSS&at_campaign=rss",
+      "cluster_id": 2,
+      "region": "intl",
+      "paywall": "free",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
       "ts": "2026-12-09T13:08:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "BBC",
       "title": "Anthropic tries to block Claude AI from being used to crack security systems",
       "url": "https://www.bbc.co.uk/news/articles/cmg46px4gee7o?at_medium=RSS&at_campaign=rss",
@@ -2250,7 +2238,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T00:00:11+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "BBC",
       "title": "Are you one of the millions who will get a £10 Christmas bonus?",
       "url": "https://www.bbc.co.uk/news/articles/cv8e08le9z0eo?at_medium=RSS&at_campaign=rss",
@@ -2262,7 +2250,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T09:57:07+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "BBC",
       "title": "Ferrari boss says controversial EV was launched in wrong colour",
       "url": "https://www.bbc.co.uk/news/articles/c6qj5pe2znj9o?at_medium=RSS&at_campaign=rss",
@@ -2274,7 +2262,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-08T18:58:15+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "BBC",
       "title": "Executive linked to Megaspeed charged with diverting Nvidia chips worth billions to China",
       "url": "https://www.bbc.co.uk/news/articles/cm3wg2131z7yo?at_medium=RSS&at_campaign=rss",
@@ -2285,20 +2273,8 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
-      "ts": "2026-12-09T11:17:27+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "BBC",
-      "title": "L&G confirms it will lose more than 300 staff",
-      "url": "https://www.bbc.co.uk/news/articles/cqly4prvdv36o?at_medium=RSS&at_campaign=rss",
-      "cluster_id": 7,
-      "region": "intl",
-      "paywall": "free",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
       "ts": "2026-12-10T07:55:47+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "Nipah virus kills five in India, puts nearly 700 in quarantine — what makes it so deadly?",
       "url": "https://www.cnbc.com/2026/12/10/nipah-virus-india-death-quarantine.html",
@@ -2310,7 +2286,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T07:24:51+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "Chinese AI models lose ground as U.S. rivals dominate on performance, overcome cost gap",
       "url": "https://www.cnbc.com/2026/12/10/china-us-ai-race-costs.html",
@@ -2322,7 +2298,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T03:25:23+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "U.S. cannot bring troops back home as Iran must not have a nuclear weapon, Trump says",
       "url": "https://www.cnbc.com/2026/12/10/us-iran-war-trump-hormuz.html",
@@ -2334,7 +2310,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:27:47+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "Gold is heading for its worst year since 2013 with market looking for a bottom",
       "url": "https://www.cnbc.com/2026/12/10/gold-price-outlook-2027.html",
@@ -2346,7 +2322,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:34:35+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "Hedge funds are on a losing streak amid AI volatility. Will investors keep backing them?",
       "url": "https://www.cnbc.com/2026/12/10/hedge-funds-ai-volatility-returns.html",
@@ -2358,7 +2334,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T07:18:01+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "Former Supermicro sales director sues, alleging he was fired after flagging a China deal involving Nvidia chips",
       "url": "https://www.cnbc.com/2026/12/10/supermicro-china-nvidia-chip-lawsuit.html",
@@ -2370,7 +2346,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:47:09+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "Mamdani-backed Amazon delivery bill faces vote next week, targeting tech giant’s NYC network",
       "url": "https://www.cnbc.com/2026/12/10/amazon-nyc-delivery-protection-act-vote.html",
@@ -2382,7 +2358,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T14:24:02+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "CNBC to launch new digital subscriptions and AI-powered investing tools on Jan. 11",
       "url": "https://www.cnbc.com/2026/12/09/cnbc-alpha-subscription-ai-investing-tools.html",
@@ -2394,7 +2370,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:56:26+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "TSMC’s November sales jump as AI chip demand stays strong",
       "url": "https://www.cnbc.com/2026/12/10/tsmcs-trade-surge-november.html",
@@ -2406,7 +2382,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T04:38:54+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "Princess Diana’s ‘revenge dress’ fetches $7.2 million, topping Marilyn Monroe's dress auction record",
       "url": "https://www.cnbc.com/2026/12/10/princess-diana-revenge-dress-auction-record.html",
@@ -2418,7 +2394,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T20:11:16+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "Trump aide Natalie Harp emailed Fed board members to demand interest rate cuts",
       "url": "https://www.cnbc.com/2026/12/08/trump-natalie-harp-fed-interest-rates.html",
@@ -2430,7 +2406,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T23:24:09+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "House passes bill to ban Chinese vehicles in the U.S. through at least 2042",
       "url": "https://www.cnbc.com/2026/12/09/connected-vehicle-security-act-china-cars.html",
@@ -2442,7 +2418,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T20:15:16+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "Federal hemp ban puts THC drinks, brewers and farmers in limbo",
       "url": "https://www.cnbc.com/2026/12/09/federal-hemp-ban-threatens-thc-drinks-gummies-and-farmers.html",
@@ -2454,7 +2430,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T19:05:14+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "PepsiCo shakes up U.S. leadership, halts supply chain changes amid turnaround",
       "url": "https://www.cnbc.com/2026/12/09/pepsico-shakes-up-north-american-leadership-halts-supply-chain-integration.html",
@@ -2466,7 +2442,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T22:35:23+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "Rivian details new Anthropic Claude AI integration and Tesla-like driving technologies",
       "url": "https://www.cnbc.com/2026/12/09/rivian-autonomy-ai-day.html",
@@ -2478,7 +2454,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T17:22:45+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "Southwest Airlines to build largest airport lounge in the U.S. in Denver",
       "url": "https://www.cnbc.com/2026/12/09/southwest-airlines-denver-lounge.html",
@@ -2490,7 +2466,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-08T23:58:53+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "GM CEO Mary Barra downplays retirement, says she has no immediate plans to leave",
       "url": "https://www.cnbc.com/2026/12/08/mary-barra-gm-succession-retirement.html",
@@ -2502,7 +2478,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T12:51:21+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "CNBC",
       "title": "Lululemon says it will exit footwear category, reports declining sales",
       "url": "https://www.cnbc.com/2026/12/08/lululemon-lulu-q3-2026-earnings.html",
@@ -2513,8 +2489,44 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
+      "ts": "2026-12-10T08:22:24+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "半島電視台",
+      "title": "Women footballers want better tournament pay, conditions: FIFPRO",
+      "url": "https://www.aljazeera.com/sports/2026/12/10/women-footballers-want-better-tournament-pay-conditions-fifpro?traffic_source=rss",
+      "cluster_id": 7,
+      "region": "intl",
+      "paywall": "free",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
+      "ts": "2026-12-10T08:05:01+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "半島電視台",
+      "title": "Why won’t the Bank of England give back $4bn of Venezuelan gold?",
+      "url": "https://www.aljazeera.com/news/2026/12/10/why-wont-the-bank-of-england-give-back-4bn-of-venezuelan-gold?traffic_source=rss",
+      "cluster_id": 7,
+      "region": "intl",
+      "paywall": "free",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
+      "ts": "2026-12-10T08:04:55+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "半島電視台",
+      "title": "Eisenkot’s minority government set for confidence vote",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/10/eisenkots-minority-government-set-for-confidence-vote?traffic_source=rss",
+      "cluster_id": 7,
+      "region": "intl",
+      "paywall": "free",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
       "ts": "2026-12-10T07:25:54+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "半島電視台",
       "title": "Storms claim more victims as they batter Gaza’s displaced population",
       "url": "https://www.aljazeera.com/news/2026/12/10/storms-claim-more-victims-as-they-batter-gazas-displaced-population?traffic_source=rss",
@@ -2526,7 +2538,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T07:06:52+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "半島電視台",
       "title": "At least 12 dead as powerful storm hits Paraguay’s capital",
       "url": "https://www.aljazeera.com/video/newsfeed/2026/12/10/aje-onl-nf_at-least-12-dead-as-powerful-storm-hits-paraguay-101226?traffic_source=rss",
@@ -2538,7 +2550,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:52:41+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "半島電視台",
       "title": "When Israeli raids in occupied West Bank homes kill",
       "url": "https://www.aljazeera.com/news/2026/12/10/when-israeli-raids-in-occupied-west-bank-homes-kill?traffic_source=rss",
@@ -2550,7 +2562,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:50:32+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "半島電視台",
       "title": "Cyberattacks against Australia’s retailers expand",
       "url": "https://www.aljazeera.com/video/newsfeed/2026/12/10/cyberattacks-against-australias-retailers-expand?traffic_source=rss",
@@ -2562,7 +2574,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:39:53+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "半島電視台",
       "title": "‘Lives are like hell’: Gaza’s children forced to grow up before their time",
       "url": "https://www.aljazeera.com/news/2026/12/10/lives-are-like-hell-gazas-children-forced-to-grow-up-before-their-time?traffic_source=rss",
@@ -2574,7 +2586,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:28:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "半島電視台",
       "title": "Bangladesh’s BNP is fighting the old regime with a self-inflicted handicap",
       "url": "https://www.aljazeera.com/opinions/2026/12/10/bangladeshs-bnp-is-fighting-the-old-regime-with-a-self-inflicted-handicap?traffic_source=rss",
@@ -2586,7 +2598,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:20:05+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "半島電視台",
       "title": "Tyson Fury wins coin toss during face-off with Anthony Joshua",
       "url": "https://www.aljazeera.com/sports/2026/12/10/tyson-fury-wins-coin-toss-during-face-off-with-anthony-joshua?traffic_source=rss",
@@ -2598,7 +2610,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:57:38+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "半島電視台",
       "title": "Israeli who lost parents on October 7 holds government accountable",
       "url": "https://www.aljazeera.com/video/newsfeed/2026/12/10/israeli-who-lost-parents-on-october-7-holds-government-accountable?traffic_source=rss",
@@ -2610,7 +2622,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:24:44+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "半島電視台",
       "title": "Is Lebanon’s political system reaching breaking point?",
       "url": "https://www.aljazeera.com/opinions/2026/12/10/is-lebanons-political-system-reaching-breaking-point?traffic_source=rss",
@@ -2621,44 +2633,8 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
-      "ts": "2026-12-10T05:06:15+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "半島電視台",
-      "title": "Modi heads to Europe, Canada for mega trade deals under Trump tariff shadow",
-      "url": "https://www.aljazeera.com/news/2026/12/10/modi-heads-to-europe-canada-for-mega-trade-deals-under-trump-tariff-shadow?traffic_source=rss",
-      "cluster_id": 3,
-      "region": "intl",
-      "paywall": "free",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
-      "ts": "2026-12-10T05:03:17+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "半島電視台",
-      "title": "‘Half country’: Iran-Azerbaijan ties sour following Aliyev’s US visit",
-      "url": "https://www.aljazeera.com/news-analysis/2026/12/10/half-country-iran-azerbaijan-ties-sour-following-aliyevs-us-visit?traffic_source=rss",
-      "cluster_id": 4,
-      "region": "intl",
-      "paywall": "free",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
-      "ts": "2026-12-10T04:08:43+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "半島電視台",
-      "title": "Colombia’s president says drone missed him but killed a woman",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/10/colombias-president-says-drone-missed-him-but-killed-a-woman?traffic_source=rss",
-      "cluster_id": 7,
-      "region": "intl",
-      "paywall": "free",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
       "ts": "2026-12-10T02:00:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "MarketWatch",
       "title": "I’m 55, inherited an $850,000 IRA and owe $300,000 on my house at 5.5%. Should I pay off my mortgage?",
       "url": "https://www.marketwatch.com/story/im-55-inherited-an-850-000-ira-and-owe-300-000-on-my-house-at-5-5-should-i-pay-off-my-mortgage-d7673123?mod=mw_rss_topstories",
@@ -2670,7 +2646,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T01:45:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "MarketWatch",
       "title": "I’m 68, retired and live on $98,000 a year. Would a $400,000 lump-sum settlement kill me in taxes?",
       "url": "https://www.marketwatch.com/story/im-68-retired-and-live-on-98-000-a-year-would-a-400-000-lump-sum-settlement-kill-me-in-taxes-8bda4876?mod=mw_rss_topstories",
@@ -2682,7 +2658,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T01:05:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "MarketWatch",
       "title": "Nvidia warns of stock volatility and investor lawsuits as it finally files its 10-Q",
       "url": "https://www.marketwatch.com/story/nvidia-warns-of-stock-volatility-and-investor-lawsuits-as-it-finally-files-its-10-q-470f8667?mod=mw_rss_topstories",
@@ -2694,7 +2670,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T01:04:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "MarketWatch",
       "title": "Broadcom’s stock rises as the chip maker expects revenue to double",
       "url": "https://www.marketwatch.com/story/broadcoms-stock-rises-as-the-chip-maker-expects-revenue-to-double-253d77cb?mod=mw_rss_topstories",
@@ -2706,7 +2682,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T01:03:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "MarketWatch",
       "title": "Adobe’s stock falls as weak outlook adds to the software sector’s gloom",
       "url": "https://www.marketwatch.com/story/adobes-stock-falls-as-weak-outlook-adds-to-the-software-sectors-gloom-601a0774?mod=mw_rss_topstories",
@@ -2718,7 +2694,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T23:24:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "MarketWatch",
       "title": "Coinbase CFO plays down encryption scare, says most of its stored bitcoins are already ‘postquantum resilient’",
       "url": "https://www.marketwatch.com/story/coinbase-cfo-plays-down-encryption-scare-says-most-of-its-stored-bitcoins-are-already-postquantum-resilient-19635b6b?mod=mw_rss_topstories",
@@ -2730,7 +2706,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T22:52:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "MarketWatch",
       "title": "Jensen Huang’s Nvidia pay is now just $1 — while his fellow executives get big bonuses if they stay on",
       "url": "https://www.marketwatch.com/story/jensen-huangs-nvidia-pay-is-now-just-1-while-his-fellow-executives-get-big-bonuses-if-they-stay-on-67d227d6?mod=mw_rss_topstories",
@@ -2742,7 +2718,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T22:38:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "MarketWatch",
       "title": "Microsoft’s stock just had its worst day since June. Here’s why.",
       "url": "https://www.marketwatch.com/story/microsofts-stock-is-having-its-worst-day-since-february-heres-why-41bf5b16?mod=mw_rss_topstories",
@@ -2754,7 +2730,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T22:33:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "MarketWatch",
       "title": "More dads are using paternity leave to save their families thousands of dollars — but they still have to win the ‘boss lottery’",
       "url": "https://www.marketwatch.com/story/dads-are-using-paternity-leave-to-save-their-families-thousands-of-dollars-but-its-still-a-boss-lottery-d7eabe58?mod=mw_rss_topstories",
@@ -2766,7 +2742,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T22:27:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "MarketWatch",
       "title": "The Fed just raised rates for the second time in four months. Why it may take 3 more hikes to tame inflation.",
       "url": "https://www.marketwatch.com/story/the-fed-brings-a-knife-to-the-inflation-fight-it-sees-as-many-as-three-rate-hikes-next-year-28d1ed87?mod=mw_rss_topstories",
@@ -2778,7 +2754,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T10:11:52+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "Stock Market News Dec. 9, 2026: Warsh Defends Fed Inflation Record After Rate Hike",
       "url": "https://www.wsj.com/livecoverage/fed-meeting-interest-rates-12-09-2026?mod=rss_markets_main",
@@ -2790,7 +2766,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T02:00:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "A JPMorgan Veteran Who Clashed With Dimon Is Leaving With a $115 Million Bonus",
       "url": "https://www.wsj.com/finance/banking/a-jpmorgan-veteran-who-clashed-with-dimon-is-leaving-with-a-115-million-bonus-e535137a?mod=rss_markets_main",
@@ -2802,7 +2778,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T22:38:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "The WSJ Dollar Index Falls 0.10% to 99.33",
       "url": "https://www.wsj.com/finance/currencies/dollar-gains-appear-limited-ahead-of-fed-21c2e5c4?mod=rss_markets_main",
@@ -2814,7 +2790,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T22:33:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "Fed’s Hawkish Message Sends Stocks on Roller-Coaster Ride",
       "url": "https://www.wsj.com/finance/stocks/feds-hawkish-message-sends-stocks-on-roller-coaster-ride-e19e5f9b?mod=rss_markets_main",
@@ -2826,7 +2802,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T21:20:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "Fed Hikes Rates",
       "url": "https://www.wsj.com/finance/investing/fed-hikes-rates-6afa9e35?mod=rss_markets_main",
@@ -2838,7 +2814,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T16:54:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "Apollo Elevates John Zito in CEO Succession Plan",
       "url": "https://www.wsj.com/finance/apollo-elevates-john-zito-in-ceo-succession-plan-31d955bc?mod=rss_markets_main",
@@ -2850,7 +2826,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T11:28:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "This Successful Index Is Due for Another Run",
       "url": "https://www.wsj.com/finance/stocks/this-successful-index-is-due-for-another-run-1bdecd87?mod=rss_markets_main",
@@ -2862,7 +2838,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T01:00:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "Nvidia’s Auditor, PwC, Now Holds the Real Power Over Jensen Huang",
       "url": "https://www.wsj.com/finance/nvidias-auditor-pwc-now-holds-the-real-power-over-jensen-huang-2eb072e6?mod=rss_markets_main",
@@ -2874,7 +2850,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-08T10:30:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "Buffett’s Investments Traced the Rise and Fall of American Brands",
       "url": "https://www.wsj.com/finance/investing/buffetts-investments-traced-the-rise-and-fall-of-american-brands-7298713d?mod=rss_markets_main",
@@ -2886,7 +2862,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T03:00:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "Saudi Arabia’s Powerful Prince Stays in Shadows as Houthi Attacks Escalate",
       "url": "https://www.wsj.com/world/middle-east/saudi-arabias-powerful-prince-stays-in-shadows-as-houthi-attacks-escalate-6b5c98c7?mod=rss_worldnews",
@@ -2898,7 +2874,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T01:00:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "Ukraine’s Radical Idea for Arming Its Military: Let Soldiers Buy Their Own Weapons",
       "url": "https://www.wsj.com/world/ukraines-radical-idea-for-arming-its-military-let-soldiers-buy-their-own-weapons-d85d48a4?mod=rss_worldnews",
@@ -2910,7 +2886,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T23:24:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "The Houthis Are Destabilizing the Middle East. Who Are They?",
       "url": "https://www.wsj.com/world/middle-east/the-houthis-are-destabilizing-the-middle-east-who-are-they-a54b57eb?mod=rss_worldnews",
@@ -2922,7 +2898,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T23:00:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "Five Takeaways From Marco Rubio’s Marathon End-of-Year Briefing",
       "url": "https://www.wsj.com/politics/national-security/five-takeaways-from-marco-rubios-marathon-end-of-year-briefing-1f98a766?mod=rss_worldnews",
@@ -2934,7 +2910,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T22:10:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "China’s Censors Tackle Billionaire Romance and Other ‘Vulgar’ Microdrama Tropes",
       "url": "https://www.wsj.com/world/china/chinas-censors-tackle-billionaire-romance-and-other-vulgar-microdrama-tropes-4c460036?mod=rss_worldnews",
@@ -2946,7 +2922,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T22:10:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "FBI Director Patel Makes Unannounced Trip to Russia",
       "url": "https://www.wsj.com/us-news/law/fbi-director-patel-makes-unannounced-trip-to-russia-5e635299?mod=rss_worldnews",
@@ -2957,8 +2933,20 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
+      "ts": "2026-12-10T08:43:00+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "WSJ",
+      "title": "U.A.E. Combines Dubai, Abu Dhabi Stock Indices in New Benchmark",
+      "url": "https://www.wsj.com/finance/stocks/u-a-e-combines-dubai-abu-dhabi-stock-indices-in-new-benchmark-47de48ba?mod=rss_worldnews",
+      "cluster_id": 3,
+      "region": "intl",
+      "paywall": "paywall",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
       "ts": "2026-12-09T18:07:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "She’s a Top Contender to Lead the U.N., but Is Dogged by Sudan Allegations",
       "url": "https://www.wsj.com/world/middle-east/shes-a-top-contender-to-lead-the-u-n-but-is-dogged-by-sudan-allegations-348a7372?mod=rss_worldnews",
@@ -2970,7 +2958,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T15:28:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "Houthis Strike Landmark Skyscraper in Saudi Arabia, Wounding 13",
       "url": "https://www.wsj.com/world/middle-east/houthis-strike-landmark-skyscraper-in-riyadh-wounding-13-efd0ad27?mod=rss_worldnews",
@@ -2982,7 +2970,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T03:00:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "WSJ Got a Rare Look at Southern Lebanon’s Scorched Earth",
       "url": "https://www.wsj.com/world/middle-east/wsj-got-a-rare-look-at-southern-lebanons-scorched-earth-d3a0c3ba?mod=rss_worldnews",
@@ -2994,7 +2982,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-08T15:30:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "Iran Will Soon Be Unable to Sell Any Oil Because of Blockade, U.S. Officials Say",
       "url": "https://www.wsj.com/world/middle-east/iran-will-soon-be-unable-to-sell-any-oil-because-of-blockade-u-s-officials-say-068b6884?mod=rss_worldnews",
@@ -3005,20 +2993,8 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
-      "ts": "2026-12-08T14:12:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "WSJ",
-      "title": "Oil Prices Rebound as Traders Weigh Middle East Shipping Risks, Supply Outlook",
-      "url": "https://www.wsj.com/business/energy-oil/oil-prices-slip-as-supply-surplus-concerns-outweigh-middle-east-shipping-risks-7cdc1dac?mod=rss_worldnews",
-      "cluster_id": 3,
-      "region": "intl",
-      "paywall": "paywall",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
       "ts": "2026-12-10T03:00:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "Chinese Tech Is Trying to Access Nvidia Chips in America to Skirt Export Controls",
       "url": "https://www.wsj.com/tech/chinese-tech-is-trying-to-access-nvidia-chips-in-america-to-skirt-export-controls-35d8e404?mod=rss_worldnews",
@@ -3030,7 +3006,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T09:45:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "Japan Airlines Cancels More Than 100 Domestic Flights on Equipment Issues",
       "url": "https://www.wsj.com/business/airlines/japan-airlines-cancels-more-than-100-domestic-flights-on-equipment-issues-fe85ba62?mod=rss_worldnews",
@@ -3042,7 +3018,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-08T22:46:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "U.S. Accuses Chinese Executive of Helping Megaspeed Divert Nvidia Chips",
       "url": "https://www.wsj.com/world/asia/u-s-accuses-chinese-executive-of-helping-megaspeed-divert-nvidia-chips-a3c366c1?mod=rss_worldnews",
@@ -3054,7 +3030,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-08T14:05:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "WSJ",
       "title": "Qatar Blames Iran for LNG Tanker Attack as Gulf Shipping Risks Mount",
       "url": "https://www.wsj.com/world/middle-east/qatar-blames-iran-for-lng-tanker-attack-as-gulf-shipping-risks-mount-1369036b?mod=rss_worldnews",
@@ -3065,8 +3041,140 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
+      "ts": "2026-12-10T01:36:20+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "Bloomberg",
+      "title": "Pharmacist Who Started On $3 a Month Is Billionaire With IPO",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-10/pharmacist-who-started-on-3-a-month-is-now-billionaire-in-india",
+      "cluster_id": 7,
+      "region": "intl",
+      "paywall": "paywall",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
+      "ts": "2026-12-09T14:07:44+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "Bloomberg",
+      "title": "Commodities Merchant BGN Hires More Senior Traders",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-09/bgn-snaps-up-senior-oil-and-metals-traders-in-fresh-hiring-spree",
+      "cluster_id": 3,
+      "region": "intl",
+      "paywall": "paywall",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
+      "ts": "2026-12-10T08:06:57+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "Bloomberg",
+      "title": "Nasdaq 100 Futures Slide as Nscale’s Cash Crunch Hits Sentiment",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-10/nasdaq-100-futures-fall-as-nscale-s-cash-crunch-hits-sentiment",
+      "cluster_id": 7,
+      "region": "intl",
+      "paywall": "paywall",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
+      "ts": "2026-12-10T08:38:56+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "Bloomberg",
+      "title": "Wealth Effect Propping Up US Consumer, Says Capital Economics' McKeown",
+      "url": "https://www.bloomberg.com/news/videos/2026-12-10/wealth-effect-propping-up-us-consumer-jennifer-mckeown-video",
+      "cluster_id": 4,
+      "region": "intl",
+      "paywall": "paywall",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
+      "ts": "2026-12-09T23:05:36+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "Bloomberg",
+      "title": "Stocks Fall as Nscale Highlights AI Funding Strain: Markets Wrap",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-09/stock-market-today-dow-s-p-live-updates",
+      "cluster_id": 3,
+      "region": "intl",
+      "paywall": "paywall",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
+      "ts": "2026-12-10T08:33:47+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "Bloomberg",
+      "title": "How Was Asia’s First Week Trading US Stocks Overnight: Live Q&A",
+      "url": "https://www.bloomberg.com/sessions/2026-12-11/live-q-amp-a-how-was-asia-s-first-week-trading-us-stocks-overnight",
+      "cluster_id": 3,
+      "region": "intl",
+      "paywall": "paywall",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
+      "ts": "2026-12-10T08:15:23+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "Bloomberg",
+      "title": "Haque: Infrastructure, Public Spend to Drive Gulf Demand",
+      "url": "https://www.bloomberg.com/news/videos/2026-12-10/haque-infrastructure-public-spend-to-drive-gulf-demand-video",
+      "cluster_id": 7,
+      "region": "intl",
+      "paywall": "paywall",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
+      "ts": "2026-12-10T08:15:09+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "Bloomberg",
+      "title": "Nvidia Faces China Curbs, Goldman Sees 30% Upside for China Stocks",
+      "url": "https://www.bloomberg.com/news/videos/2026-12-10/insight-with-haslinda-amin-12-10-2026-video",
+      "cluster_id": 2,
+      "region": "intl",
+      "paywall": "paywall",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
+      "ts": "2026-12-10T08:05:17+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "Bloomberg",
+      "title": "More Oil Tankers Appear Reluctant to Pick Up Cargoes Near Hormuz",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-10/more-oil-tankers-appear-reluctant-to-pick-up-cargoes-near-hormuz",
+      "cluster_id": 7,
+      "region": "intl",
+      "paywall": "paywall",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
+      "ts": "2026-12-10T08:01:00+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "Bloomberg",
+      "title": "India Gold ETF Flows at 10-Month High as Price Rout Lures Buyers",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-10/india-gold-etf-flows-at-10-month-high-as-price-rout-lures-buyers",
+      "cluster_id": 0,
+      "region": "intl",
+      "paywall": "paywall",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
+      "ts": "2026-12-10T08:00:27+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "Bloomberg",
+      "title": "Analysts Raise Rupee Forecasts After Rally Fueled by Oil Drop",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-10/analysts-raise-rupee-forecasts-after-rally-fueled-by-oil-drop",
+      "cluster_id": 7,
+      "region": "intl",
+      "paywall": "paywall",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
       "ts": "2026-12-10T07:55:27+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "UK Homebuilders’ Woes Deepen as Housing Market Struggles",
       "url": "https://www.bloomberg.com/news/newsletters/2026-12-10/uk-homebuilders-woes-deepen-as-housing-market-struggles",
@@ -3077,23 +3185,11 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
-      "ts": "2026-12-10T07:48:03+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "ts": "2026-12-10T08:36:43+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
-      "title": "Indonesia Adds White Paper, Data Site to Avert MSCI Downgrade",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-10/indonesia-adds-white-paper-data-site-to-avert-msci-downgrade",
-      "cluster_id": 7,
-      "region": "intl",
-      "paywall": "paywall",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
-      "ts": "2026-12-10T07:17:43+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Bloomberg",
-      "title": "Bank Stock Bulls See Sector’s Golden Stretch Adding Another Year",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-10/bank-bulls-see-golden-period-lasting-another-year-taking-stock",
+      "title": "SNB Keeps Rate at Zero While Stepping Up Inflation Vigilance",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-10/snb-keeps-rate-at-zero-while-stepping-up-vigilance-on-inflation",
       "cluster_id": 3,
       "region": "intl",
       "paywall": "paywall",
@@ -3101,108 +3197,12 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
-      "ts": "2026-12-09T23:05:36+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "ts": "2026-12-10T08:41:13+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
-      "title": "Stocks Swing as Traders Weigh Fed Hike, Bonds Gain: Markets Wrap",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-09/stock-market-today-dow-s-p-live-updates",
-      "cluster_id": 3,
-      "region": "intl",
-      "paywall": "paywall",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
-      "ts": "2026-12-10T06:58:35+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Bloomberg",
-      "title": "Sumitomo Mitsui Trust Sells ¥70 Billion of Riskiest Bank Bonds",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-10/sumitomo-mitsui-trust-sells-70-billion-of-riskiest-bank-bonds",
+      "title": "South African Consumer Confidence Ticks Up Before Holiday Season",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-10/south-african-consumer-confidence-ticks-up-before-holiday-season",
       "cluster_id": 7,
-      "region": "intl",
-      "paywall": "paywall",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
-      "ts": "2026-12-10T06:51:59+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Bloomberg",
-      "title": "FTSE 100 Live: UK Stocks Set to Outperform as Traders Digest Fed Hike",
-      "url": "https://www.bloomberg.com/news/live-blog/2026-12-10/ftse-100-live-updates-pound-gilts-bonds-fed-rates-warsh-trump-gold-prices-what-s-moving-uk-markets-right-now-markets-today-mxh78syq",
-      "cluster_id": 3,
-      "region": "intl",
-      "paywall": "paywall",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
-      "ts": "2026-12-10T06:40:45+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Bloomberg",
-      "title": "Nvidia Warns of 'Material' Fines Over Taiwan Deliveries",
-      "url": "https://www.bloomberg.com/news/videos/2026-12-10/the-china-show-12-10-2026-video",
-      "cluster_id": 2,
-      "region": "intl",
-      "paywall": "paywall",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
-      "ts": "2026-12-10T06:35:35+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Bloomberg",
-      "title": "India’s Top Adviser Urges More R&D to Capture Supply Chain Gains",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-10/india-s-top-adviser-urges-more-r-d-to-capture-supply-chain-gains",
-      "cluster_id": 7,
-      "region": "intl",
-      "paywall": "paywall",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
-      "ts": "2026-12-10T06:32:29+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Bloomberg",
-      "title": "Munich Re Targets €6.4 Billion Profit in Jurecka’s Second Year",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-10/munich-re-targets-6-4-billion-profit-in-jurecka-s-second-year",
-      "cluster_id": 7,
-      "region": "intl",
-      "paywall": "paywall",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
-      "ts": "2026-12-10T06:28:08+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Bloomberg",
-      "title": "Aluminum Giant Hongqiao to More Than Double Derivatives Limit",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-10/aluminum-giant-hongqiao-to-more-than-double-derivatives-limit",
-      "cluster_id": 7,
-      "region": "intl",
-      "paywall": "paywall",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
-      "ts": "2026-12-10T05:11:15+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Bloomberg",
-      "title": "India Stock Fund Inflows Sink to Multi-Year Low in November",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-10/india-stock-fund-inflows-sink-to-multi-year-low-in-november",
-      "cluster_id": 3,
-      "region": "intl",
-      "paywall": "paywall",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
-      "ts": "2026-12-10T06:00:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Bloomberg",
-      "title": "Europe’s Faltering Defense Stocks Rally Needs a New Year Spark",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-10/europe-s-faltering-defense-stocks-rally-needs-a-new-year-spark",
-      "cluster_id": 3,
       "region": "intl",
       "paywall": "paywall",
       "title_zh": null,
@@ -3210,7 +3210,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:18:35+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "European Lawmakers Reach Key Breakthrough on Digital Euro",
       "url": "https://www.bloomberg.com/news/articles/2026-12-10/european-lawmakers-reach-key-breakthrough-on-the-digital-euro",
@@ -3222,7 +3222,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T07:10:30+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "Egypt Inflation Quickens for First Time Since July on War Impact",
       "url": "https://www.bloomberg.com/news/articles/2026-12-10/egypt-inflation-quickens-for-first-time-since-july-on-war-impact",
@@ -3234,7 +3234,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T05:00:31+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "Will an AI Crash Resemble the Dot-Com Bust or the Financial Crisis?",
       "url": "https://www.bloomberg.com/news/articles/2026-12-10/will-an-ai-crash-resemble-the-dot-com-bust-or-the-financial-crisis",
@@ -3246,7 +3246,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T03:23:14+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "Asia’s Rate-Hike Cycle Nears Peak on Receding Risk of Inflation From Oil, AI",
       "url": "https://www.bloomberg.com/news/articles/2026-12-10/asia-s-rate-hike-cycle-nears-peak-on-receding-risk-of-inflation-from-oil-ai",
@@ -3258,7 +3258,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T01:12:48+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "Warsh Shrugs Off Trump and Delivers Strong Message on Inflation",
       "url": "https://www.bloomberg.com/news/articles/2026-12-10/warsh-shrugs-off-trump-and-delivers-strong-message-on-inflation",
@@ -3270,7 +3270,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T21:54:34+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "Brazil Central Bank Keeps Selic at 13.75%",
       "url": "https://www.bloomberg.com/news/articles/2026-12-09/brazil-keeps-selic-at-13-75-as-inflation-lula-fiscal-fears-linger",
@@ -3282,7 +3282,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T00:01:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "UK House Price Gauge Plunges to a Three-Year Low",
       "url": "https://www.bloomberg.com/news/articles/2026-12-10/uk-house-price-gauge-plunges-to-a-three-year-low",
@@ -3294,7 +3294,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T00:01:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "UK Food Exports Slump to Record Low on High Energy Costs",
       "url": "https://www.bloomberg.com/news/articles/2026-12-10/uk-food-exports-slump-to-record-low-on-high-energy-costs",
@@ -3306,7 +3306,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T22:39:06+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "RBNZ Wary Sustained Low Currency May Fan Inflation, Silk Says",
       "url": "https://www.bloomberg.com/news/articles/2026-12-09/rbnz-wary-sustained-low-currency-may-fan-inflation-silk-says",
@@ -3318,7 +3318,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T13:01:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "Sydney’s High-End Homes Fall the Hardest in Australian Slump",
       "url": "https://www.bloomberg.com/news/articles/2026-12-09/sydney-s-high-end-homes-fall-the-hardest-in-australia-s-slump",
@@ -3329,24 +3329,36 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
-      "ts": "2026-12-09T22:03:27+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "ts": "2026-12-10T08:51:56+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
-      "title": "Fed Dot Plot Explained: What It Signals for Interest Rates in 2027",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-09/fed-dot-plot-explained-what-it-signals-for-interest-rates-in-2027",
-      "cluster_id": 3,
+      "title": "German Far-Right State Premier Issues Warnings in Berlin Debut",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-10/german-far-right-state-premier-issues-warnings-in-berlin-debut",
+      "cluster_id": 7,
       "region": "intl",
       "paywall": "paywall",
       "title_zh": null,
       "zh_by": "none"
     },
     {
-      "ts": "2026-12-09T21:48:24+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "ts": "2026-12-10T08:10:28+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
-      "title": "Yen Reaches Weakest Level Since July as Fed Hikes Interest Rates",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-09/yen-reaches-weakest-level-since-july-as-fed-hikes-interest-rates",
-      "cluster_id": 3,
+      "title": "Nvidia Warns of 'Material' Fines, Cuts Jensen Huang’s Salary to $1",
+      "url": "https://www.bloomberg.com/news/videos/2026-12-10/daybreak-europe-12-10-2026-video",
+      "cluster_id": 2,
+      "region": "intl",
+      "paywall": "paywall",
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
+      "ts": "2026-12-10T08:09:38+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "Bloomberg",
+      "title": "How DOJ Chief Made English 'Sole' US Language",
+      "url": "https://www.bloomberg.com/news/videos/2026-12-10/disclosure-a-doj-chief-makes-english-sole-us-language-video",
+      "cluster_id": 4,
       "region": "intl",
       "paywall": "paywall",
       "title_zh": null,
@@ -3354,7 +3366,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:52:16+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "Le Pen’s National Rally Won’t Back French No-Confidence Vote",
       "url": "https://www.bloomberg.com/news/articles/2026-12-10/le-pen-s-party-won-t-support-friday-no-confidence-votes-tanguy",
@@ -3366,7 +3378,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T07:34:56+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "Key Takeaways From the Fed's Rate-Hike Decision",
       "url": "https://www.bloomberg.com/news/videos/2026-12-10/key-takeaways-from-the-fed-s-rate-hike-decision-video",
@@ -3378,7 +3390,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:39:40+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "Israel's Eisenkot Nears Power After Deal With UTJ Party",
       "url": "https://www.bloomberg.com/news/videos/2026-12-10/israel-s-eisenkot-nears-power-after-deal-with-utj-party-video",
@@ -3390,7 +3402,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:30:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "Germany’s Ascendant Far Right Prompts Blame Game in Merz’s Party",
       "url": "https://www.bloomberg.com/news/articles/2026-12-10/germany-s-ascendant-far-right-prompts-blame-game-in-merz-s-party",
@@ -3402,7 +3414,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T18:12:09+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "Modi, Carney Likely to Announce Trade Deal, Intelligence-Sharing Pact in Canada",
       "url": "https://www.bloomberg.com/news/articles/2026-12-09/modi-carney-likely-to-announce-trade-deal-intelligence-sharing-pact-in-canada",
@@ -3414,7 +3426,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:05:09+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "UK Touts £550 Million in Indian Investment Amid Whisky Dispute",
       "url": "https://www.bloomberg.com/news/articles/2026-12-10/uk-touts-550-million-in-indian-investment-amid-whisky-dispute",
@@ -3426,7 +3438,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T06:00:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "Bloomberg",
       "title": "NATO Cyber Chief Urges Governments and Citizens to Go Offline",
       "url": "https://www.bloomberg.com/news/articles/2026-12-10/nato-cyber-chief-urges-governments-and-citizens-to-go-offline",
@@ -3437,44 +3449,8 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
-      "ts": "2026-12-09T23:00:00+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Bloomberg",
-      "title": "Vietnam Bets on Homegrown Drones to Modernize Its Military",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-09/vietnam-bets-on-homegrown-drones-to-cut-reliance-on-foreign-arms",
-      "cluster_id": 4,
-      "region": "intl",
-      "paywall": "paywall",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
-      "ts": "2026-12-10T03:04:41+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Bloomberg",
-      "title": "Lula’s Fiscal Plan Advances as Lower House Backs Tax Hikes",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-10/lula-s-fiscal-plan-advances-as-lower-house-backs-tax-hikes",
-      "cluster_id": 7,
-      "region": "intl",
-      "paywall": "paywall",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
-      "ts": "2026-12-09T07:11:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "Bloomberg",
-      "title": "China Challenges US-Backed Bid to Host New UN High Seas Body",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-09/china-challenges-us-backed-bid-to-host-un-body-overseeing-oceans",
-      "cluster_id": 4,
-      "region": "intl",
-      "paywall": "paywall",
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
       "ts": "2026-12-09T18:16:47+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": "The internet needs new locks. Don't let NSA pick them",
       "url": "https://soghoian.net/blog/internet-needs-new-locks/",
@@ -3486,7 +3462,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T18:43:50+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": "Dario Amodei approved torrenting 5M books from LibGen, lawsuit filings say",
       "url": "https://twitter.com/i/trending/2130681329087906197",
@@ -3498,7 +3474,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T21:16:45+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": "After Oakland installed classroom air purifiers, kids missed less school",
       "url": "https://oaklandside.org/2026/12/04/after-oakland-installed-classroom-air-purifiers-kids-missed-less-school/",
@@ -3509,20 +3485,8 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
-      "ts": "2026-12-09T14:59:58+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "HackerNews",
-      "title": "Theta – A foundation model trained on neural network weights directly",
-      "url": "https://weightspacelabs.ai/theta/",
-      "cluster_id": 0,
-      "region": "tech",
-      "paywall": null,
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
       "ts": "2026-12-09T19:55:07+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": "LibreOffice downloads and donations surge as Europe grows wary of US tech",
       "url": "https://www.theregister.com/software/2026/12/08/libreoffice-downloads-and-donations-surge-as-europe-grows-wary-of-us-tech/5315394",
@@ -3533,8 +3497,20 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
+      "ts": "2026-12-09T14:59:58+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "HackerNews",
+      "title": "Theta – A foundation model trained on neural network weights directly",
+      "url": "https://weightspacelabs.ai/theta/",
+      "cluster_id": 0,
+      "region": "tech",
+      "paywall": null,
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
       "ts": "2026-12-09T21:29:44+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": "Olo – A whole desktop for Linux, in the spirit of BeOS",
       "url": "https://olo-desktop.com/",
@@ -3546,7 +3522,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T10:29:58+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": "Ask HN: What are the best resources/examples for writing well?",
       "url": "https://news.ycombinator.com/item?id=50820868",
@@ -3558,9 +3534,9 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T04:24:35+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
-      "title": "US draft law that could restrict publication of open weights AI models [pdf]",
+      "title": "A bill to provide for federal oversight of frontier AI [pdf]",
       "url": "https://sarajacobs.house.gov/imo/media/doc/safe_ai_act.pdf",
       "cluster_id": 0,
       "region": "tech",
@@ -3570,7 +3546,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T19:05:35+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": "GPUI Has Its Own Repository",
       "url": "https://zed.dev/blog/gpui-own-repository",
@@ -3582,7 +3558,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T21:03:04+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": ".NET Framework flaw lets unauthenticated attackers run code",
       "url": "https://radar.cloudflare.com/zero-wire/dotnet-framework-aspnet-iis-rce",
@@ -3594,7 +3570,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T13:57:57+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": "SwiftCrossUI",
       "url": "https://swiftcrossui.dev",
@@ -3606,7 +3582,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T18:22:51+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": "Proofs for Free",
       "url": "https://elm-lang.org/news/proofs-for-free",
@@ -3618,7 +3594,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T02:39:35+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": "Meta's Universal Brain Model: one encoder for five brain devices, 113k hours",
       "url": "https://github.com/facebookresearch/universal-brain",
@@ -3629,8 +3605,20 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
+      "ts": "2026-12-10T04:39:10+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "HackerNews",
+      "title": "Run iOS 27 as an App on Android",
+      "url": "https://github.com/tiann/iDroid",
+      "cluster_id": 4,
+      "region": "tech",
+      "paywall": null,
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
       "ts": "2026-12-09T13:08:53+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": "Looks like the intelligence explosion will happen in 2027 after all",
       "url": "https://www.lesswrong.com/posts/f9PajMLmBYzmWzyDv/q3-5-timelines-update-looks-like-the-intelligence-explosion",
@@ -3642,7 +3630,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T00:10:33+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": "Cisco Secure Email Gateway: unauthenticated root RCE under active exploitation",
       "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-code-inj-8zUTerfW",
@@ -3653,20 +3641,8 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
-      "ts": "2026-12-10T04:39:10+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "HackerNews",
-      "title": "Run iOS 27 as an App on Android",
-      "url": "https://github.com/tiann/iDroid",
-      "cluster_id": 4,
-      "region": "tech",
-      "paywall": null,
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
       "ts": "2026-12-10T01:10:32+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": "Fortinet confirms FortiManager auth bypass exploited in the wild (CVSS 9.6)",
       "url": "https://www.fortiguard.com/psirt/FG-IR-26-290",
@@ -3677,32 +3653,8 @@ window.A23_FEED = {
       "zh_by": "none"
     },
     {
-      "ts": "2026-12-10T01:02:39+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "HackerNews",
-      "title": "Cold Sore Virus Is Now a Leading Suspect in Alzheimer's Disease",
-      "url": "https://www.sciencealert.com/common-herpes-virus-linked-to-44-higher-odds-of-alzheimers-major-study-finds",
-      "cluster_id": 4,
-      "region": "tech",
-      "paywall": null,
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
-      "ts": "2026-12-09T21:50:25+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
-      "source": "HackerNews",
-      "title": "Anthropic announces Explore, a Claude artifacts app store",
-      "url": "https://claude.com/resources/articles/explore-artifacts",
-      "cluster_id": 4,
-      "region": "tech",
-      "paywall": null,
-      "title_zh": null,
-      "zh_by": "none"
-    },
-    {
       "ts": "2026-12-08T13:18:55+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": "Surviving the RAMpocalypse: swap, zram and zswap on Linux",
       "url": "https://blog.bosscher.ch/posts/linux_memory_hierarchy/",
@@ -3714,7 +3666,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-09T20:29:36+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": "Plants That Live Off Fungi",
       "url": "https://www.mushroom-appreciation.com/mycoheterotrophic-plants.html",
@@ -3726,7 +3678,7 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-10T00:34:37+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": "Oil Wells Hidden in Plain Sight in L.A",
       "url": "https://lamag.com/technology/hidden-oil-wells/",
@@ -3738,10 +3690,34 @@ window.A23_FEED = {
     },
     {
       "ts": "2026-12-08T14:10:47+00:00",
-      "fetched_at": "2026-12-10T08:00:41.923806+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
       "source": "HackerNews",
       "title": "Early Humans May Have Kept Souvenirs to Help Remember Their Lives",
       "url": "https://www.sci.news/archaeology/paleolithic-souvenirs-15229.html",
+      "cluster_id": 4,
+      "region": "tech",
+      "paywall": null,
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
+      "ts": "2026-12-10T06:51:04+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "HackerNews",
+      "title": "macOS Golden Gate appears to send analytics despite Share Mac Analytics disabled",
+      "url": "https://lapcatsoftware.com/articles/2026/12/3.html",
+      "cluster_id": 4,
+      "region": "tech",
+      "paywall": null,
+      "title_zh": null,
+      "zh_by": "none"
+    },
+    {
+      "ts": "2026-12-09T01:34:33+00:00",
+      "fetched_at": "2026-12-10T09:00:43.801369+00:00",
+      "source": "HackerNews",
+      "title": "Vevo Is Ending Operations, but the Music Videos Will Remain",
+      "url": "https://www.rollingstone.com/music/music-news/vevo-ending-operations-music-videos-1235672327/",
       "cluster_id": 4,
       "region": "tech",
       "paywall": null,

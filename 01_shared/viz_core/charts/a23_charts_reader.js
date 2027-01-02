@@ -545,6 +545,24 @@
       var cy = topH + (h - topH) * 0.52;
       var diskR = Math.min(w * (compact ? 0.38 : 0.35), (h - topH) * 0.44);
 
+      // [v3] Shared breathing phase, arrival swell & leading Reader direction (100% deterministic)
+      var START_ANG = TARGET_ANG - Math.PI * 2;
+      var readerCurAng = START_ANG + (BASE_SPEED / MODELS[0].latency) * u * Math.PI * 2;
+      var readerPos0 = orbitPos(cx, cy, diskR * MODELS[0].rScale, readerCurAng);
+      var readerAng = Math.atan2(readerPos0.y - cy, readerPos0.x - cx);
+      var breath = 0.5 + 0.5 * Math.sin(u * Math.PI * 2 * 9);
+      var breathSlow = 0.5 + 0.5 * Math.sin(u * Math.PI * 2 * 5 + 1.1);
+      var ARRIVALS = [0.24, 0.63, 0.90];
+      var arriveBoost = 0;
+      for (var ai = 0; ai < ARRIVALS.length; ai++) {
+        var ad = ((u - ARRIVALS[ai]) % 1 + 1) % 1;
+        var aw = ad * 9;
+        if (aw < 1) {
+          var aStr = ai === 0 ? 1.0 : (ai === 1 ? 0.6 : 0.45);
+          arriveBoost = Math.max(arriveBoost, Math.sin(aw * Math.PI) * aStr);
+        }
+      }
+
       // [v2] star-field cross markers (deterministic)
       for (var si = 0; si < (compact ? 22 : 42); si++) {
         var sx = pad + hashLcg(si, 811) * (w - pad * 2);
@@ -569,7 +587,7 @@
       c.fillStyle = "rgba(20, 24, 32, 0.95)";
       c.beginPath(); c.ellipse(0, rimH, floorRx, floorRy, 0, 0, Math.PI * 2); c.fill();
       var fg = c.createRadialGradient(0, 0, floorRx * 0.05, 0, 0, floorRx);
-      fg.addColorStop(0, "rgba(245, 179, 1, 0.16)");
+      fg.addColorStop(0, "rgba(245, 179, 1, " + (0.14 + 0.09 * breath + 0.08 * arriveBoost).toFixed(3) + ")");
       fg.addColorStop(0.5, "rgba(30, 36, 48, 0.85)");
       fg.addColorStop(1, "rgba(14, 17, 23, 0.95)");
       c.save(); c.scale(1, RY_SCALE);
@@ -614,35 +632,164 @@
       }
       var plR = Math.max(7, diskR * 0.13);
       var plY = lmR.y - plR * 1.1;
-      c.save(); c.translate(lmR.x, plY); c.rotate(-0.35);
+      var PLANET_TILT = -0.35;
+      var spinAng = u * Math.PI * 2 * 4;
+      var ringSpin = u * Math.PI * 2 * 6;
+      var N_BEADS = 10;
+
+      // Back ring + subtle outer dust ring + back orbiting beads
+      c.save(); c.translate(lmR.x, plY); c.rotate(PLANET_TILT);
+      c.strokeStyle = "rgba(196, 181, 253, 0.22)"; c.lineWidth = compact ? 0.8 : 1.0;
+      c.beginPath(); c.ellipse(0, 0, plR * 2.15, plR * 0.51, 0, Math.PI, Math.PI * 2); c.stroke();
       c.strokeStyle = PURPLE + "bb"; c.lineWidth = compact ? 1.2 : 1.8;
       c.beginPath(); c.ellipse(0, 0, plR * 1.9, plR * 0.45, 0, Math.PI, Math.PI * 2); c.stroke();
-      c.restore();
-      var pg = c.createRadialGradient(lmR.x - plR * 0.35, plY - plR * 0.35, plR * 0.1, lmR.x, plY, plR);
-      pg.addColorStop(0, "#e9d5ff"); pg.addColorStop(0.45, PURPLE); pg.addColorStop(1, "#2e1065");
-      c.fillStyle = pg;
-      c.beginPath(); c.arc(lmR.x, plY, plR, 0, Math.PI * 2); c.fill();
-      c.save(); c.translate(lmR.x, plY); c.rotate(-0.35);
-      c.strokeStyle = PURPLE + "dd"; c.lineWidth = compact ? 1.2 : 1.8;
-      c.beginPath(); c.ellipse(0, 0, plR * 1.9, plR * 0.45, 0, 0, Math.PI); c.stroke();
+      for (var rbi = 0; rbi < N_BEADS; rbi++) {
+        var bba = hashLcg(rbi, 941) * Math.PI * 2 + ringSpin;
+        if (Math.sin(bba) >= 0) continue;
+        var brxb = plR * (1.84 + 0.30 * hashLcg(rbi, 947));
+        c.fillStyle = "rgba(233, 213, 255, " + (0.35 + 0.40 * hashLcg(rbi, 953)).toFixed(3) + ")";
+        c.beginPath(); c.arc(Math.cos(bba) * brxb, Math.sin(bba) * brxb * 0.237, compact ? 0.9 : 1.25, 0, Math.PI * 2); c.fill();
+      }
       c.restore();
 
-      // 360 radial rays (length = noise * pulse)
-      var rayInner = diskR * 0.22;
-      var rayMaxLen = diskR * 0.62;
-      c.lineWidth = compact ? 0.8 : 1.05;
-      for (var ri = 0; ri < N_RAYS; ri++) {
-        var rAng = (ri / N_RAYS) * Math.PI * 2;
-        var noise = 0.28 + 0.72 * hashLcg(ri, 701);
-        var pulse = 0.68 + 0.32 * Math.sin(u * Math.PI * 6 + ri * 0.23 + hashLcg(ri, 709) * 6.28);
-        var rLen = rayMaxLen * noise * pulse;
-        var alpha = clamp(0.14 + 0.48 * noise * pulse, 0.08, 0.68);
-        c.strokeStyle = "rgba(245, 179, 1, " + alpha.toFixed(3) + ")";
+      // Base sphere + clipped rotating bands / meridians / cloud swirls
+      var pg = c.createRadialGradient(lmR.x - plR * 0.35, plY - plR * 0.35, plR * 0.1, lmR.x, plY, plR);
+      pg.addColorStop(0, "#d8b4fe"); pg.addColorStop(0.42, "#7c3aed"); pg.addColorStop(1, "#2e1065");
+      c.fillStyle = pg;
+      c.beginPath(); c.arc(lmR.x, plY, plR, 0, Math.PI * 2); c.fill();
+
+      c.save();
+      c.beginPath(); c.arc(lmR.x, plY, plR, 0, Math.PI * 2); c.clip();
+      c.translate(lmR.x, plY);
+      c.rotate(PLANET_TILT);
+      var BANDS = [
+        { y: -0.52, h: 0.16, a: 0.18, col: "233, 213, 255" },
+        { y: -0.18, h: 0.20, a: 0.24, col: "59, 7, 100" },
+        { y:  0.14, h: 0.15, a: 0.20, col: "216, 180, 254" },
+        { y:  0.46, h: 0.18, a: 0.22, col: "46, 16, 101" }
+      ];
+      for (var bni = 0; bni < BANDS.length; bni++) {
+        var bn = BANDS[bni];
+        c.fillStyle = "rgba(" + bn.col + ", " + bn.a + ")";
         c.beginPath();
-        c.moveTo(cx + Math.cos(rAng) * rayInner, cy + Math.sin(rAng) * rayInner);
-        c.lineTo(cx + Math.cos(rAng) * (rayInner + rLen), cy + Math.sin(rAng) * (rayInner + rLen));
+        c.ellipse(0, bn.y * plR, plR * 1.15, bn.h * plR * 0.55, 0, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.lineWidth = compact ? 0.6 : 0.8;
+      for (var mli = 0; mli < 6; mli++) {
+        var mLon = (mli / 6) * Math.PI * 2 + spinAng;
+        var mCos = Math.cos(mLon);
+        if (mCos < -0.15) continue;
+        var mSin = Math.sin(mLon);
+        c.strokeStyle = "rgba(233, 213, 255, " + clamp(mCos * 0.30, 0, 0.24).toFixed(3) + ")";
+        c.beginPath();
+        c.ellipse(0, 0, Math.max(0.5, Math.abs(mSin) * plR), plR, 0, mSin >= 0 ? -Math.PI * 0.5 : Math.PI * 0.5, mSin >= 0 ? Math.PI * 0.5 : Math.PI * 1.5);
         c.stroke();
       }
+      for (var spi = 0; spi < 12; spi++) {
+        var sLon = hashLcg(spi, 911) * Math.PI * 2 + spinAng;
+        var sCos = Math.cos(sLon);
+        if (sCos <= -0.15) continue;
+        var sLat = (hashLcg(spi, 919) - 0.5) * 1.32;
+        var sVis = clamp((sCos + 0.12) / 0.65, 0, 1);
+        var sw = plR * (0.14 + 0.24 * hashLcg(spi, 929)) * Math.max(0.18, sCos);
+        var sh = plR * (0.055 + 0.08 * hashLcg(spi, 937));
+        c.fillStyle = hashLcg(spi, 967) > 0.42
+          ? "rgba(245, 232, 255, " + (0.42 * sVis).toFixed(3) + ")"
+          : "rgba(59, 7, 100, " + (0.50 * sVis).toFixed(3) + ")";
+        c.beginPath();
+        c.ellipse(Math.sin(sLon) * Math.cos(sLat) * plR, Math.sin(sLat) * plR, sw, sh, 0, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.restore();
+
+      // Fixed lighting/terminator overlay so surface rotates beneath stationary light
+      var shd = c.createRadialGradient(lmR.x - plR * 0.38, plY - plR * 0.36, plR * 0.08, lmR.x, plY, plR * 1.02);
+      shd.addColorStop(0, "rgba(255, 245, 255, 0.34)");
+      shd.addColorStop(0.42, "rgba(167, 139, 250, 0.04)");
+      shd.addColorStop(0.76, "rgba(24, 8, 52, 0.38)");
+      shd.addColorStop(1, "rgba(12, 4, 28, 0.72)");
+      c.fillStyle = shd;
+      c.beginPath(); c.arc(lmR.x, plY, plR, 0, Math.PI * 2); c.fill();
+
+      // Front ring + travelling specular glint + front orbiting beads
+      c.save(); c.translate(lmR.x, plY); c.rotate(PLANET_TILT);
+      c.strokeStyle = "rgba(196, 181, 253, 0.28)"; c.lineWidth = compact ? 0.8 : 1.0;
+      c.beginPath(); c.ellipse(0, 0, plR * 2.15, plR * 0.51, 0, 0, Math.PI); c.stroke();
+      c.strokeStyle = PURPLE + "dd"; c.lineWidth = compact ? 1.2 : 1.8;
+      c.beginPath(); c.ellipse(0, 0, plR * 1.9, plR * 0.45, 0, 0, Math.PI); c.stroke();
+      var gA0 = ((u * 2) % 1) * Math.PI * 0.82;
+      c.strokeStyle = "rgba(255, 245, 255, " + (0.45 + 0.35 * breath).toFixed(3) + ")";
+      c.lineWidth = compact ? 1.1 : 1.5;
+      c.beginPath(); c.ellipse(0, 0, plR * 1.9, plR * 0.45, 0, gA0, gA0 + 0.36); c.stroke();
+      for (var rfi = 0; rfi < N_BEADS; rfi++) {
+        var baf = hashLcg(rfi, 941) * Math.PI * 2 + ringSpin;
+        if (Math.sin(baf) < 0) continue;
+        var brxf = plR * (1.84 + 0.30 * hashLcg(rfi, 947));
+        c.fillStyle = "rgba(245, 232, 255, " + (0.55 + 0.40 * hashLcg(rfi, 953)).toFixed(3) + ")";
+        c.beginPath(); c.arc(Math.cos(baf) * brxf, Math.sin(baf) * brxf * 0.237, compact ? 1.0 : 1.45, 0, Math.PI * 2); c.fill();
+      }
+      c.restore();
+
+      // [v3] Breathing golden corona (additive lighter, zero-blur dual-layer, gentle rotation + Reader lean + arrival wave)
+      var rayInner = diskR * 0.21;
+      var rayMaxLen = diskR * 0.64;
+      var rayRot = u * Math.PI * 2 * 2;
+      var waveFast = u * Math.PI * 2 * 9;
+      var waveSweep = u * Math.PI * 2 * 4;
+      c.save();
+      c.globalCompositeOperation = "lighter";
+      c.lineCap = "round";
+      for (var ri = 0; ri < N_RAYS; ri++) {
+        var baseAng = (ri / N_RAYS) * Math.PI * 2;
+        var rAng = baseAng + rayRot;
+        var noise = 0.26 + 0.74 * hashLcg(ri, 701);
+        var lobe1 = Math.pow(0.5 + 0.5 * Math.cos((baseAng - waveSweep) * 2), 3);
+        var lobe2 = Math.pow(0.5 + 0.5 * Math.cos((baseAng + waveSweep * 0.5) * 3), 2);
+        var shimmer = 0.80 + 0.20 * Math.sin(waveFast + hashLcg(ri, 709) * 1.4);
+        var leadBoost = Math.pow(Math.max(0, Math.cos(rAng - readerAng)), 4) * 0.42;
+        var env = (0.48 + 0.30 * breath + 0.34 * lobe1 + 0.14 * lobe2 + leadBoost + 0.28 * arriveBoost) * shimmer;
+        var rLen = rayMaxLen * noise * clamp(env, 0.25, 1.45);
+        var cosR = Math.cos(rAng), sinR = Math.sin(rAng);
+        var x0 = cx + cosR * rayInner, y0 = cy + sinR * rayInner;
+        var x1 = cx + cosR * (rayInner + rLen), y1 = cy + sinR * (rayInner + rLen);
+        var outA = clamp(0.08 + 0.26 * noise * env, 0.05, 0.42);
+        c.strokeStyle = "rgba(245, 179, 1, " + outA.toFixed(3) + ")";
+        c.lineWidth = compact ? 0.85 : 1.1;
+        c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+        var hotFrac = clamp(0.28 + 0.22 * lobe1 + 0.18 * leadBoost + 0.14 * arriveBoost, 0.24, 0.62);
+        var inA = clamp(0.05 + 0.24 * noise * (0.45 + 0.55 * lobe1 + leadBoost + arriveBoost), 0.04, 0.38);
+        c.strokeStyle = "rgba(255, 240, 196, " + inA.toFixed(3) + ")";
+        c.lineWidth = compact ? 0.55 : 0.78;
+        c.beginPath(); c.moveTo(x0, y0); c.lineTo(cx + cosR * (rayInner + rLen * hotFrac), cy + sinR * (rayInner + rLen * hotFrac)); c.stroke();
+      }
+      // Drifting golden sparks (integer speeds -> seamless loop)
+      var N_SPARKS = compact ? 24 : 42;
+      for (var spk = 0; spk < N_SPARKS; spk++) {
+        var sAng0 = hashLcg(spk, 971) * Math.PI * 2 + rayRot * 0.5;
+        var sSpd = 3 + Math.floor(hashLcg(spk, 977) * 5);
+        var sFrac = (hashLcg(spk, 983) + u * sSpd) % 1;
+        var sDist = lerp(rayInner * 1.05, rayInner + rayMaxLen * 1.25, Math.pow(sFrac, 0.78));
+        var sA = Math.sin(sFrac * Math.PI) * (0.35 + 0.45 * hashLcg(spk, 991));
+        c.fillStyle = "rgba(255, 234, 175, " + sA.toFixed(3) + ")";
+        c.beginPath();
+        c.arc(cx + Math.cos(sAng0) * sDist, cy + Math.sin(sAng0) * sDist, (compact ? 0.9 : 1.25) * (0.65 + 0.55 * (1 - sFrac)), 0, Math.PI * 2);
+        c.fill();
+      }
+      // Event-coupled arrival shockwave rings
+      for (var rwi = 0; rwi < ARRIVALS.length; rwi++) {
+        var rd = ((u - ARRIVALS[rwi]) % 1 + 1) % 1;
+        var rwProg = rd * 8.5;
+        if (rwProg > 0 && rwProg < 1) {
+          var ease = 1 - Math.pow(1 - rwProg, 3);
+          var rwR = lerp(diskR * 0.22, diskR * 1.18, ease);
+          var rwStr = rwi === 0 ? 0.55 : (rwi === 1 ? 0.34 : 0.26);
+          c.strokeStyle = "rgba(255, 232, 163, " + ((1 - rwProg) * rwStr).toFixed(3) + ")";
+          c.lineWidth = (1 - rwProg) * (compact ? 1.8 : 2.6) + 0.4;
+          c.beginPath(); c.arc(cx, cy, rwR, 0, Math.PI * 2); c.stroke();
+        }
+      }
+      c.restore();
 
       // Tilted elliptical orbit rings (draw back half, core, front half)
       for (var oi = 0; oi < MODELS.length; oi++) {
@@ -664,14 +811,15 @@
         c.beginPath(); c.arc(fp.x, fp.y, 2.2, 0, Math.PI * 2); c.fill();
       }
 
-      // Central glowing core (black hole + golden halo)
+      // Central glowing core (black hole + breathing golden halo)
       var coreR = Math.max(11, diskR * 0.20);
-      var halo = c.createRadialGradient(cx, cy, coreR * 0.6, cx, cy, coreR * 2.5);
-      halo.addColorStop(0, "rgba(245, 179, 1, 0.65)");
-      halo.addColorStop(0.45, "rgba(245, 179, 1, 0.20)");
+      var haloR = coreR * (2.35 + 0.38 * breath + 0.14 * (breathSlow - 0.5) + 0.48 * arriveBoost);
+      var halo = c.createRadialGradient(cx, cy, coreR * 0.55, cx, cy, haloR);
+      halo.addColorStop(0, "rgba(255, 224, 130, " + clamp(0.62 + 0.18 * breath + 0.20 * arriveBoost, 0, 0.92).toFixed(3) + ")");
+      halo.addColorStop(0.42, "rgba(245, 179, 1, " + clamp(0.20 + 0.10 * breath + 0.14 * arriveBoost, 0, 0.55).toFixed(3) + ")");
       halo.addColorStop(1, "rgba(245, 179, 1, 0)");
       c.fillStyle = halo;
-      c.beginPath(); c.arc(cx, cy, coreR * 2.5, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(cx, cy, haloR, 0, Math.PI * 2); c.fill();
 
       c.fillStyle = "#030406";
       c.beginPath(); c.arc(cx, cy, coreR, 0, Math.PI * 2); c.fill();
@@ -679,23 +827,30 @@
       c.lineWidth = 1.8;
       c.stroke();
 
-      // [v2] white-hot sparkle inside the black core
-      var hot = c.createRadialGradient(cx, cy, 0, cx, cy, coreR * 0.55);
+      // [v3] white-hot breathing sparkle + counter-rotating diagonal flare inside core
+      var hot = c.createRadialGradient(cx, cy, 0, cx, cy, coreR * 0.58);
       hot.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-      hot.addColorStop(0.35, "rgba(255, 244, 214, 0.55)");
+      hot.addColorStop(0.35, "rgba(255, 244, 214, " + (0.50 + 0.20 * breath).toFixed(3) + ")");
       hot.addColorStop(1, "rgba(255, 244, 214, 0)");
       c.fillStyle = hot;
-      c.beginPath(); c.arc(cx, cy, coreR * 0.55, 0, Math.PI * 2); c.fill();
-      var fl = coreR * (0.62 + 0.12 * Math.sin(u * Math.PI * 8));
-      c.strokeStyle = "rgba(255, 255, 255, 0.75)";
-      c.lineWidth = 0.9;
+      c.beginPath(); c.arc(cx, cy, coreR * 0.58, 0, Math.PI * 2); c.fill();
+      var fl = coreR * (0.58 + 0.16 * breath + 0.14 * arriveBoost);
+      c.strokeStyle = "rgba(255, 255, 255, " + (0.68 + 0.25 * breath).toFixed(3) + ")";
+      c.lineWidth = 0.95;
       c.beginPath();
       c.moveTo(cx - fl, cy); c.lineTo(cx + fl, cy);
-      c.moveTo(cx, cy - fl * 0.8); c.lineTo(cx, cy + fl * 0.8);
+      c.moveTo(cx, cy - fl * 0.82); c.lineTo(cx, cy + fl * 0.82);
+      c.stroke();
+      var fl2 = fl * 0.58, dAng2 = -u * Math.PI * 2 * 2 + Math.PI * 0.25;
+      var dcx = Math.cos(dAng2) * fl2, dcy = Math.sin(dAng2) * fl2;
+      c.strokeStyle = "rgba(255, 240, 196, " + (0.28 + 0.22 * breathSlow).toFixed(3) + ")";
+      c.lineWidth = 0.7;
+      c.beginPath();
+      c.moveTo(cx - dcx, cy - dcy); c.lineTo(cx + dcx, cy + dcy);
+      c.moveTo(cx + dcy, cy - dcx); c.lineTo(cx - dcy, cy + dcx);
       c.stroke();
 
       // Model satellites racing along tilted orbits (angular speed proportional to 1/latency)
-      var START_ANG = TARGET_ANG - Math.PI * 2;
       for (var mi = 0; mi < MODELS.length; mi++) {
         var m = MODELS[mi];
         var laps = (BASE_SPEED / m.latency) * u;

@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>supply 缺口補完｜A 級＋B1＋B2＋U 級 48 項自製元件</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --panel2: #0f141b; --line: #30363d; --ink: #e6edf3; --mute: #8b949e;
+    --acc: #58a6ff; --acc-bg: rgba(88, 166, 255, 0.14); --ok: #3fb950; --warn: #d29922; --bad: #f85149;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  header { padding: 12px 16px 4px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; }
+  header a { color: var(--acc); text-decoration: none; font-size: 13px; }
+  .stat { color: var(--mute); }
+  .wrap { padding: 8px 16px 24px; }
+  .seg { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 12px; }
+  .seg button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; font: inherit; }
+  .seg button[aria-pressed="true"] { border-color: var(--acc); background: var(--acc-bg); color: var(--acc); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 16px; }
+  .card[hidden] { display: none; }
+  .card:target { border-color: var(--acc); }
+  .card.todo { opacity: 0.6; }
+  .hd { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .hd h3 { margin: 0; font-size: 15px; }
+  .hd .zh { color: var(--mute); font-size: 13px; }
+  .badge { font-size: 11px; border-radius: 4px; padding: 0 4px; background: rgba(255, 255, 255, 0.06); color: var(--mute); }
+  .badge.A { background: rgba(248, 81, 73, 0.15); color: var(--bad); }
+  .badge.B1 { background: var(--acc-bg); color: var(--acc); }
+  .badge.U { background: rgba(88, 166, 255, 0.14); color: #58a6ff; }
+  .badge.B2 { background: rgba(188, 140, 255, 0.14); color: #bc8cff; }
+  .badge.done { background: rgba(63, 185, 80, 0.15); color: var(--ok); }
+  .intent { color: var(--mute); font-size: 12px; margin: 0; }
+  .demo { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-height: 192px; }
+  .demo svg { display: block; width: 100%; height: auto; }
+  .ph { color: var(--mute); display: flex; align-items: center; justify-content: center; min-height: 176px; font-size: 13px; }
+  /* Eval Scoreboard */
+  table.ev { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.ev th, table.ev td { padding: 4px 4px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  table.ev th:first-child, table.ev td:first-child { text-align: left; }
+  table.ev th { color: var(--mute); font-weight: 500; }
+  .up { color: var(--ok); } .dn { color: var(--bad); } .fl { color: var(--bad); font-weight: 600; }
+  .gate { font-size: 11px; color: var(--mute); margin-top: 4px; }
+  /* API Health */
+  .api { display: grid; grid-template-columns: 108px 1fr 56px; gap: 4px 8px; align-items: center; font-size: 12px; }
+  .api .ticks { display: flex; gap: 1px; height: 16px; }
+  .api .ticks i { flex: 1; border-radius: 1px; background: var(--ok); }
+  .api .ticks i.w { background: var(--warn); } .api .ticks i.b { background: var(--bad); }
+  .api .pct { text-align: right; font-variant-numeric: tabular-nums; }
+  .api .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, Consolas, monospace; }
+  /* Log Stream */
+  .lsbar { display: flex; gap: 4px; margin-bottom: 4px; flex-wrap: wrap; }
+  .lsbar button { border: 1px solid var(--line); background: var(--panel); color: var(--mute); border-radius: 4px; padding: 0 8px; cursor: pointer; font: 12px/20px inherit; }
+  .lsbar button[aria-pressed="true"] { color: var(--acc); border-color: var(--acc); }
+  .logs { height: 152px; overflow: auto; font: 11px/16px ui-monospace, Consolas, monospace; }
+  .logs div { white-space: nowrap; }
+  .logs .t { color: var(--mute); } .logs .INFO { color: var(--acc); } .logs .WARN { color: var(--warn); } .logs .ERROR { color: var(--bad); }
+  /* Error Tracker */
+  .et { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+  .et .row { display: grid; grid-template-columns: 1fr 64px 48px 64px; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .et .sig { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, Consolas, monospace; }
+  .et .sig small { display: block; color: var(--mute); font-family: inherit; }
+  .et .n { text-align: right; font-variant-numeric: tabular-nums; }
+  .st { font-size: 11px; border-radius: 4px; padding: 0 4px; text-align: center; }
+  .st.new { background: var(--acc-bg); color: var(--acc); } .st.reg { background: rgba(248, 81, 73, 0.15); color: var(--bad); } .st.res { background: rgba(63, 185, 80, 0.15); color: var(--ok); }
+  /* On-call Incident */
+  .oc-top { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--mute); margin-bottom: 4px; }
+  .oc-top b { color: var(--ink); font-weight: 600; }
+  .oc { display: flex; flex-direction: column; font-size: 12px; }
+  .oc .row { display: grid; grid-template-columns: 44px 1fr 40px 64px; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .oc .ti { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .oc .ti small { display: block; color: var(--mute); }
+  .oc .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--mute); }
+  .sev { font-size: 11px; border-radius: 4px; padding: 0 4px; text-align: center; font-weight: 600; }
+  .sev.s1 { background: rgba(248, 81, 73, 0.15); color: var(--bad); } .sev.s2 { background: rgba(210, 153, 34, 0.15); color: var(--warn); } .sev.s3 { background: var(--acc-bg); color: var(--acc); }
+  .oc button { border: 1px solid var(--line); background: var(--panel); border-radius: 4px; padding: 0 4px; font: 11px/20px inherit; cursor: pointer; color: var(--bad); }
+  .oc button[data-s="1"] { color: var(--warn); } .oc button[data-s="2"] { color: var(--acc); } .oc button[data-s="3"] { color: var(--ok); cursor: default; }
+  /* GPU Monitor */
+  .gpu { display: grid; grid-template-columns: 168px 1fr; gap: 8px; align-items: center; }
+  .gk { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; font-size: 12px; }
+  .gk span:nth-child(odd) { color: var(--mute); }
+  .gk span:nth-child(even) { text-align: right; font-variant-numeric: tabular-nums; }
+  .gm { display: grid; grid-template-columns: 1fr 96px 48px; gap: 4px 8px; align-items: center; font-size: 11px; margin-top: 4px; }
+  .gm .nm { font-family: ui-monospace, Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gm .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .gm .bar i { display: block; height: 100%; background: var(--acc); }
+  .gm .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--mute); }
+  /* Feature Flags */
+  .ff { display: flex; flex-direction: column; font-size: 12px; }
+  .ff .row { display: grid; grid-template-columns: 1fr 88px 40px; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .ff .nm { font-family: ui-monospace, Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ff .nm small { display: block; color: var(--mute); font-family: inherit; }
+  .ff .env { display: flex; gap: 4px; }
+  .ff .env i { font-style: normal; font-size: 10px; border-radius: 4px; padding: 0 4px; background: rgba(255, 255, 255, 0.06); color: var(--mute); }
+  .ff .env i.on { background: rgba(63, 185, 80, 0.15); color: var(--ok); }
+  .ff .roll { height: 4px; background: var(--line); border-radius: 4px; margin-top: 4px; overflow: hidden; }
+  .ff .roll i { display: block; height: 100%; background: var(--acc); }
+  .sw { position: relative; width: 32px; height: 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; padding: 0; }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--mute); transition: left 0.15s; }
+  .sw[aria-checked="true"] { background: rgba(63, 185, 80, 0.3); border-color: var(--ok); }
+  .sw[aria-checked="true"]::after { left: 18px; background: var(--ok); }
+  .sw.kill[aria-checked="true"] { background: rgba(248, 81, 73, 0.3); border-color: var(--bad); }
+  .sw.kill[aria-checked="true"]::after { background: var(--bad); }
+  /* Vector Search */
+  .vs-q { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; font-size: 12px; color: var(--mute); flex-wrap: wrap; }
+  .vs-q input[type="text"] { flex: 1; min-width: 160px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); border-radius: 4px; padding: 4px 8px; font: inherit; font-size: 12px; }
+  .vs-q input[type="range"] { width: 80px; }
+  .vs { display: grid; grid-template-columns: 24px 1fr 88px 40px; gap: 4px 8px; align-items: center; font-size: 12px; }
+  .vs .k { color: var(--mute); text-align: right; }
+  .vs .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vs .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .vs .bar i { display: block; height: 100%; background: var(--acc); }
+  .vs .n { text-align: right; font-variant-numeric: tabular-nums; }
+  .vs .lo { opacity: 0.4; }
+  /* Embedding Map */
+  .em-lg { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+  .em-lg button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 0 8px; font: 11px/20px inherit; cursor: pointer; display: flex; gap: 4px; align-items: center; }
+  .em-lg button i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .em-lg button[aria-pressed="false"] { opacity: 0.4; }
+  /* Prompt Playground */
+  .pp { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+  .pp textarea { width: 100%; box-sizing: border-box; background: var(--panel); border: 1px solid var(--line); color: var(--ink); border-radius: 4px; padding: 4px 8px; font: 12px/16px ui-monospace, Consolas, monospace; resize: vertical; }
+  .pp .ctl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; color: var(--mute); }
+  .pp .ctl input[type="range"] { width: 72px; }
+  .pp .ctl b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pp button { border: 1px solid var(--acc); background: var(--acc-bg); color: var(--acc); border-radius: 4px; padding: 0 12px; font: 12px/24px inherit; cursor: pointer; margin-left: auto; }
+  .pp .out { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px; min-height: 48px; white-space: pre-wrap; }
+  /* Tokenizer View */
+  .tk-in { width: 100%; box-sizing: border-box; background: var(--panel); border: 1px solid var(--line); color: var(--ink); border-radius: 4px; padding: 4px 8px; font: 12px/16px inherit; resize: vertical; }
+  .tk { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 4px; font: 12px/20px ui-monospace, Consolas, monospace; max-height: 96px; overflow: auto; }
+  .tk span { border-radius: 2px; padding: 0 2px; white-space: pre; color: var(--bg); }
+  .tk-bar { display: flex; gap: 8px; align-items: center; font-size: 11px; color: var(--mute); margin-top: 4px; flex-wrap: wrap; }
+  .tk-bar b { color: var(--ink); }
+  .tk-bar label { display: flex; gap: 4px; align-items: center; margin-left: auto; }
+  /* U-Grade Primitives Shared */
+  .demo :is(button, a, input, select, [tabindex]):focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .u-btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 4px; padding: 4px 8px; font: 12px/18px inherit; cursor: pointer; transition: transform 0.16s cubic-bezier(0.22,1,0.36,1), opacity 0.16s, border-color 0.16s; }
+  .u-btn:hover:not(:disabled):not([aria-disabled="true"]) { border-color: var(--acc); }
+  .u-btn:active:not(:disabled):not([aria-disabled="true"]) { transform: scale(0.97); }
+  .u-btn[aria-pressed="true"], .u-btn[aria-selected="true"], .u-btn[aria-current="page"] { border-color: var(--acc); background: var(--acc-bg); color: var(--acc); }
+  .u-btn:disabled, .u-btn[aria-disabled="true"] { color: var(--mute); background: var(--panel2); opacity: 0.5; cursor: not-allowed; }
+  .u-btn[aria-busy="true"] { color: var(--mute); border-color: var(--acc); }
+  .u-btn.bad { border-color: var(--bad); color: var(--bad); }
+  .u-box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  .u-box.err { border-color: var(--bad); color: var(--bad); }
+  .u-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .u-col { display: flex; flex-direction: column; gap: 8px; }
+  .u-acc-item { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; }
+  .u-acc-hd { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px; border: 0; background: transparent; color: var(--ink); font: 12px/18px inherit; cursor: pointer; text-align: left; }
+  .u-acc-hd[aria-expanded="true"] { color: var(--acc); }
+  .u-acc-hd[aria-disabled="true"] { color: var(--mute); background: var(--panel2); opacity: 0.5; cursor: not-allowed; }
+  .u-acc-bd { padding: 0 8px 8px; font-size: 12px; color: var(--mute); border-top: 1px solid var(--line); }
+  .u-acc-bd[hidden] { display: none; }
+  dialog.u-dlg { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 16px; max-width: 360px; width: calc(100% - 32px); box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+  dialog.u-dlg:modal { overscroll-behavior: contain; }
+  dialog.u-dlg::backdrop { background: rgba(0,0,0,0.65); overflow: hidden; overscroll-behavior: contain; }
+  dialog.u-dlg.u-drawer { margin: auto auto 0; max-width: 480px; border-radius: 12px 12px 0 0; }
+  dialog.u-dlg.u-drawer.side { margin: 0 0 0 auto; height: 100%; max-height: 100vh; max-width: 320px; border-radius: 8px 0 0 8px; }
+  .u-car { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  .u-car-track { display: flex; transition: transform 0.25s cubic-bezier(0.22,1,0.36,1); }
+  .u-car-slide { min-width: 100%; padding: 12px; font-size: 12px; }
+  .u-dots { display: flex; gap: 4px; align-items: center; }
+  .u-dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel2); padding: 0; cursor: pointer; }
+  .u-dot[aria-current="true"] { background: var(--acc); border-color: var(--acc); }
+  .u-menu { display: flex; gap: 4px; position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+  .u-sub { position: absolute; top: calc(100% + 4px); left: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px; min-width: 140px; z-index: 5; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
+  .u-sub[hidden] { display: none; }
+  .u-sheet-wrap { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); min-height: 128px; padding: 8px; }
+  .u-sheet-pane { position: absolute; top: 0; right: 0; bottom: 0; width: 68%; background: var(--panel2); border-left: 1px solid var(--acc); padding: 8px; transform: translateX(100%); transition: transform 0.22s cubic-bezier(0.22,1,0.36,1); display: flex; flex-direction: column; gap: 8px; }
+  .u-sheet-pane.open { transform: translateX(0); }
+  .u-sb-wrap { display: grid; grid-template-columns: auto 1fr; gap: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); min-height: 136px; overflow: hidden; }
+  .u-sb { background: var(--panel2); border-right: 1px solid var(--line); padding: 8px; display: flex; flex-direction: column; gap: 4px; min-width: 112px; }
+  .u-sb.col { min-width: 44px; }
+  .u-sb.col .lbl { display: none; }
+  .u-bnav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+  /* U-Grade B2 Effects */
+  .u-flip-wrap { perspective: 600px; display: inline-block; }
+  .u-flip-btn { position: relative; min-width: 144px; height: 36px; border: 1px solid var(--acc); border-radius: 8px; background: var(--panel); color: var(--ink); cursor: pointer; transform-style: preserve-3d; transition: transform 0.36s cubic-bezier(0.22,1,0.36,1); padding: 0; font: 12px/34px inherit; }
+  .u-flip-btn[aria-pressed="true"] { transform: rotateY(180deg); }
+  .u-flip-face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; backface-visibility: hidden; border-radius: 8px; }
+  .u-flip-back { transform: rotateY(180deg); background: var(--acc-bg); color: var(--acc); }
+  .u-rpl-btn { position: relative; overflow: hidden; }
+  .u-rpl { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: var(--acc); opacity: 0.45; transform: translate(-50%,-50%) scale(0); pointer-events: none; animation: u-rpl 0.45s ease-out forwards; }
+  @keyframes u-rpl { to { transform: translate(-50%,-50%) scale(10); opacity: 0; } }
+  .u-shine-box { position: relative; overflow: hidden; }
+  .u-shine-bar { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(88,166,255,0.22) 50%, transparent 70%); transform: translateX(-100%); pointer-events: none; transition: transform 0.55s cubic-bezier(0.22,1,0.36,1); }
+  .u-shine-box.go .u-shine-bar, .u-shine-box:hover .u-shine-bar { transform: translateX(100%); }
+  .u-fade-box { transition: opacity 0.28s ease, transform 0.28s ease; }
+  .u-fade-box.off { opacity: 0.15; transform: translateY(4px); }
+  .u-slist { max-height: 112px; overflow: auto; mask-image: linear-gradient(to bottom, transparent, #000 16px, #000 calc(100% - 16px), transparent); padding: 12px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 12px; }
+  /* U-Grade B3 Text */
+  .u-shim { display: inline-block; position: relative; font-weight: 600; color: var(--ink); overflow: hidden; }
+  .u-shim::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(88,166,255,0.38), transparent); transform: translateX(-100%); }
+  @media (prefers-reduced-motion: no-preference) {
+    .u-shim.on::after { animation: u-shim 1.8s ease-in-out infinite; }
+  }
+  @keyframes u-shim { to { transform: translateX(100%); } }
+  .u-split span { display: inline-block; transition: transform 0.28s cubic-bezier(0.22,1,0.36,1), opacity 0.28s; }
+  .u-split.off span { opacity: 0; transform: translateY(8px); }
+  @media (prefers-reduced-motion: reduce) {
+    .demo *, .demo *::before, .demo *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+<style id="publish-a23">a[href="#vault-only"]{display:none!important}#islandNav:not(:has(a:not([href="#vault-only"]))),#islandNav .isn-row1:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd-sep:not(:has(~ a:not([href="#vault-only"]))){display:none!important}</style>
+</head>
+<body>
+<header>
+  <h1>🧩 supply 缺口補完</h1>
+  <span id="meta" class="stat"></span>
+  <a href="ui_search.html">← UI 意圖查詢</a>
+</header>
+<div class="wrap">
+  <div class="seg" id="seg" role="group" aria-label="篩選"></div>
+  <div class="grid" id="grid"></div>
+</div>
+<script src="supply_gap_index.js"></script>
+<script>
+(function () {
+  var G = window.A23_UI_GAP, $ = function (id) { return document.getElementById(id); };
+  if (!G) { $('grid').textContent = '找不到 supply_gap_index.js'; return; }
+  var C = { acc: '#58a6ff', ok: '#3fb950', warn: '#d29922', bad: '#f85149', mute: '#8b949e', line: '#30363d', ink: '#e6edf3' };
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function svg(w, h, body) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img">' + body + '</svg>'; }
+  function txt(x, y, s, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" fill="' + (o.c || C.mute) + '" font-size="' + (o.fs || 10) + '"' + (o.a ? ' text-anchor="' + o.a + '"' : '') + (o.b ? ' font-weight="600"' : '') + '>' + s + '</text>'; }
+  function path(pts) { return pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(''); }
+
+  var INTENT = {
+    eval_scoreboard: '同一組評測集跑多個模型，顯示分數、與上一輪的 Δ，低於門檻標紅——回歸評測閘門用。',
+    latency_pct: 'p50／p95／p99 三條線疊在一起看尾端延遲，超過 SLO 線的時段標紅點。',
+    error_budget: '30 天 SLO 剩多少錯誤預算、照目前燃燒率幾天會用完，附理想燃燒線對照。',
+    api_health: '每個端點一列 90 格可用率條（每格一天），綠／黃／紅＝正常／降級／中斷。',
+    log_stream: '即時尾隨日誌，可依等級篩選、暫停；新行自動捲到底。',
+    error_tracker: '同簽名的例外合併成一筆，看次數、24h 走勢與狀態（新／回歸／已解）。',
+    oncall: '目前主／副值班、未結事件依嚴重度排序；點按鈕推進 觸發→認領→緩解→解決，下方即時算 MTTA／MTTR。',
+    gpu_monitor: '使用率與 VRAM 兩個環、溫度／功耗，60 秒使用率走勢；下列目前載入的地端模型各吃多少 VRAM。',
+    server_metrics: 'CPU／RAM／磁碟／網路四格小圖並排，各畫門檻線，超標時段標紅、右上顯示目前值。',
+    feature_flags: '每個旗標顯示啟用環境與灰度比例，開關即時切換；kill switch 開啟時標紅並記下最後異動。',
+    vector_search: '輸入查詢即時算相似度排出 top-k，低於門檻的灰掉（示範用字元 bigram，實際走 bge-m3）。',
+    embedding_map: '筆記向量投影成 2D 散點，依領域上色、可點圖例開關；★＝查詢點，連線到最近 5 鄰。',
+    positioning_map: '兩軸兩端具語意標籤的 2x2 映射定位圖：X 軸＝年齡層、Y 軸＝利用者數，圓角色塊寬度代表橫跨區間、圓點代表單點定位。',
+    calendar: '原生日期選擇器與月曆格線：支援鍵盤方向鍵／Enter 選取日期、切換月份與今日快速定位，無外部套件。',
+    prompt_playground: '系統＋使用者提示詞、temperature／max tokens 滑桿，按「執行」看輸出與 token／成本估算；溫度越高用詞越發散（示範模擬，非真模型）。',
+    tokenizer_view: '輸入文字即時切成 token 色塊，顯示 token 數、字元／token 比；可切換顯示 token id（示範規則：CJK 單字、英文 ≤4 字元片段）。',
+    bullet: '每個 KPI 一列：灰階三段＝差／可／佳區間，深色條＝實績，直線＝目標；未達標實績標紅。',
+    slope: '兩期之間每項一條線，上升綠、下降紅，左右各標數值——一眼看出誰升誰降與名次交錯。',
+    dumbbell: '每列兩點一桿：去年 vs 今年，桿長＝差距，依差距排序，正向綠、反向紅。',
+    diverging: 'Likert 五級量表以「普通」為中心向左右展開，左＝不同意、右＝同意，右側標淨支持度。',
+    waffle: '100 格＝100%，每格 1%；比圓餅好數格子，適合講「每 100 個裡有幾個」。',
+    ridgeline: '多組分佈上下錯疊成山脊，同一 x 軸比峰位與寬度；虛線＝各組中位數。',
+    bump: '只看名次不看數值：每期排名一條線，交叉處就是超車；滑過線條高亮該項。',
+    horizon: '正負時序摺成 3 層色帶，同高度塞進更多序列；藍＝高於基準、紅＝低於，越深越偏離。',
+    forest: '每列一研究：方塊＝效果量（大小＝權重），橫線＝95% 信賴區間；底部菱形＝合併效果，跨過 0 線＝不顯著。',
+    stacked_area: '各來源層層堆疊看總量與組成；按鈕切換「絕對值／100%」看占比變化。',
+    burndown: '衝刺剩餘點數逐日下降：理想線 vs 實際線，虛線＝範圍變動；依目前速度推估完成日，落後理想線轉黃。',
+    venn: '三個集合的重疊數量（例：Claude／AGY／Ollama 各自會的技能）；點按鈕高亮單一集合並算總數。',
+    lollipop: '長條換成細桿＋圓點，項目多時更清爽；依數值排序，虛線＝平均，高於平均標藍。',
+    radial_bar: '同心環各代表一項，3/4 圈＝100%；適合 4–6 項完成度並排、比長條省寬度。',
+    split_bar: '每列一條 100% 長條切成兩段（例：輸入／輸出 token），中線＝對半，一眼比出偏向哪邊。',
+    storage_bar: '一條容量條依類別分色堆疊＋剩餘空間，85% 警戒線；按鈕模擬把封存移到外接碟後的變化。',
+    pictogram: '每個人形圖示代表固定數量（例 10 人），最後一格依比例填色；比長條更直觀「多少人」，旁附淡條對照。',
+    spiral_timeline: '日資料沿螺旋排列，一圈＝一週，同射線＝同星期幾；點大小＝數值，週期與趨勢同時看。',
+    clock_chart: '24 小時放射長條，0 點在正上方順時針；看活動集中在哪些時段，現在時段標紅。',
+    petal: '每個維度一片花瓣、瓣長＝分數；按鈕切換模型比形狀，比雷達圖更好分辨單一維度。',
+    spark_grid: '多個指標各一格迷你走勢、各自縮放，右上標漲跌％；依指標「越高越好或越低越好」判綠紅。',
+    battery_cells: '配額／餘裕畫成 10 格電池，≤40% 黃、≤20% 紅；按「＋1 小時」模擬消耗。',
+    dot_score: '每個維度 5 顆圓點評分，點圓點即時改分、再點目前分數扣一點，底部自動算平均；高分綠、低分紅。',
+    weekly_rings: '一週 7 天各一組三層同心環（閘門／補欄／簽核），環滿＝當日目標達成；三環全滿標 ✓，一眼看出哪天掉環。',
+    time_ring: '一圈＝一天的時間分配，色塊＝睡眠／工作／會議／休閒，紅線標現在；點類別高亮並顯示總時數。',
+    price_spark: '每個價格一列：現價、近 30 筆迷你走勢、漲跌％；漲＝成本變高標紅、跌標綠；可按 tick 推進行情。',
+    waveform_progress: '音訊以波形條呈現進度，已播放段上色，可點波形跳轉、黃標為章節點；適合 AGY 錄音／會議回放定位。',
+    shrink_timer: '倒數計時以逐漸縮小的圓盤＋長條呈現剩餘時間，綠→黃→紅提示；可選 5／15／25 分、暫停重設（示範加速 ×60）。',
+    dual_curve_overlay: '兩條時序曲線同圖疊加並附原始／濾波（Kalman）對照切換，方便比對主趨勢與雜訊。',
+    formula_ranked_table: '排名表頂部公開計分公式，每列附右側進度條與數值，可切換排序維度。',
+    status_trade_feed: '即時成交流每列以左側邊框色＋文字標示買入／賣出／警戒狀態，右側顯示損益，可篩選狀態。',
+    phase_portrait: '以兩變數（曝險與動能）繪製狀態軌跡相圖，含時間步進與象限標記。',
+    formula_banner: '將決策規則／風險公式公開在面板頂部橫幅，含門檻說明與互動切換。',
+    accordion: '垂直折疊多組面板（支援 Enter／Space 切換、禁用項與 300ms 防連點），適合 FAQ 與狀態明細（模擬）。',
+    alert_dialog: '原生 modal 警示確認框（Esc 關閉、焦點預設停在取消鍵），含刪除處理中載入狀態（模擬）。',
+    carousel: '多組指標卡片輪播，支援左右按鈕、方向鍵與暫停自動播放（模擬）。',
+    code_block: 'Canvas 語法高亮程式碼區塊，支援一鍵複製與 Enter 快捷鍵回饋（模擬）。',
+    collapsible: '單一可收合診斷區塊，點擊或 Enter／Space 展開明細並更新 aria-expanded（模擬）。',
+    drawer: '底部或側邊抽屜對話框（原生 dialog 實作），可切換滑出方向並以 Esc 關閉（模擬）。',
+    menubar: '頂部選單列（role="menubar"），支援子選單展開、Esc 關閉與動作回報（模擬）。',
+    navigation_menu: '網站導覽選單（aria-current="page"），點擊或鍵盤切換目前區塊預覽（模擬）。',
+    preview_link_card: '連結預覽卡（無外部請求），可切換正常／載入中／錯誤三種狀態（模擬）。',
+    sheet: '卡片內側滑面板（transform 位移），點按鈕滑出條件篩選控制項（模擬）。',
+    sidebar: '可收合側邊導覽欄，一鍵切換寬欄／圖示窄欄並切換右側視圖（模擬）。',
+    slider: 'SVG 數值滑桿（role="slider"），支援指標拖曳與方向鍵／Home／End 微調（模擬）。',
+    tabs: '標準頁籤切換（tablist／tab／tabpanel），含非同步載入指示與方向鍵切換（模擬）。',
+    bottom_navigation: '行動端風格底部四格導覽列，點擊切換頁面狀態並更新 aria-current（模擬）。',
+    flip_button: '3D 翻轉切換按鈕（rotateY 180°），正反面顯示不同狀態標籤（模擬）。',
+    github_stars: 'SVG 倉庫星數徽章，顯示目前星數與近 7 日增幅（模擬）。',
+    github_stars_button: '可點擊加星互動按鈕，切換已加星狀態並即時更新計數（模擬）。',
+    liquid_button: '含 SVG 流體波紋層的互動按鈕，滑過或按下時波紋平移（模擬）。',
+    ripple_button: '點擊時於指標座標擴散 SVG／CSS 波紋的回饋按鈕（模擬）。',
+    theme_toggler: '明暗主題切換鈕（SVG 日／月圖示），即時預覽面板明暗切換（模擬）。',
+    pinned_list: '可釘選置頂的任務清單，點擊圖釘按鈕即時重排優先順序（模擬）。',
+    motion_grid: 'Canvas 動態格網視覺化，支援點擊產生波紋與播放／暫停（模擬）。',
+    scroll_progress: '捲動閱讀進度條（SVG scaleX），隨下方日誌容器捲動即時更新（模擬）。',
+    spring: 'SVG 彈簧物理回彈示範，點擊觸發阻尼振盪（reduced-motion 下靜態定位，模擬）。',
+    auto_height: '依內容切換平滑展開／收合的容器示範（模擬）。',
+    blur_effect: 'Canvas 模糊聚焦效果，點擊切換背景模糊與清晰檢視（模擬）。',
+    click_effect: '點擊後於游標位置綻放 SVG 光環的回饋容器（模擬）。',
+    fade: '以 opacity 與微小位移控制元素淡入／淡出的狀態切換（模擬）。',
+    highlight_effect: 'SVG 聚焦光暈效果，點擊選項移動高光環強調目標（模擬）。',
+    image_zoom: 'Canvas 圖片／圖表局部放大檢視，滑過或點擊切換 2× 放大鏡（模擬）。',
+    magnetic: '游標靠近時按鈕微幅磁吸跟隨（僅動 transform），離開自動歸位（模擬）。',
+    scroll_fade: '使用 mask-image 實作上下邊緣漸隱的捲動清單（模擬）。',
+    shine: '滑過或點擊觸發對角線光澤掃過動畫的指標卡片（模擬）。',
+    slide: '可選左／右／上方向滑入的提示卡片動畫（模擬）。',
+    tilt: '隨游標位置計算 3D 傾斜角度的視差卡片（模擬）。',
+    zoom: 'SVG 群組縮放控制（1×／1.5×／2×），僅動 transform scale（模擬）。',
+    gradient_text: 'SVG 線性漸層文字展示，支援切換色系主題（模擬）。',
+    highlight_text: 'SVG 螢光標示文字，點擊按鈕以 scaleX 展開底色畫線強調關鍵詞（模擬）。',
+    morphing_text: 'SVG 雙詞交叉淡化與微小位移變形切換（模擬）。',
+    rolling_text: '垂直翻滾切換狀態訊息，支援上下切換與暫停（模擬）。',
+    rotating_text: '多組關鍵詞依序輪替顯示，支援手動下一步與自動播放（模擬）。',
+    shimmering_text: '流光掃過提示文字，用於顯示「Agent 處理中」等即時狀態（模擬）。',
+    sliding_text: '水平滑入／滑出文字橫幅，可切換方向重播（模擬）。',
+    splitting_text: '逐字拆分進場動畫（僅動 transform／opacity），支援一鍵重播（模擬）。',
+    swapping_text: '「待處理→處理中→已完成」狀態文字平滑交換提示（模擬）。',
+    typing_text: '打字機逐字顯示效果，支援重播與即時顯示全句（模擬）。',
+    scrolling_number: '里程表式垂直滾動數字，點擊加減或隨機按鈕平滑滾動至新數值（模擬）。',
+    sliding_number: '數位位數滑動切換計數器，依增減方向上下滑入（模擬）。'
+  };
+  var R = {};
+
+  R.eval_scoreboard = function (el) {
+    var r = rng(7), suites = ['因果推理', '擷取', '摘要', '工具呼叫'], gate = 0.70;
+    var models = ['qwen3:8b', 'gemma3:12b', 'llama3.1:8b', 'phi4:14b'];
+    var rows = models.map(function (m) {
+      var s = suites.map(function () { var v = 0.55 + r() * 0.4, d = (r() - 0.45) * 0.12; return { v: v, d: d }; });
+      var avg = s.reduce(function (a, b) { return a + b.v; }, 0) / s.length; return { m: m, s: s, avg: avg };
+    }).sort(function (a, b) { return b.avg - a.avg; });
+    var h = '<table class="ev"><thead><tr><th>#　模型</th>' + suites.map(function (s) { return '<th>' + s + '</th>'; }).join('') + '<th>平均</th></tr></thead><tbody>';
+    rows.forEach(function (row, i) {
+      h += '<tr><td>' + (i + 1) + '　' + row.m + '</td>' + row.s.map(function (c) {
+        var cls = c.v < gate ? 'fl' : '', dc = c.d >= 0 ? 'up' : 'dn';
+        return '<td><span class="' + cls + '">' + c.v.toFixed(2) + '</span> <small class="' + dc + '">' + (c.d >= 0 ? '▲' : '▼') + Math.abs(c.d).toFixed(2) + '</small></td>';
+      }).join('') + '<td><b class="' + (row.avg < gate ? 'fl' : '') + '">' + row.avg.toFixed(2) + '</b></td></tr>';
+    });
+    el.innerHTML = h + '</tbody></table><div class="gate">門檻 ' + gate.toFixed(2) + '（紅字＝未過閘）｜Δ 對照上一輪基準</div>';
+  };
+
+  R.latency_pct = function (el) {
+    var r = rng(11), W = 340, H = 176, L = 36, B = 20, T = 8, n = 24, slo = 2000, max = 3200;
+    var p50 = [], p95 = [], p99 = [];
+    for (var i = 0; i < n; i++) {
+      var base = 380 + Math.sin(i / 3.5) * 90 + r() * 60, spike = (i === 15 || i === 16) ? 900 + r() * 400 : 0;
+      p50.push(base); p95.push(base * (2.4 + r() * 0.5) + spike * 0.6); p99.push(base * (3.6 + r() * 0.8) + spike);
+    }
+    var x = function (i) { return L + i * (W - L - 8) / (n - 1); }, y = function (v) { return T + (H - T - B) * (1 - Math.min(v, max) / max); };
+    var g = '';
+    [0, 1000, 2000, 3000].forEach(function (v) { g += '<line x1="' + L + '" x2="' + (W - 8) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + C.line + '"/>' + txt(L - 4, y(v) + 3, v ? v / 1000 + 's' : '0', { a: 'end' }); });
+    g += '<line x1="' + L + '" x2="' + (W - 8) + '" y1="' + y(slo) + '" y2="' + y(slo) + '" stroke="' + C.bad + '" stroke-dasharray="4 3"/>' + txt(W - 8, y(slo) - 4, 'SLO 2s', { a: 'end', c: C.bad });
+    g += '<path d="' + path(p99.map(function (v, i) { return [x(i), y(v)]; })) + 'L' + x(n - 1) + ' ' + y(0) + 'L' + x(0) + ' ' + y(0) + 'Z" fill="' + C.acc + '" opacity="0.08"/>';
+    [[p99, C.warn, 'p99'], [p95, C.acc, 'p95'], [p50, C.ok, 'p50']].forEach(function (s, k) {
+      g += '<path d="' + path(s[0].map(function (v, i) { return [x(i), y(v)]; })) + '" fill="none" stroke="' + s[1] + '" stroke-width="1.6"/>';
+      g += txt(L + 4 + k * 40, H - 4, '● ' + s[2], { c: s[1] });
+    });
+    p99.forEach(function (v, i) { if (v > slo) g += '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="3" fill="' + C.bad + '"><title>' + i + ':00 p99 ' + Math.round(v) + 'ms</title></circle>'; });
+    g += txt(W - 8, H - 4, '近 24 小時', { a: 'end' });
+    el.innerHTML = svg(W, H, g);
+  };
+
+  R.error_budget = function (el) {
+    var r = rng(23), W = 340, H = 176, days = 30, today = 18, slo = 99.9, budgetMin = 43.2;
+    var used = [0], burn = 0;
+    for (var d = 1; d <= today; d++) { burn += 0.8 + r() * 0.8 + (d === 12 ? 6 : 0); used.push(burn); }
+    var left = Math.max(0, 1 - burn / budgetMin), rate = (burn / today) / (budgetMin / days), eta = Math.floor((budgetMin - burn) / (burn / today));
+    var L = 160, x = function (d) { return L + d * (W - L - 8) / days; }, y = function (pct) { return 16 + (H - 40) * (1 - pct); };
+    var col = left > 0.5 ? C.ok : left > 0.2 ? C.warn : C.bad;
+    var g = txt(8, 20, '剩餘錯誤預算', {}) + txt(8, 64, Math.round(left * 100) + '%', { fs: 40, b: 1, c: col });
+    g += txt(8, 88, 'SLO ' + slo + '%／30 天＝' + budgetMin + ' 分鐘', {}) + txt(8, 104, '已用 ' + burn.toFixed(1) + ' 分鐘', {});
+    g += '<rect x="8" y="116" width="136" height="20" rx="4" fill="' + (rate > 1 ? 'rgba(248,81,73,.15)' : 'rgba(63,185,80,.15)') + '"/>' + txt(16, 130, '燃燒率 ' + rate.toFixed(2) + '×', { c: rate > 1 ? C.bad : C.ok, b: 1 });
+    g += txt(8, 156, rate > 1 ? '照此速度約 ' + eta + ' 天後耗盡' : '可撐到週期結束', { c: rate > 1 ? C.warn : C.mute });
+    g += '<line x1="' + x(0) + '" y1="' + y(1) + '" x2="' + x(days) + '" y2="' + y(0) + '" stroke="' + C.mute + '" stroke-dasharray="4 3"/>';
+    g += '<line x1="' + x(0) + '" y1="' + y(0) + '" x2="' + x(days) + '" y2="' + y(0) + '" stroke="' + C.line + '"/>';
+    g += '<path d="' + path(used.map(function (u, d) { return [x(d), y(Math.max(0, 1 - u / budgetMin))]; })) + '" fill="none" stroke="' + col + '" stroke-width="2"/>';
+    g += '<circle cx="' + x(today) + '" cy="' + y(left) + '" r="3.5" fill="' + col + '"/>';
+    g += txt(x(0), H - 8, 'D1') + txt(x(days), H - 8, 'D30', { a: 'end' }) + txt(x(days), y(0.62), '理想線', { a: 'end' });
+    el.innerHTML = svg(W, H, g);
+  };
+
+  R.api_health = function (el) {
+    var r = rng(31), eps = ['GET /search', 'POST /ingest', 'GET /portal/health', 'POST /ollama/gen', 'GET /vq/query', 'WS /events'];
+    var h = '<div class="api">';
+    eps.forEach(function (ep, k) {
+      var bad = 0, ticks = '';
+      for (var i = 0; i < 90; i++) {
+        var v = r(), c = v < 0.012 + k * 0.004 ? 'b' : v < 0.05 + k * 0.006 ? 'w' : '';
+        if (c === 'b') bad += 1; else if (c === 'w') bad += 0.2;
+        ticks += '<i class="' + c + '" title="D-' + (90 - i) + (c === 'b' ? ' 中斷' : c === 'w' ? ' 降級' : ' 正常') + '"></i>';
+      }
+      var pct = 100 - bad / 90 * 100 * 0.08;
+      h += '<span class="nm" title="' + ep + '">' + ep + '</span><span class="ticks">' + ticks + '</span><span class="pct" style="color:' + (pct >= 99.9 ? C.ok : pct >= 99.5 ? C.warn : C.bad) + '">' + pct.toFixed(2) + '%</span>';
+    });
+    el.innerHTML = h + '</div><div class="gate">90 天｜綠 正常・黃 降級・紅 中斷｜右欄＝可用率</div>';
+  };
+
+  R.log_stream = function (el) {
+    var r = rng(41), lv = 'ALL', paused = false, lines = [], MAX = 200;
+    var src = ['portal', 'vq', 'ollama', 'agy', 'gate'], msg = {
+      INFO: ['request ok 200 in {n}ms', 'indexed {n} notes', 'model loaded qwen3:8b', 'handoff written', 'cache hit ratio 0.{n}'],
+      WARN: ['slow query {n}ms > 800ms', 'retry 1/3 upstream timeout', 'context est 5{n}% near checkpoint'],
+      ERROR: ['spacing gate FAIL B6', 'ECONNREFUSED 127.0.0.1:11434', 'json decode error at line {n}']
+    };
+    el.innerHTML = '<div class="lsbar">' + ['ALL', 'INFO', 'WARN', 'ERROR'].map(function (k) { return '<button type="button" data-lv="' + k + '" aria-pressed="' + (k === lv) + '">' + k + '</button>'; }).join('') + '<button type="button" data-p="1" aria-pressed="false">⏸ 暫停</button></div><div class="logs" aria-live="off"></div>';
+    var box = el.querySelector('.logs'), t0 = new Date(2026, 10, 28, 9, 0, 0).getTime(), seq = 0;
+    function mk() {
+      var v = r(), L = v < 0.07 ? 'ERROR' : v < 0.22 ? 'WARN' : 'INFO', arr = msg[L];
+      var ts = new Date(t0 + (seq++) * 1700), hh = function (n) { return String(n).padStart(2, '0'); };
+      return { L: L, s: hh(ts.getHours()) + ':' + hh(ts.getMinutes()) + ':' + hh(ts.getSeconds()), src: src[Math.floor(r() * src.length)], m: arr[Math.floor(r() * arr.length)].replace('{n}', Math.floor(r() * 90 + 10)) };
+    }
+    function row(o) { return '<div><span class="t">' + o.s + '</span> <span class="' + o.L + '">' + o.L.padEnd(5, ' ') + '</span> <span class="t">[' + o.src + ']</span> ' + o.m + '</div>'; }
+    function draw() { box.innerHTML = lines.filter(function (o) { return lv === 'ALL' || o.L === lv; }).map(row).join(''); box.scrollTop = box.scrollHeight; }
+    for (var i = 0; i < 14; i++) lines.push(mk());
+    draw();
+    el.querySelector('.lsbar').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.p) { paused = !paused; b.setAttribute('aria-pressed', paused); b.textContent = paused ? '▶ 繼續' : '⏸ 暫停'; return; }
+      lv = b.dataset.lv; el.querySelectorAll('[data-lv]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); draw();
+    });
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) setInterval(function () { if (paused || document.hidden) return; lines.push(mk()); if (lines.length > MAX) lines.shift(); draw(); }, 1100);
+  };
+
+  R.error_tracker = function (el) {
+    var r = rng(53), issues = [
+      ['KeyError: \'reviewed_by\'', 'p_signoff_index.py:212', 'reg'], ['TimeoutError: ollama /api/generate', 'agy_runner.py:88', 'new'],
+      ['UnicodeDecodeError: cp950', 'vault_index.py:41', 'res'], ['TypeError: cannot read \'items\' of undefined', 'ui_search.html:67', 'new'],
+      ['sqlite3.OperationalError: database is locked', 'vq.py:130', 'reg']
+    ];
+    var h = '<div class="et"><div class="row" style="color:' + C.mute + '"><span>錯誤簽名／位置</span><span>24h</span><span class="n">次數</span><span>狀態</span></div>';
+    issues.map(function (it) {
+      var s = [], tot = 0; for (var i = 0; i < 12; i++) { var v = Math.floor(r() * (it[2] === 'res' ? 2 : 9)) + (it[2] === 'reg' && i > 8 ? 8 : 0); s.push(v); tot += v; }
+      return { it: it, s: s, tot: tot * 7 };
+    }).sort(function (a, b) { return b.tot - a.tot; }).forEach(function (o) {
+      var mx = Math.max.apply(null, o.s) || 1, sp = '';
+      o.s.forEach(function (v, i) { var bh = Math.max(1, v / mx * 16); sp += '<rect x="' + i * 5 + '" y="' + (16 - bh) + '" width="4" height="' + bh + '" fill="' + (o.it[2] === 'reg' ? C.bad : C.acc) + '"/>'; });
+      var lab = { new: '新', reg: '回歸', res: '已解' }[o.it[2]];
+      h += '<div class="row"><span class="sig" title="' + o.it[0] + '">' + o.it[0] + '<small>' + o.it[1] + '</small></span><svg viewBox="0 0 60 16" width="60" height="16">' + sp + '</svg><span class="n">' + o.tot + '</span><span class="st ' + o.it[2] + '">' + lab + '</span></div>';
+    });
+    el.innerHTML = h + '</div>';
+  };
+
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  R.oncall = function (el) {
+    var SL = ['觸發', '已認領', '已緩解', '已解決'], NX = ['認領', '緩解', '解決', '✓'];
+    var inc = [
+      { s: 1, t: 'portal 8779 無回應', sv: 'portal', m: 6, st: 0, ack: 0, res: 0 },
+      { s: 2, t: 'Ollama 產生逾時率 > 5%', sv: 'ollama', m: 23, st: 1, ack: 3, res: 0 },
+      { s: 2, t: 'vq.py database is locked', sv: 'vault_index', m: 41, st: 2, ack: 5, res: 0 },
+      { s: 3, t: 'html_gate_scan FAIL 連續 3 次', sv: 'gate', m: 58, st: 1, ack: 12, res: 0 },
+      { s: 3, t: 'AGY 報告命名不符 G8', sv: 'agy', m: 95, st: 3, ack: 9, res: 70 }
+    ];
+    function avg(a) { return a.length ? Math.round(a.reduce(function (x, y) { return x + y; }, 0) / a.length) : 0; }
+    function draw() {
+      var acked = inc.filter(function (o) { return o.st > 0; }), done = inc.filter(function (o) { return o.st === 3; });
+      var h = '<div class="oc-top"><span>主值班 <b>Claude</b></span><span>副值班 <b>AGY</b></span><span>升級 <b>你</b>（15 分未認領）</span></div><div class="oc">';
+      inc.slice().sort(function (a, b) { return (a.st === 3) - (b.st === 3) || a.s - b.s || a.m - b.m; }).forEach(function (o) {
+        var i = inc.indexOf(o);
+        h += '<div class="row"><span class="sev s' + o.s + '">SEV' + o.s + '</span><span class="ti" title="' + o.t + '">' + o.t + '<small>' + o.sv + '・' + SL[o.st] + '</small></span><span class="n">' + o.m + 'm</span>' +
+          '<button type="button" data-i="' + i + '" data-s="' + o.st + '"' + (o.st === 3 ? ' disabled' : '') + ' aria-label="' + NX[o.st] + ' ' + o.t + '">' + NX[o.st] + '</button></div>';
+      });
+      el.innerHTML = h + '</div><div class="gate">未結 ' + (inc.length - done.length) + '｜MTTA ' + avg(acked.map(function (o) { return o.ack; })) + ' 分｜MTTR ' + avg(done.map(function (o) { return o.res; })) + ' 分</div>';
+    }
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-i]'); if (!b || b.disabled) return;
+      var o = inc[+b.dataset.i]; o.st += 1;
+      if (o.st === 1) o.ack = o.m; if (o.st === 3) o.res = o.m;
+      draw();
+    });
+    draw();
+  };
+
+  R.dual_curve_overlay = function (el) {
+    var mode = 'both';
+    var rawA = [22, 34, 28, 48, 41, 63, 55, 72, 68, 84, 79, 91];
+    var rawB = [18, 25, 31, 29, 38, 44, 52, 49, 58, 62, 69, 74];
+    var kalB = [20, 24, 28, 30, 36, 42, 49, 51, 56, 61, 67, 72];
+    function pts(arr) {
+      return arr.map(function (v, i) { return (24 + i * 26) + ',' + (150 - v * 1.25).toFixed(1); }).join(' ');
+    }
+    function draw() {
+      var g = '<line x1="24" y1="150" x2="314" y2="150" stroke="' + C.line + '"/>';
+      g += '<polyline fill="none" stroke="' + C.acc + '" stroke-width="2" points="' + pts(rawA) + '"/>';
+      if (mode !== 'kal') g += '<polyline fill="none" stroke="' + C.warn + '" stroke-width="1.5" stroke-dasharray="3 3" points="' + pts(rawB) + '"/>';
+      if (mode !== 'raw') g += '<polyline fill="none" stroke="' + C.ok + '" stroke-width="2" points="' + pts(kalB) + '"/>';
+      g += txt(24, 18, 'Curve A (主趨勢)', { fs: 10, c: C.acc }) + txt(130, 18, 'Raw B', { fs: 10, c: C.warn }) + txt(185, 18, 'Kalman B', { fs: 10, c: C.ok });
+      el.querySelector('.pt').innerHTML = svg(340, 170, g);
+      el.querySelectorAll('[data-m]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.m === mode)); });
+    }
+    el.innerHTML = '<div class="lsbar"><button type="button" data-m="both" aria-pressed="true">全部疊加</button><button type="button" data-m="kal" aria-pressed="false">僅濾波</button><button type="button" data-m="raw" aria-pressed="false">僅原始</button></div><div class="pt"></div><div class="gate">實線＝主曲線與 Kalman 濾波；虛線＝原始觀測</div>';
+    el.querySelector('.lsbar').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      mode = b.dataset.m; draw();
+    });
+    draw();
+  };
+
+  R.formula_ranked_table = function (el) {
+    var sortBy = 'score';
+    var rows = [
+      { name: 'Node-Alpha', score: 92, vel: 88 },
+      { name: 'Node-Beta', score: 78, vel: 94 },
+      { name: 'Node-Gamma', score: 65, vel: 60 },
+      { name: 'Node-Delta', score: 51, vel: 45 }
+    ];
+    function draw() {
+      var list = rows.toSorted(function (a, b) { return b[sortBy] - a[sortBy]; });
+      var h = '<div style="font-family:monospace;font-size:12px;padding:8px;border:1px solid ' + C.line + ';border-radius:6px;margin-bottom:8px;">Score = 0.5·Vel + 0.3·Liq − 0.2·Vol</div>';
+      list.forEach(function (r, idx) {
+        var val = r[sortBy];
+        h += '<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px;">'
+          + '<span style="width:20px;color:' + C.mute + '">#' + (idx + 1) + '</span>'
+          + '<span style="width:92px;">' + r.name + '</span>'
+          + '<div style="flex:1;height:8px;background:' + C.line + ';border-radius:4px;overflow:hidden;"><div style="width:' + val + '%;height:100%;background:' + C.acc + ';"></div></div>'
+          + '<span style="width:32px;text-align:right;font-variant-numeric:tabular-nums;">' + val + '</span></div>';
+      });
+      el.querySelector('.pt').innerHTML = h;
+      el.querySelectorAll('[data-s]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.s === sortBy)); });
+    }
+    el.innerHTML = '<div class="lsbar"><button type="button" data-s="score" aria-pressed="true">依總分排序</button><button type="button" data-s="vel" aria-pressed="false">依動能排序</button></div><div class="pt"></div><div class="gate">標頭公開計分公式，右側進度條即時對齊排序</div>';
+    el.querySelector('.lsbar').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      sortBy = b.dataset.s; draw();
+    });
+    draw();
+  };
+
+  R.status_trade_feed = function (el) {
+    var flt = 'ALL';
+    var items = [
+      { id: 'T-104', st: 'BUY', sym: 'ASSET-A', pnl: '+4.2%', col: C.ok },
+      { id: 'T-103', st: 'WARN', sym: 'ASSET-B', pnl: '-1.8%', col: C.warn },
+      { id: 'T-102', st: 'SELL', sym: 'ASSET-C', pnl: '+2.1%', col: C.bad },
+      { id: 'T-101', st: 'BUY', sym: 'ASSET-D', pnl: '+0.9%', col: C.ok }
+    ];
+    function draw() {
+      var h = '';
+      items.filter(function (x) { return flt === 'ALL' || x.st === flt; }).forEach(function (x) {
+        h += '<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;margin:4px 0;border-left:4px solid ' + x.col + ';font-size:12px;">'
+          + '<span><strong>[' + x.st + ']</strong> ' + x.id + ' · ' + x.sym + '</span>'
+          + '<span style="color:' + x.col + ';font-variant-numeric:tabular-nums;">' + x.pnl + '</span></div>';
+      });
+      el.querySelector('.pt').innerHTML = h || '<div style="font-size:12px;color:' + C.mute + ';">無符合項目</div>';
+      el.querySelectorAll('[data-f]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === flt)); });
+    }
+    el.innerHTML = '<div class="lsbar"><button type="button" data-f="ALL" aria-pressed="true">全部</button><button type="button" data-f="BUY" aria-pressed="false">BUY</button><button type="button" data-f="SELL" aria-pressed="false">SELL</button><button type="button" data-f="WARN" aria-pressed="false">WARN</button></div><div class="pt"></div><div class="gate">左側邊框色＋文字雙重編碼狀態，右側對齊損益</div>';
+    el.querySelector('.lsbar').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      flt = b.dataset.f; draw();
+    });
+    draw();
+  };
+
+  R.phase_portrait = function (el) {
+    var step = 5;
+    var traj = [[40, 130], [70, 110], [115, 95], [165, 72], [210, 58], [248, 42], [280, 65]];
+    function draw() {
+      var sub = traj.slice(0, step + 1);
+      var g = '<line x1="170" y1="16" x2="170" y2="154" stroke="' + C.line + '" stroke-dasharray="3 3"/>'
+        + '<line x1="20" y1="85" x2="320" y2="85" stroke="' + C.line + '" stroke-dasharray="3 3"/>'
+        + '<polyline fill="none" stroke="' + C.acc + '" stroke-width="2" points="' + sub.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '"/>';
+      sub.forEach(function (p, i) {
+        var last = i === sub.length - 1;
+        g += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (last ? 5 : 3) + '" fill="' + (last ? C.ok : C.acc) + '"/>';
+      });
+      g += txt(24, 24, '低曝險/高動能', { fs: 10 }) + txt(230, 24, '高曝險/高動能', { fs: 10 }) + txt(170, 166, 'Exposure (X) vs Momentum (Y)', { a: 'middle', fs: 10 });
+      el.querySelector('.pt').innerHTML = svg(340, 174, g);
+    }
+    el.innerHTML = '<div class="lsbar"><button type="button" data-a="step">步進軌跡 (+1)</button><button type="button" data-a="reset">重設起點</button></div><div class="pt"></div><div class="gate">相圖呈現雙變數狀態軌跡與四象限分區</div>';
+    el.querySelector('.lsbar').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.a === 'reset') step = 1;
+      else step = step >= traj.length - 1 ? 1 : step + 1;
+      draw();
+    });
+    draw();
+  };
+
+  R.formula_banner = function (el) {
+    var strict = true;
+    function draw() {
+      var thr = strict ? '0.75' : '0.50';
+      var st = strict ? '嚴格門檻 (0.75)' : '寬鬆門檻 (0.50)';
+      el.querySelector('.pt').innerHTML = '<div style="padding:12px;border:1px solid ' + (strict ? C.warn : C.ok) + ';border-radius:8px;font-size:12px;">'
+        + '<div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong>決策規則橫幅</strong><span>' + st + '</span></div>'
+        + '<div style="font-family:monospace;">IF RiskScore &gt; ' + thr + ' THEN HALT ELSE ALLOW</div></div>';
+      el.querySelector('[data-a="tog"]').setAttribute('aria-pressed', String(strict));
+    }
+    el.innerHTML = '<div class="lsbar"><button type="button" data-a="tog" aria-pressed="true">切換嚴格/寬鬆門檻</button></div><div class="pt"></div><div class="gate">將系統決策規則與門檻透明呈現於面板頂部</div>';
+    el.querySelector('.lsbar').addEventListener('click', function () { strict = !strict; draw(); });
+    draw();
+  };
+
+  R.gpu_monitor = function (el) {
+    var r = rng(67), util = [], vt = 24, models = [['qwen2.5:14b', 9.8], ['bge-m3', 1.2], ['whisper-large-v3', 3.1], ['kokoro-82m', 0.4]];
+    var used = models.reduce(function (a, m) { return a + m[1]; }, 0) + 0.9, u = 62;
+    for (var i = 0; i < 60; i++) { u = Math.max(4, Math.min(99, u + (r() - 0.5) * 18)); util.push(u); }
+    function ring(cx, p, col, lab, val) {
+      var R0 = 30, c = 2 * Math.PI * R0;
+      return '<circle cx="' + cx + '" cy="40" r="' + R0 + '" fill="none" stroke="' + C.line + '" stroke-width="8"/>' +
+        '<circle cx="' + cx + '" cy="40" r="' + R0 + '" fill="none" stroke="' + col + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + (c * p).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 ' + cx + ' 40)"/>' +
+        txt(cx, 44, val, { a: 'middle', c: C.ink, fs: 13, b: 1 }) + txt(cx, 88, lab, { a: 'middle' });
+    }
+    function col(p) { return p >= 0.9 ? C.bad : p >= 0.75 ? C.warn : C.ok; }
+    function draw() {
+      var cu = util[util.length - 1] / 100, vp = used / vt, temp = Math.round(48 + cu * 30), pw = Math.round(90 + cu * 260);
+      var W = 340, H = 56, x = function (i) { return i * W / 59; }, y = function (v) { return 4 + (H - 8) * (1 - v / 100); };
+      var sp = '<line x1="0" x2="' + W + '" y1="' + y(90) + '" y2="' + y(90) + '" stroke="' + C.bad + '" stroke-dasharray="3 3" opacity="0.6"/>' +
+        '<path d="' + path(util.map(function (v, i) { return [x(i), y(v)]; })) + 'L' + W + ' ' + H + 'L0 ' + H + 'Z" fill="' + C.acc + '" opacity="0.12"/>' +
+        '<path d="' + path(util.map(function (v, i) { return [x(i), y(v)]; })) + '" fill="none" stroke="' + C.acc + '" stroke-width="1.5"/>' + txt(2, 12, '使用率 60s（虛線 90%）');
+      var mh = models.map(function (m) { return '<span class="nm" title="' + m[0] + '">' + m[0] + '</span><span class="bar"><i style="width:' + (m[1] / vt * 100).toFixed(1) + '%"></i></span><span class="n">' + m[1].toFixed(1) + ' GB</span>'; }).join('');
+      el.innerHTML = '<div class="gpu">' + svg(168, 96, ring(40, cu, col(cu), 'GPU 使用率', Math.round(cu * 100) + '%') + ring(124, vp, col(vp), 'VRAM', used.toFixed(1) + 'G')) +
+        '<div class="gk"><span>裝置</span><span>GPU0・' + vt + ' GB</span><span>溫度</span><span style="color:' + (temp >= 80 ? C.bad : temp >= 72 ? C.warn : C.ink) + '">' + temp + ' °C</span><span>功耗</span><span>' + pw + ' W</span><span>VRAM</span><span>' + used.toFixed(1) + ' / ' + vt + ' GB</span></div></div>' +
+        svg(W, H, sp) + '<div class="gm">' + mh + '</div>';
+    }
+    draw();
+    if (!RM) setInterval(function () { if (document.hidden) return; var l = util[util.length - 1]; util.push(Math.max(4, Math.min(99, l + (r() - 0.5) * 18))); util.shift(); draw(); }, 1500);
+  };
+
+  R.server_metrics = function (el) {
+    var r = rng(79), M = [['CPU', '%', 80, 100, 45, 22], ['RAM', '%', 85, 100, 70, 8], ['磁碟', '%', 90, 100, 82, 1.2], ['網路', 'MB/s', 0, 120, 30, 30]];
+    var PW = 172, PH = 84, g = '';
+    M.forEach(function (m, k) {
+      var ox = (k % 2) * (PW + 16), oy = Math.floor(k / 2) * (PH + 12), v = m[4], s = [];
+      for (var i = 0; i < 48; i++) { v = Math.max(1, Math.min(m[3] * 0.99, v + (r() - 0.48) * m[5])); if (k === 0 && i > 34 && i < 40) v = Math.max(v, 86); s.push(v); }
+      var x = function (i) { return ox + 4 + i * (PW - 8) / 47; }, y = function (val) { return oy + 24 + (PH - 30) * (1 - val / m[3]); };
+      var cur = s[s.length - 1], hot = m[2] && cur >= m[2];
+      g += '<rect x="' + ox + '" y="' + oy + '" width="' + PW + '" height="' + PH + '" rx="6" fill="none" stroke="' + C.line + '"/>' + txt(ox + 8, oy + 16, m[0], { c: C.ink, b: 1, fs: 11 }) +
+        txt(ox + PW - 8, oy + 16, (m[1] === '%' ? Math.round(cur) : cur.toFixed(1)) + ' ' + m[1], { a: 'end', c: hot ? C.bad : C.ink, fs: 11, b: 1 });
+      if (m[2]) g += '<line x1="' + (ox + 4) + '" x2="' + (ox + PW - 4) + '" y1="' + y(m[2]) + '" y2="' + y(m[2]) + '" stroke="' + C.warn + '" stroke-dasharray="3 3" opacity="0.7"/>';
+      g += '<path d="' + path(s.map(function (val, i) { return [x(i), y(val)]; })) + '" fill="none" stroke="' + C.acc + '" stroke-width="1.4"/>';
+      if (m[2]) s.forEach(function (val, i) { if (val >= m[2]) g += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(val).toFixed(1) + '" r="2" fill="' + C.bad + '"><title>' + m[0] + ' ' + Math.round(val) + m[1] + '（超過 ' + m[2] + '）</title></circle>'; });
+    });
+    el.innerHTML = svg(2 * PW + 16, 2 * PH + 12, g) + '<div class="gate">近 4 小時（5 分一點）｜黃虛線＝門檻・紅點＝超標</div>';
+  };
+
+  R.feature_flags = function (el) {
+    var F = [
+      { k: 'agy.autodispatch', d: 'Claude 寫完提示檔自動派 AGY', env: [1, 1, 0], p: 30, on: true },
+      { k: 'ollama.fallback_lmstudio', d: 'Ollama 逾時改走 LM Studio', env: [1, 1, 1], p: 100, on: true },
+      { k: 'portal.signoff_quest', d: '簽核闖關化 UI', env: [1, 0, 0], p: 10, on: false },
+      { k: 'html_gate.autofix', d: '寫入後自動 --fix', env: [1, 1, 1], p: 100, on: true },
+      { k: 'swarm.r3a_fill', d: 'R3a 補欄蜂群', env: [1, 1, 0], p: 50, on: true },
+      { k: 'kill.external_fetch', d: '熔斷：停止所有外部抓取', env: [1, 1, 1], p: 100, on: false, kill: true }
+    ], last = '—', EN = ['dev', 'stg', 'prod'];
+    function draw() {
+      var h = '<div class="ff">';
+      F.forEach(function (f, i) {
+        h += '<div class="row"><span class="nm" title="' + f.k + '">' + f.k + '<small>' + f.d + '</small></span><span><span class="env">' + f.env.map(function (e, j) { return '<i class="' + (e && f.on ? 'on' : '') + '">' + EN[j] + '</i>'; }).join('') + '</span>' +
+          '<span class="roll" title="灰度 ' + f.p + '%"><i style="width:' + (f.on ? f.p : 0) + '%"></i></span></span>' +
+          '<button type="button" class="sw' + (f.kill ? ' kill' : '') + '" role="switch" aria-checked="' + f.on + '" data-i="' + i + '" aria-label="' + f.k + '"></button></div>';
+      });
+      var n = F.filter(function (f) { return f.on; }).length, kill = F.some(function (f) { return f.kill && f.on; });
+      el.innerHTML = h + '</div><div class="gate">啟用 ' + n + ' / ' + F.length + (kill ? '｜<span class="fl">熔斷中</span>' : '') + '｜最後異動：' + last + '</div>';
+    }
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('.sw'); if (!b) return;
+      var f = F[+b.dataset.i]; f.on = !f.on;
+      var d = new Date(), hh = function (x) { return String(x).padStart(2, '0'); };
+      last = hh(d.getHours()) + ':' + hh(d.getMinutes()) + ' 你 ' + (f.on ? '開啟' : '關閉') + ' ' + f.k;
+      draw(); var nb = el.querySelector('.sw[data-i="' + b.dataset.i + '"]'); if (nb) nb.focus();
+    });
+    draw();
+  };
+
+  R.vector_search = function (el) {
+    var D = ['因果推理協議與證據等級 E0／E1', 'TRIZ 40 發明原則速查', '小世界晶格看板駕駛艙', 'Agentic OS 五元素運行健康度', 'Ollama 地端模型登錄與選型',
+      'bge-m3 向量索引建置', 'html_gate_scan 間距閘門', '錯誤預算與 SLO 燃燒率', '向量檢索 RAG 召回率評估', 'FMEA 失效模式與根因分析',
+      '認知負荷三合一儀表板', 'GPU VRAM 監控與模型卸載', '專利 TRIZ 案例卡篩選', '馬斯克五步防蠢演算法'];
+    function bg(s) { var m = {}; s = s.toLowerCase().replace(/\s+/g, ''); for (var i = 0; i < s.length - 1; i++) { var k = s.substr(i, 2); m[k] = (m[k] || 0) + 1; } return m; }
+    function cos(a, b) { var d = 0, na = 0, nb = 0, k; for (k in a) { na += a[k] * a[k]; if (b[k]) d += a[k] * b[k]; } for (k in b) nb += b[k] * b[k]; return na && nb ? d / Math.sqrt(na * nb) : 0; }
+    var V = D.map(bg);
+    el.innerHTML = '<div class="vs-q"><input type="text" value="向量索引 召回" aria-label="查詢"><label>k <input type="range" min="3" max="8" value="5" data-r="k"></label><label>門檻 <input type="range" min="0" max="40" value="10" data-r="t"></label></div><div class="vs"></div><div class="gate"></div>';
+    var q = el.querySelector('input[type="text"]'), rk = el.querySelector('[data-r="k"]'), rt = el.querySelector('[data-r="t"]'), box = el.querySelector('.vs');
+    function run() {
+      var qv = bg(q.value), k = +rk.value, th = +rt.value / 100;
+      var res = D.map(function (d, i) { return { d: d, s: cos(qv, V[i]) }; }).sort(function (a, b) { return b.s - a.s; }).slice(0, k);
+      var mx = res.length ? Math.max(res[0].s, 0.01) : 1, hit = 0;
+      box.innerHTML = res.map(function (o, i) {
+        var lo = o.s < th; if (!lo) hit += 1;
+        return '<span class="k' + (lo ? ' lo' : '') + '">' + (i + 1) + '</span><span class="nm' + (lo ? ' lo' : '') + '" title="' + o.d + '">' + o.d + '</span><span class="bar' + (lo ? ' lo' : '') + '"><i style="width:' + (o.s / mx * 100).toFixed(0) + '%"></i></span><span class="n' + (lo ? ' lo' : '') + '">' + o.s.toFixed(2) + '</span>';
+      }).join('');
+      el.querySelector('.gate').textContent = 'top-' + k + '｜過門檻 ' + hit + '｜cos ≥ ' + th.toFixed(2) + '｜語料 ' + D.length + ' 筆（示範：字元 bigram）';
+    }
+    q.addEventListener('input', run); rk.addEventListener('input', run); rt.addEventListener('input', run); run();
+  };
+
+  R.embedding_map = function (el) {
+    var r = rng(97), CL = [['TRIZ', C.acc, 70, 60], ['因果', C.ok, 230, 50], ['Agentic OS', C.warn, 290, 130], ['視覺化', '#bc8cff', 140, 140], ['心理／社會', C.bad, 60, 150]];
+    var NM = { 0: ['分離原則', '矛盾矩陣', '理想度', '資源分析'], 1: ['E1 邊', '反事實', 'RCA', 'FMEA'], 2: ['五元素', '簽核佇列', 'AGY 派工', 'G8 中斷'], 3: ['子彈圖', '熱圖', '捲動敘事', '間距閘門'], 4: ['認知負荷', '動機', '從眾', '信任'] };
+    function gs() { var u = Math.max(1e-9, r()), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+    var P = [], on = CL.map(function () { return true; });
+    CL.forEach(function (c, k) { for (var i = 0; i < 22; i++) P.push({ k: k, x: Math.max(8, Math.min(352, c[2] + gs() * 22)), y: Math.max(8, Math.min(184, c[3] + gs() * 16)), n: NM[k][i % 4] + ' #' + (i + 1) }); });
+    var Q = { x: 200, y: 100 };
+    var NN = P.map(function (p, i) { return { i: i, d: Math.hypot(p.x - Q.x, p.y - Q.y) }; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 5);
+    el.innerHTML = '<div class="em"></div><div class="em-lg">' + CL.map(function (c, k) { return '<button type="button" data-k="' + k + '" aria-pressed="true"><i style="background:' + c[1] + '"></i>' + c[0] + '</button>'; }).join('') + '</div>';
+    function draw() {
+      var g = '';
+      NN.forEach(function (o) { var p = P[o.i]; if (on[p.k]) g += '<line x1="' + Q.x + '" y1="' + Q.y + '" x2="' + p.x.toFixed(1) + '" y2="' + p.y.toFixed(1) + '" stroke="' + C.ink + '" stroke-opacity="0.35"/>'; });
+      P.forEach(function (p) { if (on[p.k]) g += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3.2" fill="' + CL[p.k][1] + '" fill-opacity="0.8"><title>' + CL[p.k][0] + '｜' + p.n + '</title></circle>'; });
+      g += '<text x="' + Q.x + '" y="' + (Q.y + 5) + '" text-anchor="middle" font-size="16" fill="' + C.ink + '">★<title>查詢：「閘門怎麼驗證」</title></text>';
+      el.querySelector('.em').innerHTML = svg(360, 192, g);
+    }
+    el.querySelector('.em-lg').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return; var k = +b.dataset.k; on[k] = !on[k]; b.setAttribute('aria-pressed', on[k]); draw();
+    });
+    draw();
+  };
+
+  R.calendar = function (el) {
+    var sel = new Date(2026, 11, 11);
+    var viewY = sel.getFullYear(), viewM = sel.getMonth();
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;max-width:300px;color:var(--ink);font-size:12px;';
+    var hdr = document.createElement('div');
+    hdr.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;';
+    var prev = document.createElement('button');
+    prev.type = 'button'; prev.textContent = '‹'; prev.setAttribute('aria-label', '上個月');
+    prev.style.cssText = 'background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer;';
+    var title = document.createElement('span');
+    title.style.cssText = 'font-weight:700;';
+    title.setAttribute('aria-live', 'polite');
+    var next = document.createElement('button');
+    next.type = 'button'; next.textContent = '›'; next.setAttribute('aria-label', '下個月');
+    next.style.cssText = 'background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer;';
+    hdr.appendChild(prev); hdr.appendChild(title); hdr.appendChild(next);
+    var grid = document.createElement('div');
+    grid.setAttribute('role', 'grid');
+    grid.setAttribute('aria-label', '日期選擇器');
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;';
+    var foot = document.createElement('div');
+    foot.style.cssText = 'margin-top:8px;display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:12px;';
+    var picked = document.createElement('span');
+    var nativeIn = document.createElement('input');
+    nativeIn.type = 'date'; nativeIn.setAttribute('aria-label', '原生日期輸入');
+    nativeIn.style.cssText = 'background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:2px 6px;font-size:12px;color-scheme:dark;';
+    foot.appendChild(picked); foot.appendChild(nativeIn);
+    wrap.appendChild(hdr); wrap.appendChild(grid); wrap.appendChild(foot);
+    el.appendChild(wrap);
+    function fmt(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function render() {
+      title.textContent = viewY + ' 年 ' + (viewM + 1) + ' 月';
+      picked.textContent = '已選：' + fmt(sel);
+      nativeIn.value = fmt(sel);
+      grid.innerHTML = '';
+      ['日', '一', '二', '三', '四', '五', '六'].forEach(function (w) {
+        var h = document.createElement('div');
+        h.setAttribute('role', 'columnheader');
+        h.textContent = w; h.style.color = 'var(--mute)';
+        grid.appendChild(h);
+      });
+      var first = new Date(viewY, viewM, 1).getDay();
+      var days = new Date(viewY, viewM + 1, 0).getDate();
+      for (var i = 0; i < first; i++) {
+        var sp = document.createElement('div'); sp.setAttribute('aria-hidden', 'true'); grid.appendChild(sp);
+      }
+      for (var d = 1; d <= days; d++) {
+        (function (day) {
+          var btn = document.createElement('button');
+          btn.type = 'button'; btn.textContent = String(day);
+          var isSel = sel.getFullYear() === viewY && sel.getMonth() === viewM && sel.getDate() === day;
+          btn.setAttribute('aria-selected', isSel ? 'true' : 'false');
+          btn.setAttribute('aria-label', viewY + '年' + (viewM + 1) + '月' + day + '日');
+          btn.style.cssText = 'border:1px solid ' + (isSel ? 'var(--acc)' : 'transparent') + ';background:' + (isSel ? 'rgba(88,166,255,0.18)' : 'transparent') + ';color:' + (isSel ? 'var(--acc)' : 'var(--ink)') + ';border-radius:4px;padding:4px 0;cursor:pointer;font-size:12px;';
+          btn.onclick = function () { sel = new Date(viewY, viewM, day); render(); };
+          grid.appendChild(btn);
+        })(d);
+      }
+    }
+    prev.onclick = function () { viewM--; if (viewM < 0) { viewM = 11; viewY--; } render(); };
+    next.onclick = function () { viewM++; if (viewM > 11) { viewM = 0; viewY++; } render(); };
+    nativeIn.onchange = function () {
+      if (!nativeIn.value) return;
+      var p = nativeIn.value.split('-');
+      sel = new Date(+p[0], +p[1] - 1, +p[2]); viewY = sel.getFullYear(); viewM = sel.getMonth(); render();
+    };
+    render();
+  };
+
+  R.positioning_map = function (el) {
+    var cfg = {
+      axisX: { lo: '10 多歲', hi: '60 多歲' },
+      axisY: { lo: '少', hi: '多' },
+      items: [
+        { label: 'LINE', color: '#06c755', x0: 14, x1: 88, y: 86 },
+        { label: 'YouTube', color: '#d92d20', x0: 12, x1: 82, y: 70 },
+        { label: 'Instagram', color: '#d62976', x0: 14, x1: 54, y: 54 },
+        { label: 'X', color: '#0284c7', x0: 32, x1: 64, y: 38 },
+        { label: 'TikTok', color: '#334155', x0: 10, x1: 36, y: 24 },
+        { label: 'Facebook', color: '#1877f2', x0: 66, x1: 66, y: 22 }
+      ]
+    };
+    var W = 360, H = 224, L = 32, R0 = 32, T = 24, B = 24;
+    var pw = W - L - R0, ph = H - T - B;
+    var cx = L + pw / 2, cy = T + ph / 2;
+    function sx(v) { return L + (v / 100) * pw; }
+    function sy(v) { return T + ph - (v / 100) * ph; }
+    var g = '';
+    g += '<rect x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '" rx="8" fill="none" stroke="' + C.line + '" stroke-opacity="0.5"/>';
+    g += '<line x1="' + L + '" y1="' + cy + '" x2="' + (W - R0) + '" y2="' + cy + '" stroke="' + C.mute + '" stroke-opacity="0.5" stroke-width="1"/>';
+    g += '<line x1="' + cx + '" y1="' + T + '" x2="' + cx + '" y2="' + (H - B) + '" stroke="' + C.mute + '" stroke-opacity="0.5" stroke-width="1"/>';
+    g += '<text x="' + L + '" y="' + (H - 6) + '" text-anchor="start" font-size="12" fill="' + C.ink + '">' + cfg.axisX.lo + '</text>';
+    g += '<text x="' + (W - R0) + '" y="' + (H - 6) + '" text-anchor="end" font-size="12" fill="' + C.ink + '">' + cfg.axisX.hi + '</text>';
+    g += '<text x="' + cx + '" y="' + (T - 8) + '" text-anchor="middle" font-size="12" fill="' + C.ink + '">利用者數：' + cfg.axisY.hi + '</text>';
+    g += '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle" font-size="12" fill="' + C.ink + '">年齡層</text>';
+    g += '<text x="' + (L - 8) + '" y="' + (T + 8) + '" text-anchor="end" font-size="12" fill="' + C.ink + '">' + cfg.axisY.hi + '</text>';
+    g += '<text x="' + (L - 8) + '" y="' + (H - B) + '" text-anchor="end" font-size="12" fill="' + C.ink + '">' + cfg.axisY.lo + '</text>';
+    cfg.items.forEach(function (it) {
+      var y = sy(it.y);
+      if (it.x0 === it.x1) {
+        var x = sx(it.x0);
+        g += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="7" fill="' + it.color + '" stroke="#ffffff" stroke-width="1.5"><title>' + it.label + '</title></circle>';
+        g += '<text x="' + (x + 12).toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" font-size="11" font-weight="600" fill="' + C.ink + '">' + it.label + '</text>';
+      } else {
+        var x0 = sx(it.x0), x1 = sx(it.x1), w = Math.max(24, x1 - x0), h = 20;
+        g += '<rect x="' + x0.toFixed(1) + '" y="' + (y - h / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h + '" rx="10" fill="' + it.color + '"><title>' + it.label + '</title></rect>';
+        g += '<text x="' + (x0 + w / 2).toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">' + it.label + '</text>';
+      }
+    });
+    el.innerHTML = svg(W, H, g);
+  };
+
+  R.prompt_playground = function (el) {
+    var V = { lo: ['建議先', '確認', '證據等級', '再進行', '結論', '。'], hi: ['或許可以', '大膽', '假設', '跨領域', '類比', '後再', '用', '小實驗', '驗證', '！', '另外', '也能', '先問', '使用者', '真正的', '痛點'] };
+    el.innerHTML = '<div class="pp"><textarea rows="2" aria-label="系統提示詞">你是 TRIZ 顧問，回答要簡短。</textarea><textarea rows="2" aria-label="使用者提示詞">產線換線太慢，怎麼辦？</textarea>' +
+      '<div class="ctl"><label>temperature <input type="range" min="0" max="20" value="7" data-r="t"> <b data-v="t"></b></label><label>max tokens <input type="range" min="8" max="64" value="32" data-r="m"> <b data-v="m"></b></label><button type="button">▶ 執行</button></div>' +
+      '<div class="out" aria-live="polite"></div><div class="gate"></div></div>';
+    var ta = el.querySelectorAll('textarea'), rt = el.querySelector('[data-r="t"]'), rm = el.querySelector('[data-r="m"]'), out = el.querySelector('.out'), n = 0;
+    function lbl() { el.querySelector('[data-v="t"]').textContent = (rt.value / 10).toFixed(1); el.querySelector('[data-v="m"]').textContent = rm.value; }
+    function est(s) { return Math.ceil(s.replace(/[\x00-\x7f]+/g, function (w) { return new Array(Math.ceil(w.length / 4) + 1).join('x'); }).length * 0.9); }
+    function run() {
+      n += 1; var t = rt.value / 10, m = +rm.value, r = rng(n * 31 + Math.round(t * 10)), s = '換線慢可用 TRIZ 原則 10「預先作用」：', tok = est(s);
+      while (tok < m) { var pool = r() < t / 2 ? V.hi : V.lo, w = pool[Math.floor(r() * pool.length)]; if (s.slice(-w.length) === w) continue; s += w; tok += est(w); }
+      var tin = est(ta[0].value) + est(ta[1].value);
+      out.textContent = s + (tok >= m ? '…' : '');
+      el.querySelector('.gate').textContent = '第 ' + n + ' 次｜輸入 ' + tin + ' tok｜輸出 ' + tok + ' tok｜估 ' + (300 + tok * 18 + Math.round(r() * 120)) + ' ms｜$' + ((tin * 0.15 + tok * 0.6) / 1e6).toFixed(6);
+    }
+    rt.addEventListener('input', lbl); rm.addEventListener('input', lbl); el.querySelector('button').addEventListener('click', run); lbl(); run();
+  };
+
+  R.tokenizer_view = function (el) {
+    var PAL = ['#58a6ff', '#3fb950', '#d29922', '#bc8cff', '#f778ba', '#39c5cf'];
+    el.innerHTML = '<textarea class="tk-in" rows="2" aria-label="待分詞文字">Agentic OS 的 html_gate_scan 是間距閘門，tokenizer 會把 BPE 切成 subword。</textarea><div class="tk"></div><div class="tk-bar"></div>';
+    var ta = el.querySelector('textarea'), box = el.querySelector('.tk'), bar = el.querySelector('.tk-bar'), ids = false;
+    function hid(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) % 100000; }
+    function tok(s) {
+      var out = [], re = /( ?[A-Za-z]+)|( ?[0-9]{1,3})|([㐀-鿿豈-﫿])|( ?[^\sA-Za-z0-9㐀-鿿]+)|(\s+)/g, m;
+      while ((m = re.exec(s))) { var w = m[0]; if (m[1]) { var lead = w[0] === ' ' ? 1 : 0, first = true; for (var i = 0; i < w.length;) { var len = first ? 4 + lead : 4; out.push(w.substr(i, len)); i += len; first = false; } } else out.push(w); }
+      return out;
+    }
+    function run() {
+      var t = tok(ta.value);
+      box.innerHTML = t.map(function (w, i) { var e = w.replace(/&/g, '&amp;').replace(/</g, '&lt;'); return '<span style="background:' + PAL[i % PAL.length] + '" title="#' + i + ' id ' + hid(w) + '">' + (ids ? hid(w) : e.replace(/ /g, '·')) + '</span>'; }).join('');
+      bar.innerHTML = '<span>tokens <b>' + t.length + '</b></span><span>字元 <b>' + ta.value.length + '</b></span><span>字元／token <b>' + (t.length ? (ta.value.length / t.length).toFixed(2) : '0') + '</b></span><label><input type="checkbox"' + (ids ? ' checked' : '') + '> 顯示 id</label>';
+      bar.querySelector('input').addEventListener('change', function (e) { ids = e.target.checked; run(); });
+    }
+    ta.addEventListener('input', run); run();
+  };
+
+  R.bullet = function (el) {
+    var K = [['營收（百萬）', 270, 300, [150, 225, 330]], ['毛利率 %', 32, 30, [20, 28, 40]], ['準交率 %', 88, 95, [80, 90, 100]], ['新客數', 41, 35, [20, 30, 50]], ['客訴件', 12, 10, [8, 14, 20]]];
+    var W = 340, L = 88, R0 = 12, rowH = 32, T = 8, H = T + K.length * rowH + 16, g = '';
+    K.forEach(function (k, i) {
+      var y = T + i * rowH, mx = k[3][2], x = function (v) { return L + (W - L - R0) * v / mx; }, inv = i === 4;
+      var shades = inv ? ['#3a4048', '#2b3138', '#1f242b'] : ['#1f242b', '#2b3138', '#3a4048'];
+      var prev = 0; k[3].forEach(function (b, j) { g += '<rect x="' + x(prev).toFixed(1) + '" y="' + y + '" width="' + (x(b) - x(prev)).toFixed(1) + '" height="20" fill="' + shades[j] + '"/>'; prev = b; });
+      var miss = inv ? k[1] > k[2] : k[1] < k[2];
+      g += '<rect x="' + L + '" y="' + (y + 7) + '" width="' + (x(k[1]) - L).toFixed(1) + '" height="6" fill="' + (miss ? C.bad : C.ink) + '"><title>' + k[0] + ' 實績 ' + k[1] + '／目標 ' + k[2] + '</title></rect>';
+      g += '<line x1="' + x(k[2]).toFixed(1) + '" x2="' + x(k[2]).toFixed(1) + '" y1="' + (y + 2) + '" y2="' + (y + 18) + '" stroke="' + C.acc + '" stroke-width="2"/>';
+      g += txt(L - 8, y + 14, k[0], { a: 'end', c: C.ink }) + txt(W - 4, y + 14, k[1], { a: 'end', c: miss ? C.bad : C.mute, b: true });
+    });
+    g += txt(8, H - 4, '▬ 實績　│ 目標　灰階＝差／可／佳（客訴件反向）', {});
+    el.innerHTML = svg(W, H, g);
+  };
+
+  R.slope = function (el) {
+    var D = [['TRIZ', 42, 58], ['因果', 55, 61], ['Agentic OS', 70, 52], ['視覺化', 38, 66], ['心理／社會', 49, 44], ['專利', 30, 35]];
+    var W = 340, H = 192, x0 = 96, x1 = 244, T = 24, B = 16, y = function (v) { return T + (H - T - B) * (1 - (v - 25) / 50); }, g = '';
+    g += txt(x0, 12, '2025 Q3', { a: 'middle', b: true, c: C.ink }) + txt(x1, 12, '2026 Q3', { a: 'middle', b: true, c: C.ink });
+    g += '<line x1="' + x0 + '" x2="' + x0 + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + C.line + '"/><line x1="' + x1 + '" x2="' + x1 + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + C.line + '"/>';
+    function spread(vals) { var o = vals.map(function (v, i) { return { i: i, y: y(v) }; }).sort(function (a, b) { return a.y - b.y; }); for (var k = 1; k < o.length; k++) if (o[k].y - o[k - 1].y < 13) o[k].y = o[k - 1].y + 13; var r = []; o.forEach(function (e) { r[e.i] = e.y; }); return r; }
+    var LY = spread(D.map(function (d) { return d[1]; })), RY = spread(D.map(function (d) { return d[2]; }));
+    D.forEach(function (d, k) {
+      var c = d[2] >= d[1] ? C.ok : C.bad;
+      g += '<line x1="' + x0 + '" y1="' + y(d[1]).toFixed(1) + '" x2="' + x1 + '" y2="' + y(d[2]).toFixed(1) + '" stroke="' + c + '" stroke-width="2"><title>' + d[0] + ' ' + d[1] + '→' + d[2] + '</title></line>';
+      g += '<circle cx="' + x0 + '" cy="' + y(d[1]).toFixed(1) + '" r="3" fill="' + c + '"/><circle cx="' + x1 + '" cy="' + y(d[2]).toFixed(1) + '" r="3" fill="' + c + '"/>';
+      g += txt(x0 - 8, LY[k] + 3, d[0] + ' ' + d[1], { a: 'end' }) + txt(x1 + 8, RY[k] + 3, d[2] + ' ' + d[0], { c: c });
+    });
+    el.innerHTML = svg(W, H, g);
+  };
+
+  R.dumbbell = function (el) {
+    var D = [['北區', 62, 81], ['中區', 70, 74], ['南區', 58, 49], ['東區', 45, 67], ['離島', 33, 38], ['線上', 50, 88]].map(function (d) { return { n: d[0], a: d[1], b: d[2], g: d[2] - d[1] }; }).sort(function (p, q) { return q.g - p.g; });
+    var W = 340, L = 56, R0 = 48, T = 16, rowH = 26, H = T + D.length * rowH + 16, x = function (v) { return L + (W - L - R0) * (v - 20) / 80; }, g = '';
+    [20, 40, 60, 80, 100].forEach(function (v) { g += '<line x1="' + x(v) + '" x2="' + x(v) + '" y1="' + (T - 4) + '" y2="' + (H - 16) + '" stroke="' + C.line + '"/>' + txt(x(v), H - 4, v, { a: 'middle' }); });
+    D.forEach(function (d, i) {
+      var y = T + i * rowH + 8, c = d.g >= 0 ? C.ok : C.bad;
+      g += '<line x1="' + x(d.a).toFixed(1) + '" x2="' + x(d.b).toFixed(1) + '" y1="' + y + '" y2="' + y + '" stroke="' + c + '" stroke-width="4" stroke-opacity="0.5"/>';
+      g += '<circle cx="' + x(d.a).toFixed(1) + '" cy="' + y + '" r="5" fill="' + C.mute + '"><title>' + d.n + ' 去年 ' + d.a + '</title></circle><circle cx="' + x(d.b).toFixed(1) + '" cy="' + y + '" r="5" fill="' + c + '"><title>' + d.n + ' 今年 ' + d.b + '</title></circle>';
+      g += txt(L - 8, y + 4, d.n, { a: 'end', c: C.ink }) + txt(W - 4, y + 4, (d.g >= 0 ? '+' : '') + d.g, { a: 'end', c: c, b: true });
+    });
+    g += txt(L, 10, '● 去年（灰）　● 今年　依差距排序', {});
+    el.innerHTML = svg(W, H, g);
+  };
+
+  R.diverging = function (el) {
+    var Q = [['工具好上手', [4, 8, 18, 42, 28]], ['文件夠清楚', [10, 22, 26, 30, 12]], ['回應速度', [6, 12, 20, 38, 24]], ['價格合理', [18, 28, 24, 20, 10]], ['會推薦他人', [5, 9, 16, 40, 30]]];
+    var LV = ['非常不同意', '不同意', '普通', '同意', '非常同意'], COL = [C.bad, '#f0883e', '#6e7681', '#79c0ff', C.acc];
+    var W = 340, L = 76, R0 = 40, T = 20, rowH = 28, H = T + Q.length * rowH + 20, cx = L + (W - L - R0) / 2, sc = (W - L - R0) / 2 / 75, g = '';
+    [-60, -30, 0, 30, 60].forEach(function (v) { g += '<line x1="' + (cx + v * sc) + '" x2="' + (cx + v * sc) + '" y1="' + (T - 4) + '" y2="' + (H - 20) + '" stroke="' + (v ? C.line : C.mute) + '"/>' + txt(cx + v * sc, H - 8, Math.abs(v) + '%', { a: 'middle' }); });
+    Q.forEach(function (q, i) {
+      var y = T + i * rowH, p = q[1], left = p[0] + p[1] + p[2] / 2, start = cx - left * sc;
+      p.forEach(function (v, j) { g += '<rect x="' + start.toFixed(1) + '" y="' + y + '" width="' + (v * sc).toFixed(1) + '" height="20" fill="' + COL[j] + '"><title>' + q[0] + '｜' + LV[j] + ' ' + v + '%</title></rect>'; start += v * sc; });
+      var net = p[3] + p[4] - p[0] - p[1];
+      g += txt(L - 8, y + 14, q[0], { a: 'end', c: C.ink }) + txt(W - 4, y + 14, (net >= 0 ? '+' : '') + net, { a: 'end', c: net >= 0 ? C.acc : C.bad, b: true });
+    });
+    var lx = 8; LV.forEach(function (l, j) { g += '<rect x="' + lx + '" y="2" width="8" height="8" fill="' + COL[j] + '"/>' + txt(lx + 12, 10, l, { fs: 9 }); lx += 12 + l.length * 9 + 8; });
+    el.innerHTML = svg(W, H, g);
+  };
+
+  R.waffle = function (el) {
+    var D = [['Claude', 46, C.acc], ['AGY', 28, C.ok], ['Ollama', 18, C.warn], ['其他', 8, C.mute]];
+    var cs = 14, gp = 2, X0 = 8, Y0 = 8, g = '', cells = [];
+    D.forEach(function (d) { for (var k = 0; k < d[1]; k++) cells.push(d); });
+    cells.forEach(function (d, i) {
+      var col = Math.floor(i / 10), row = 9 - i % 10;
+      g += '<rect x="' + (X0 + col * (cs + gp)) + '" y="' + (Y0 + row * (cs + gp)) + '" width="' + cs + '" height="' + cs + '" rx="2" fill="' + d[2] + '"><title>' + d[0] + ' ' + d[1] + '%</title></rect>';
+    });
+    g += txt(184, 16, '本月 token 用量占比', { c: C.ink, b: true });
+    D.forEach(function (d, i) {
+      var y = 40 + i * 34;
+      g += '<rect x="184" y="' + (y - 10) + '" width="10" height="10" rx="2" fill="' + d[2] + '"/>' + txt(200, y, d[0], { c: C.ink }) + txt(332, y + 2, d[1] + '%', { a: 'end', c: d[2], fs: 16, b: true });
+    });
+    el.innerHTML = svg(340, 176, g);
+  };
+
+  R.ridgeline = function (el) {
+    var G2 = [['qwen3:8b', 1.2, 0.35], ['gemma3:12b', 1.8, 0.5], ['llama3.1:8b', 1.4, 0.3], ['phi4:14b', 2.4, 0.6], ['bge-m3', 0.6, 0.2]];
+    var W = 340, L = 80, R0 = 12, T = 8, step = 26, amp = 44, H = T + amp + (G2.length - 1) * step + 24, g = '';
+    var x = function (v) { return L + (W - L - R0) * v / 4; };
+    G2.forEach(function (d, i) {
+      var y0 = T + amp + i * step, pts = [];
+      for (var v = 0; v <= 4.001; v += 0.05) pts.push([x(v), y0 - amp * Math.exp(-Math.pow(v - d[1], 2) / (2 * d[2] * d[2]))]);
+      g += '<path d="M' + x(0) + ' ' + y0 + path(pts).replace(/^M/, 'L') + 'L' + x(4) + ' ' + y0 + 'Z" fill="#1f6feb" fill-opacity="0.45" stroke="' + C.acc + '" stroke-width="1.5"><title>' + d[0] + ' 中位 ' + d[1] + 's</title></path>';
+      g += '<line x1="' + x(d[1]).toFixed(1) + '" x2="' + x(d[1]).toFixed(1) + '" y1="' + y0 + '" y2="' + (y0 - amp) + '" stroke="' + C.ink + '" stroke-dasharray="3 3" stroke-opacity="0.6"/>';
+      g += txt(L - 8, y0 - 2, d[0], { a: 'end', c: C.ink });
+    });
+    [0, 1, 2, 3, 4].forEach(function (v) { g += txt(x(v), H - 6, v + 's', { a: 'middle' }); });
+    el.innerHTML = svg(W, H, g);
+  };
+
+  R.bump = function (el) {
+    var P = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6'], COL = [C.acc, C.ok, C.warn, '#bc8cff', C.bad, '#39c5cf'];
+    var D = [['TRIZ', [1, 1, 2, 3, 3, 2]], ['因果', [2, 3, 1, 1, 2, 1]], ['Agentic', [3, 2, 3, 2, 1, 3]], ['視覺化', [4, 5, 5, 4, 4, 4]], ['專利', [5, 4, 4, 6, 5, 6]], ['心理', [6, 6, 6, 5, 6, 5]]];
+    var W = 340, L = 64, R0 = 64, T = 26, rowH = 26, H = T + 5 * rowH + 16, g = '<style>.bp{transition:opacity .2s}svg:hover .bp{opacity:.2}svg:hover .bp:hover{opacity:1}</style>';
+    var x = function (j) { return L + (W - L - R0) * j / 5; }, y = function (r) { return T + (r - 1) * rowH; };
+    P.forEach(function (p, j) { g += txt(x(j), 12, p, { a: 'middle', c: C.ink, b: true }); });
+    D.forEach(function (d, k) {
+      var c = COL[k], pts = d[1].map(function (r, j) { return [x(j), y(r)]; });
+      g += '<g class="bp"><title>' + d[0] + ' 名次 ' + d[1].join('→') + '</title><path d="' + path(pts) + '" fill="none" stroke="' + c + '" stroke-width="3"/>';
+      pts.forEach(function (p, j) { g += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="' + c + '"/>' + txt(p[0], p[1] + 3.5, d[1][j], { a: 'middle', c: '#0d1117', fs: 9, b: true }); });
+      g += txt(L - 12, y(d[1][0]) + 4, d[0], { a: 'end', c: c }) + txt(W - R0 + 12, y(d[1][5]) + 4, d[0], { c: c }) + '</g>';
+    });
+    el.innerHTML = svg(W, H, g);
+  };
+
+  R.horizon = function (el) {
+    var r = rng(23), S = ['CPU', 'RAM', '延遲', '錯誤率'], n = 72, W = 340, L = 56, R0 = 8, bh = 28, gp = 6, T = 8, H = T + S.length * (bh + gp) + 14, g = '', OP = [0.3, 0.6, 0.95];
+    var x = function (i) { return L + (W - L - R0) * i / (n - 1); };
+    S.forEach(function (s, si) {
+      var top = T + si * (bh + gp), yb = top + bh, v = 0, vals = [];
+      for (var i = 0; i < n; i++) { v = (v + (r() - 0.5) * 0.7) * 0.97; vals.push(Math.max(-2.99, Math.min(2.99, v * 1.4))); }
+      g += '<rect x="' + L + '" y="' + top + '" width="' + (W - L - R0) + '" height="' + bh + '" fill="#0d1117"/>';
+      [0, 1, 2].forEach(function (k) {
+        [[1, C.acc], [-1, C.bad]].forEach(function (sg) {
+          var pts = vals.map(function (q, i) { return [x(i), yb - bh * Math.max(0, Math.min(1, sg[0] * q - k))]; });
+          g += '<path d="M' + x(0) + ' ' + yb + path(pts).replace(/^M/, 'L') + 'L' + x(n - 1) + ' ' + yb + 'Z" fill="' + sg[1] + '" fill-opacity="' + OP[k] + '"/>';
+        });
+      });
+      var last = vals[n - 1];
+      g += txt(L - 8, top + bh / 2 + 4, s, { a: 'end', c: C.ink }) + '<title>' + s + ' 目前偏離 ' + last.toFixed(2) + 'σ</title>';
+    });
+    g += txt(L, H - 2, '−72 分', {}) + txt(W - R0, H - 2, '現在', { a: 'end' }) + txt((L + W) / 2, H - 2, '藍＝高於基準　紅＝低於　3 層＝1／2／3σ', { a: 'middle', fs: 9 });
+    el.innerHTML = svg(W, H, g);
+  };
+
+  R.forest = function (el) {
+    var D = [['Smith 2019', 0.42, 0.10, 0.74, 12], ['Lee 2020', 0.18, -0.15, 0.51, 9], ['王 2021', 0.55, 0.30, 0.80, 18], ['Garcia 2022', -0.05, -0.40, 0.30, 7], ['陳 2023', 0.33, 0.12, 0.54, 22], ['Kim 2024', 0.29, 0.02, 0.56, 14]];
+    var W = 340, L = 84, R0 = 96, T = 22, rowH = 22, H = T + (D.length + 1) * rowH + 26, g = '';
+    var x = function (v) { return L + (W - L - R0) * (v + 0.6) / 1.6; };
+    var sw = 0, se = 0; D.forEach(function (d) { sw += d[4]; se += d[4] * d[1]; });
+    var pe = se / sw, pl = pe - 0.11, ph = pe + 0.11;
+    g += txt(8, 12, '研究', { c: C.ink, b: true }) + txt(W - 4, 12, '效果量 [95% CI]', { a: 'end', c: C.ink, b: true });
+    g += '<line x1="' + x(0) + '" x2="' + x(0) + '" y1="' + (T - 6) + '" y2="' + (H - 24) + '" stroke="' + C.mute + '" stroke-dasharray="3 3"/>';
+    function f2(v) { return v.toFixed(2); }
+    D.forEach(function (d, i) {
+      var y = T + i * rowH + 6, c = d[2] > 0 ? C.acc : C.mute, s = 4 + d[4] / 3;
+      g += '<line x1="' + x(d[2]).toFixed(1) + '" x2="' + x(d[3]).toFixed(1) + '" y1="' + y + '" y2="' + y + '" stroke="' + c + '" stroke-width="1.5"/>';
+      g += '<rect x="' + (x(d[1]) - s / 2).toFixed(1) + '" y="' + (y - s / 2).toFixed(1) + '" width="' + s.toFixed(1) + '" height="' + s.toFixed(1) + '" fill="' + c + '"><title>' + d[0] + ' 權重 ' + d[4] + '</title></rect>';
+      g += txt(8, y + 4, d[0], { c: C.ink }) + txt(W - 4, y + 4, f2(d[1]) + ' [' + f2(d[2]) + ', ' + f2(d[3]) + ']', { a: 'end' });
+    });
+    var yp = T + D.length * rowH + 8;
+    g += '<polygon points="' + [[x(pl), yp], [x(pe), yp - 7], [x(ph), yp], [x(pe), yp + 7]].map(function (p) { return p[0].toFixed(1) + ',' + p[1]; }).join(' ') + '" fill="' + C.ok + '"><title>合併效果 ' + f2(pe) + '</title></polygon>';
+    g += txt(8, yp + 4, '合併效果', { c: C.ok, b: true }) + txt(W - 4, yp + 4, f2(pe) + ' [' + f2(pl) + ', ' + f2(ph) + ']', { a: 'end', c: C.ok, b: true });
+    [-0.5, 0, 0.5, 1].forEach(function (v) { g += txt(x(v), H - 12, v, { a: 'middle' }); });
+    g += txt(x(0) - 4, H - 1, '← 對照較好', { a: 'end', fs: 9 }) + txt(x(0) + 4, H - 1, '介入較好 →', { fs: 9 });
+    el.innerHTML = svg(W, H, g);
+  };
+
+  R.stacked_area = function (el) {
+    var r = rng(31), S = [['Claude', C.acc], ['AGY', C.ok], ['Ollama', C.warn], ['LM Studio', '#bc8cff']], n = 12;
+    var V = S.map(function (s, k) { var b = [40, 20, 10, 6][k], gr = [0.5, 2.5, 3, 1][k]; return Array.from({ length: n }, function (_, i) { return Math.max(1, b + gr * i + (r() - 0.5) * 8); }); });
+    el.innerHTML = '<div class="lsbar" role="group" aria-label="刻度"><button type="button" data-m="abs" aria-pressed="true">絕對值</button> <button type="button" data-m="pct" aria-pressed="false">100%</button></div><div class="sa"></div>';
+    function draw(m) {
+      var W = 340, H = 168, L = 34, R0 = 8, T = 20, B = 18, tot = [], g = '';
+      for (var i = 0; i < n; i++) tot.push(V.reduce(function (a, s) { return a + s[i]; }, 0));
+      var mx = m === 'pct' ? 100 : Math.ceil(Math.max.apply(null, tot) / 20) * 20;
+      var x = function (i) { return L + (W - L - R0) * i / (n - 1); }, y = function (v) { return T + (H - T - B) * (1 - v / mx); };
+      var cum = []; for (i = 0; i < n; i++) cum.push(0);
+      [0, mx / 2, mx].forEach(function (v) { g += '<line x1="' + L + '" x2="' + (W - R0) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + C.line + '"/>' + txt(L - 4, y(v) + 3, v + (m === 'pct' ? '%' : ''), { a: 'end' }); });
+      S.forEach(function (s, k) {
+        var lo = cum.slice(), hi = V[k].map(function (v, i) { return lo[i] + (m === 'pct' ? v / tot[i] * 100 : v); });
+        var top = hi.map(function (v, i) { return [x(i), y(v)]; }), bot = lo.map(function (v, i) { return [x(i), y(v)]; }).reverse();
+        g += '<path d="' + path(top) + path(bot).replace(/^M/, 'L') + 'Z" fill="' + s[1] + '" fill-opacity="0.75" stroke="' + s[1] + '"><title>' + s[0] + '</title></path>';
+        cum = hi;
+      });
+      [0, 3, 6, 9, 11].forEach(function (i) { g += txt(x(i), H - 4, (i + 1) + '月', { a: 'middle' }); });
+      var lx = L; S.forEach(function (s) { g += '<rect x="' + lx + '" y="4" width="8" height="8" fill="' + s[1] + '"/>' + txt(lx + 12, 12, s[0], { fs: 9 }); lx += 20 + s[0].length * 6; });
+      el.querySelector('.sa').innerHTML = svg(W, H, g);
+      el.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.m === m); });
+    }
+    el.querySelector('.lsbar').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) draw(b.dataset.m); });
+    draw('abs');
+  };
+
+  R.burndown = function (el) {
+    var r = rng(41), days = 10, today = 6, W = 340, H = 184, L = 30, R0 = 10, T = 22, B = 22, g = '';
+    var scope = [], rem = [60], left = 60, s = 60, d;
+    for (d = 0; d <= days; d++) { if (d === 3) s += 8; scope.push(s); }
+    for (d = 1; d <= today; d++) { if (d === 3) left += 8; left = Math.max(0, left - (3 + r() * 5)); rem.push(left); }
+    var mx = 80, x = function (v) { return L + (W - L - R0) * v / days; }, y = function (v) { return T + (H - T - B) * (1 - v / mx); };
+    [0, 20, 40, 60, 80].forEach(function (v) { g += '<line x1="' + L + '" x2="' + (W - R0) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + C.line + '"/>' + txt(L - 4, y(v) + 3, v, { a: 'end' }); });
+    g += '<path d="' + path(scope.map(function (v, i) { return [x(i), y(v)]; })) + '" fill="none" stroke="' + C.mute + '" stroke-dasharray="2 3"/>';
+    g += '<line x1="' + x(0) + '" y1="' + y(60) + '" x2="' + x(days) + '" y2="' + y(0) + '" stroke="' + C.mute + '" stroke-width="1.2"/>';
+    var idealNow = 60 * (1 - today / days), late = rem[today] > idealNow, col = late ? C.warn : C.ok;
+    var vel = (68 - rem[today]) / today, proj = today + rem[today] / vel;
+    g += '<line x1="' + x(today) + '" y1="' + y(rem[today]) + '" x2="' + x(Math.min(proj, days)) + '" y2="' + y(proj > days ? rem[today] - vel * (days - today) : 0) + '" stroke="' + col + '" stroke-dasharray="4 3"/>';
+    g += '<path d="' + path(rem.map(function (v, i) { return [x(i), y(v)]; })) + '" fill="none" stroke="' + col + '" stroke-width="2"/>';
+    rem.forEach(function (v, i) { g += '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="2.5" fill="' + col + '"><title>D' + i + ' 剩 ' + Math.round(v) + ' 點</title></circle>'; });
+    g += '<line x1="' + x(today) + '" x2="' + x(today) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + C.acc + '" stroke-opacity="0.5"/>' + txt(x(today) + 3, T + 8, '今天', { c: C.acc, fs: 9 });
+    g += txt(x(3) + 3, y(68) - 4, '+8 範圍', { fs: 9 });
+    [0, 2, 4, 6, 8, 10].forEach(function (v) { g += txt(x(v), H - 6, 'D' + v, { a: 'middle' }); });
+    g += txt(L, 12, '— 理想　', { fs: 9 }) + txt(L + 44, 12, '— 實際', { c: col, fs: 9 }) + txt(L + 84, 12, '┄ 範圍', { fs: 9 });
+    el.innerHTML = svg(W, H, g) + '<div class="gate">剩 ' + Math.round(rem[today]) + ' 點｜速度 ' + vel.toFixed(1) + ' 點/天｜預估 D' + proj.toFixed(1) + ' 完成' + (proj > days ? '（延遲）' : '（如期）') + '</div>';
+  };
+
+  R.venn = function (el) {
+    var S = [['Claude', 130, 90, C.acc], ['AGY', 210, 90, C.ok], ['Ollama', 170, 148, C.warn]], rr = 56;
+    var Z = [[100, 80, 14, 'Claude 專屬'], [240, 80, 9, 'AGY 專屬'], [170, 182, 11, 'Ollama 專屬'], [170, 66, 6, 'Claude∩AGY'], [132, 138, 4, 'Claude∩Ollama'], [208, 138, 7, 'AGY∩Ollama'], [170, 114, 3, '三者共用']];
+    var IN = [[0, 3, 4, 6], [1, 3, 5, 6], [2, 4, 5, 6]], sel = -1;
+    function draw() {
+      var g = '';
+      S.forEach(function (s, k) { g += '<circle cx="' + s[1] + '" cy="' + s[2] + '" r="' + rr + '" fill="' + s[3] + '" fill-opacity="' + (sel === k ? 0.42 : sel < 0 ? 0.16 : 0.06) + '" stroke="' + s[3] + '"/>'; });
+      Z.forEach(function (z, i) { var on = sel < 0 || IN[sel].indexOf(i) >= 0; g += '<text x="' + z[0] + '" y="' + (z[1] + 4) + '" text-anchor="middle" font-size="12" font-weight="600" fill="' + (on ? C.ink : C.line) + '">' + z[2] + '<title>' + z[3] + '：' + z[2] + ' 項</title></text>'; });
+      g += txt(74, 24, 'Claude', { c: C.acc, a: 'end', b: true }) + txt(266, 24, 'AGY', { c: C.ok, b: true }) + txt(108, 204, 'Ollama', { c: C.warn, a: 'end', b: true });
+      var tot = Z.reduce(function (a, z) { return a + z[2]; }, 0), info = sel < 0 ? '聯集 ' + tot + ' 項技能｜三者共用 3｜點按鈕看單一集合' : S[sel][0] + ' 共 ' + IN[sel].reduce(function (a, i) { return a + Z[i][2]; }, 0) + ' 項（專屬 ' + Z[sel][2] + '）';
+      el.querySelector('.vn').innerHTML = svg(340, 212, g);
+      el.querySelector('.gate').textContent = info;
+      el.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.k === sel); });
+    }
+    el.innerHTML = '<div class="lsbar">' + S.map(function (s, k) { return '<button type="button" data-k="' + k + '" aria-pressed="false">' + s[0] + '</button>'; }).join('') + '</div><div class="vn"></div><div class="gate"></div>';
+    el.querySelector('.lsbar').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; sel = sel === +b.dataset.k ? -1 : +b.dataset.k; draw(); });
+    draw();
+  };
+
+  R.lollipop = function (el) {
+    var D = [['A21 Vibe', 38], ['A23 Atlas', 72], ['A41 Edge', 21], ['A43 Flow', 55], ['A45 小世界', 64], ['A46 Lego', 29], ['A47 GSW', 17], ['A22 Pose', 46]].sort(function (a, b) { return b[1] - a[1]; });
+    var W = 340, L = 76, R0 = 28, T = 10, rowH = 19, H = T + D.length * rowH + 22, mx = 80, g = '';
+    var x = function (v) { return L + (W - L - R0) * v / mx; }, avg = D.reduce(function (a, d) { return a + d[1]; }, 0) / D.length;
+    [0, 20, 40, 60, 80].forEach(function (v) { g += '<line x1="' + x(v) + '" x2="' + x(v) + '" y1="' + T + '" y2="' + (H - 20) + '" stroke="' + C.line + '"/>' + txt(x(v), H - 8, v, { a: 'middle' }); });
+    g += '<line x1="' + x(avg).toFixed(1) + '" x2="' + x(avg).toFixed(1) + '" y1="' + (T - 4) + '" y2="' + (H - 20) + '" stroke="' + C.warn + '" stroke-dasharray="3 3"/>';
+    D.forEach(function (d, i) {
+      var yy = T + i * rowH + rowH / 2, c = d[1] >= avg ? C.acc : C.mute;
+      g += '<line x1="' + x(0) + '" x2="' + x(d[1]).toFixed(1) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + c + '" stroke-width="2"/>';
+      g += '<circle cx="' + x(d[1]).toFixed(1) + '" cy="' + yy + '" r="5" fill="' + c + '"><title>' + d[0] + '：' + d[1] + ' 篇</title></circle>';
+      g += txt(L - 6, yy + 4, d[0], { a: 'end', c: C.ink }) + txt(x(d[1]) + 9, yy + 4, d[1], {});
+    });
+    el.innerHTML = svg(W, H, g) + '<div class="gate">本週各 Area 新增筆記數｜虛線＝平均 ' + avg.toFixed(1) + '，高於平均標藍</div>';
+  };
+
+  R.radial_bar = function (el) {
+    var D = [['A23 元件', 0.92, C.ok], ['六大核心', 0.78, C.acc], ['晶格駕駛艙', 0.61, '#bc8cff'], ['因果簽核', 0.44, C.warn], ['C2 分詞器', 0.27, C.bad]];
+    var W = 340, H = 204, cx = 112, cy = 106, R1 = 90, bw = 11, gp = 5, g = '';
+    function pt(r, a) { return (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); }
+    function arc(r, p) { var a0 = -Math.PI / 2, a1 = a0 + 1.5 * Math.PI * Math.max(p, 0.001); return 'M' + pt(r, a0) + 'A' + r + ' ' + r + ' 0 ' + (a1 - a0 > Math.PI ? 1 : 0) + ' 1 ' + pt(r, a1); }
+    D.forEach(function (d, i) {
+      var rr = R1 - i * (bw + gp);
+      g += '<path d="' + arc(rr, 1) + '" fill="none" stroke="' + C.line + '" stroke-width="' + bw + '" stroke-linecap="round"/>';
+      g += '<path d="' + arc(rr, d[1]) + '" fill="none" stroke="' + d[2] + '" stroke-width="' + bw + '" stroke-linecap="round"><title>' + d[0] + ' ' + Math.round(d[1] * 100) + '%</title></path>';
+      g += txt(cx - 8, cy - rr + 4, d[0], { a: 'end', fs: 9, c: C.ink });
+      var ly = 40 + i * 28;
+      g += '<rect x="232" y="' + (ly - 9) + '" width="10" height="10" rx="2" fill="' + d[2] + '"/>' + txt(248, ly, d[0], { c: C.ink }) + txt(W - 6, ly, Math.round(d[1] * 100) + '%', { a: 'end', b: true, c: d[2] });
+    });
+    el.innerHTML = svg(W, H, g) + '<div class="gate">各主軸完成度（3/4 圈＝100%）｜外圈最高、內圈最低</div>';
+  };
+
+  R.split_bar = function (el) {
+    var D = [['claude-opus', 62], ['qwen3:8b', 71], ['qwen2.5:7b', 80], ['gemma3:12b', 55], ['bge-m3', 100], ['whisper', 12]];
+    var W = 340, L = 80, R0 = 8, T = 24, rowH = 24, bh = 14, H = T + D.length * rowH + 4, g = '';
+    var x = function (p) { return L + (W - L - R0) * p / 100; };
+    g += '<rect x="' + L + '" y="4" width="10" height="10" fill="' + C.acc + '"/>' + txt(L + 14, 13, '輸入 token', { fs: 9 }) + '<rect x="' + (L + 76) + '" y="4" width="10" height="10" fill="' + C.warn + '"/>' + txt(L + 90, 13, '輸出 token', { fs: 9 });
+    D.forEach(function (d, i) {
+      var yy = T + i * rowH, a = d[1], b = 100 - a;
+      g += txt(L - 6, yy + bh - 3, d[0], { a: 'end', c: C.ink });
+      g += '<rect x="' + L + '" y="' + yy + '" width="' + (x(a) - L).toFixed(1) + '" height="' + bh + '" fill="' + C.acc + '" fill-opacity="0.85"><title>' + d[0] + ' 輸入 ' + a + '%</title></rect>';
+      if (b > 0) g += '<rect x="' + x(a).toFixed(1) + '" y="' + yy + '" width="' + (x(100) - x(a)).toFixed(1) + '" height="' + bh + '" fill="' + C.warn + '" fill-opacity="0.85"><title>' + d[0] + ' 輸出 ' + b + '%</title></rect>';
+      if (a >= 12) g += txt(L + 4, yy + bh - 3, a + '%', { c: '#0d1117', b: true });
+      if (b >= 12) g += txt(x(100) - 4, yy + bh - 3, b + '%', { a: 'end', c: '#0d1117', b: true });
+    });
+    g += '<line x1="' + x(50) + '" x2="' + x(50) + '" y1="' + (T - 4) + '" y2="' + (H - 2) + '" stroke="' + C.ink + '" stroke-opacity="0.4" stroke-dasharray="2 2"/>';
+    el.innerHTML = svg(W, H, g) + '<div class="gate">每列 100%＝輸入＋輸出；虛線＝50% 對半｜輸出占比高＝生成重、成本高</div>';
+  };
+
+  R.storage_bar = function (el) {
+    var P = [['模型權重', 182, C.warn], ['影音素材', 118, '#bc8cff'], ['封存', 64, '#6e7681'], ['Vault 筆記', 46, C.acc], ['系統', 38, '#30363d']], TOT = 512, moved = false;
+    function draw() {
+      var W = 340, H = 150, L = 8, BW = W - 16, g = '', x = L, used = 0;
+      var list = P.filter(function (p) { return !(moved && p[0] === '封存'); });
+      list.forEach(function (p) { used += p[1]; });
+      var free = TOT - used, pct = used / TOT, warn = pct >= 0.85;
+      g += txt(L, 14, '本機 C:　已用 ' + used + ' / ' + TOT + ' GB（' + Math.round(pct * 100) + '%）', { c: warn ? C.warn : C.ink, b: true }) + txt(W - 8, 14, '可用 ' + free + ' GB', { a: 'end', c: warn ? C.bad : C.ok });
+      g += '<clipPath id="sbclip"><rect x="' + L + '" y="24" width="' + BW + '" height="22" rx="6"/></clipPath><g clip-path="url(#sbclip)"><rect x="' + L + '" y="24" width="' + BW + '" height="22" fill="' + C.line + '" fill-opacity="0.5"/>';
+      list.forEach(function (p) { var w = BW * p[1] / TOT; g += '<rect x="' + x.toFixed(1) + '" y="24" width="' + Math.max(0, w - 1).toFixed(1) + '" height="22" fill="' + p[2] + '"><title>' + p[0] + ' ' + p[1] + ' GB</title></rect>'; x += w; });
+      g += '</g><line x1="' + (L + BW * 0.85).toFixed(1) + '" x2="' + (L + BW * 0.85).toFixed(1) + '" y1="20" y2="50" stroke="' + C.bad + '" stroke-dasharray="2 2"/>' + txt(L + BW * 0.85, 60, '85% 警戒', { a: 'middle', fs: 9, c: C.bad });
+      P.forEach(function (p, i) {
+        var cx = L + (i % 2) * 168, cy = 82 + Math.floor(i / 2) * 22, off = moved && p[0] === '封存';
+        g += '<rect x="' + cx + '" y="' + (cy - 9) + '" width="10" height="10" rx="2" fill="' + p[2] + '" fill-opacity="' + (off ? 0.25 : 1) + '"/>' + txt(cx + 16, cy, p[0] + (off ? '（已移至 F:）' : ''), { c: off ? C.mute : C.ink }) + txt(cx + 156, cy, off ? '—' : p[1] + ' GB', { a: 'end' });
+      });
+      el.querySelector('.sb').innerHTML = svg(W, H, g);
+      el.querySelector('button').setAttribute('aria-pressed', moved);
+    }
+    el.innerHTML = '<div class="lsbar"><button type="button" aria-pressed="false">封存移到 F: 外接碟（模擬）</button></div><div class="sb"></div>';
+    el.querySelector('button').addEventListener('click', function () { moved = !moved; draw(); });
+    draw();
+  };
+
+  R.pictogram = function (el) {
+    var D = [['業務', 46, C.acc], ['生管', 32, C.ok], ['品保', 27, C.warn], ['研發', 18, '#bc8cff']], W = 340, L = 44, T = 8, rowH = 34, H = T + D.length * rowH + 4, g = '';
+    function man(x, y, col) { return '<circle cx="' + (x + 5) + '" cy="' + (y + 4) + '" r="3.2" fill="' + col + '"/><rect x="' + (x + 1.5) + '" y="' + (y + 9) + '" width="7" height="11" rx="2.5" fill="' + col + '"/>'; }
+    D.forEach(function (d, i) {
+      var y = T + i * rowH + 4, full = Math.floor(d[1] / 10), frac = d[1] / 10 - full;
+      g += txt(L - 8, y + 15, d[0], { a: 'end', c: C.ink });
+      for (var j = 0; j < 5; j++) {
+        var x = L + j * 14, id = 'pg' + i + '_' + j;
+        g += man(x, y, C.line);
+        if (j < full) g += man(x, y, d[2]);
+        else if (j === full && frac > 0) g += '<clipPath id="' + id + '"><rect x="' + x + '" y="' + y + '" width="' + (10 * frac).toFixed(1) + '" height="22"/></clipPath><g clip-path="url(#' + id + ')">' + man(x, y, d[2]) + '</g>';
+      }
+      g += txt(L + 76, y + 15, d[1] + ' 人', { c: d[2], b: true });
+      g += '<rect x="' + (L + 124) + '" y="' + (y + 8) + '" width="' + ((W - L - 132) * d[1] / 50).toFixed(1) + '" height="6" rx="3" fill="' + d[2] + '" fill-opacity="0.35"><title>' + d[0] + ' ' + d[1] + ' 人</title></rect>';
+    });
+    el.innerHTML = svg(W, H, g) + '<div class="gate">每個人形＝10 人，最後一個依比例填色｜右側淡條＝同數值的一般長條對照</div>';
+  };
+
+  R.spiral_timeline = function (el) {
+    var r = rng(53), W = 340, H = 220, cx = 150, cy = 112, n = 56, g = '', mx = 0, V = [];
+    for (var d = 0; d < n; d++) { var wd = d % 7, v = (wd >= 5 ? 2 : 9) + r() * 8 + d * 0.08; V.push(v); mx = Math.max(mx, v); }
+    var rad = function (d) { return 14 + d * 1.4; }, ang = function (d) { return -Math.PI / 2 + 2 * Math.PI * d / 7; };
+    var sp = []; for (d = 0; d <= n - 1; d += 0.25) sp.push([cx + rad(d) * Math.cos(ang(d)), cy + rad(d) * Math.sin(ang(d))]);
+    g += '<path d="' + path(sp) + '" fill="none" stroke="' + C.line + '"/>';
+    ['一', '二', '三', '四', '五', '六', '日'].forEach(function (w, k) { var a = ang(k), rr = rad(n) + 12; g += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + rad(n) * Math.cos(a)).toFixed(1) + '" y2="' + (cy + rad(n) * Math.sin(a)).toFixed(1) + '" stroke="' + C.line + '" stroke-opacity="0.4"/>' + txt((cx + rr * Math.cos(a)).toFixed(1), (cy + rr * Math.sin(a) + 4).toFixed(1), '週' + w, { a: 'middle', fs: 9, c: k >= 5 ? C.warn : C.mute }); });
+    V.forEach(function (v, d) { var t = v / mx; g += '<circle cx="' + (cx + rad(d) * Math.cos(ang(d))).toFixed(1) + '" cy="' + (cy + rad(d) * Math.sin(ang(d))).toFixed(1) + '" r="' + (1.5 + t * 4).toFixed(1) + '" fill="' + (d % 7 >= 5 ? C.warn : C.acc) + '" fill-opacity="' + (0.35 + t * 0.6).toFixed(2) + '"><title>第 ' + (Math.floor(d / 7) + 1) + ' 週 週' + '一二三四五六日'[d % 7] + '：' + Math.round(v) + ' 次</title></circle>'; });
+    g += txt(cx, cy + 4, '起', { a: 'middle', c: C.ink, b: true });
+    g += txt(262, 40, '一圈＝一週', { c: C.ink }) + txt(262, 58, '向外＝越新', {}) + txt(262, 76, '點大＝次數多', {}) + '<circle cx="266" cy="92" r="4" fill="' + C.warn + '"/>' + txt(274, 96, '週末', {});
+    el.innerHTML = svg(W, H, g) + '<div class="gate">8 週每日提交次數沿螺旋排列；同一射線＝同星期幾，週期性一眼看出</div>';
+  };
+
+  R.clock_chart = function (el) {
+    var r = rng(61), W = 340, H = 212, cx = 120, cy = 106, r0 = 30, r1 = 92, V = [], g = '', now = new Date().getHours();
+    for (var h = 0; h < 24; h++) V.push(h >= 1 && h <= 5 ? 14 + r() * 10 : h >= 9 && h <= 18 ? 6 + r() * 12 : 2 + r() * 5);
+    var mx = Math.max.apply(null, V);
+    [0.5, 1].forEach(function (k) { g += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r0 + (r1 - r0) * k) + '" fill="none" stroke="' + C.line + '" stroke-dasharray="2 3"/>'; });
+    V.forEach(function (v, h) {
+      var a0 = -Math.PI / 2 + 2 * Math.PI * (h + 0.1) / 24, a1 = -Math.PI / 2 + 2 * Math.PI * (h + 0.9) / 24, rr = r0 + (r1 - r0) * v / mx;
+      var p = function (rad, a) { return (cx + rad * Math.cos(a)).toFixed(1) + ' ' + (cy + rad * Math.sin(a)).toFixed(1); };
+      var col = h === now ? C.bad : h >= 1 && h <= 5 ? '#bc8cff' : C.acc;
+      g += '<path d="M' + p(r0, a0) + 'L' + p(rr, a0) + 'A' + rr.toFixed(1) + ' ' + rr.toFixed(1) + ' 0 0 1 ' + p(rr, a1) + 'L' + p(r0, a1) + 'A' + r0 + ' ' + r0 + ' 0 0 0 ' + p(r0, a0) + 'Z" fill="' + col + '" fill-opacity="0.85"><title>' + h + ':00　' + Math.round(v) + ' 次</title></path>';
+    });
+    [0, 6, 12, 18].forEach(function (h) { var a = -Math.PI / 2 + 2 * Math.PI * h / 24; g += txt((cx + (r1 + 10) * Math.cos(a)).toFixed(1), (cy + (r1 + 10) * Math.sin(a) + 4).toFixed(1), h, { a: 'middle', c: C.ink }); });
+    g += txt(cx, cy + 4, '24h', { a: 'middle', c: C.ink, b: true });
+    g += '<rect x="232" y="52" width="10" height="10" fill="#bc8cff"/>' + txt(248, 61, '夜間批次 1–5 點', {}) + '<rect x="232" y="74" width="10" height="10" fill="' + C.acc + '"/>' + txt(248, 83, '一般時段', {}) + '<rect x="232" y="96" width="10" height="10" fill="' + C.bad + '"/>' + txt(248, 105, '現在 ' + now + ' 點', {});
+    el.innerHTML = svg(W, H, g) + '<div class="gate">AGY／排程每小時執行次數；一圈 24 小時，0 點在正上方、順時針</div>';
+  };
+
+  R.petal = function (el) {
+    var K = ['準確', '速度', '成本', '中文', '長文', '穩定'], M = { 'qwen3:8b': [0.78, 0.62, 0.85, 0.82, 0.58, 0.74], 'qwen2.5:7b': [0.64, 0.8, 0.9, 0.7, 0.46, 0.66] }, cur = 'qwen3:8b';
+    function draw() {
+      var W = 340, H = 214, cx = 130, cy = 108, R1 = 88, g = '', v = M[cur], cols = [C.acc, C.ok, C.warn, '#bc8cff', C.bad, '#39c5cf'];
+      [0.5, 1].forEach(function (k) { g += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R1 * k + '" fill="none" stroke="' + C.line + '" stroke-dasharray="2 3"/>'; });
+      K.forEach(function (k, i) {
+        var a = -Math.PI / 2 + 2 * Math.PI * i / K.length, L = R1 * v[i], wd = 0.32, tip = [cx + L * Math.cos(a), cy + L * Math.sin(a)];
+        var c1 = [cx + L * 0.6 * Math.cos(a - wd), cy + L * 0.6 * Math.sin(a - wd)], c2 = [cx + L * 0.6 * Math.cos(a + wd), cy + L * 0.6 * Math.sin(a + wd)];
+        g += '<path d="M' + cx + ' ' + cy + 'Q' + c1[0].toFixed(1) + ' ' + c1[1].toFixed(1) + ' ' + tip[0].toFixed(1) + ' ' + tip[1].toFixed(1) + 'Q' + c2[0].toFixed(1) + ' ' + c2[1].toFixed(1) + ' ' + cx + ' ' + cy + 'Z" fill="' + cols[i] + '" fill-opacity="0.7" stroke="' + cols[i] + '"><title>' + k + ' ' + Math.round(v[i] * 100) + '</title></path>';
+        var lr = R1 + 12; g += txt((cx + lr * Math.cos(a)).toFixed(1), (cy + lr * Math.sin(a) + 4).toFixed(1), k, { a: 'middle', c: C.ink, fs: 9 });
+        g += txt(250, 40 + i * 22, k, { c: cols[i] }) + txt(W - 8, 40 + i * 22, Math.round(v[i] * 100), { a: 'end', b: true, c: C.ink });
+      });
+      el.querySelector('.pt').innerHTML = svg(W, H, g);
+      el.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.m === cur); });
+    }
+    el.innerHTML = '<div class="lsbar">' + Object.keys(M).map(function (m) { return '<button type="button" data-m="' + m + '" aria-pressed="false">' + m + '</button>'; }).join('') + '</div><div class="pt"></div>';
+    el.querySelector('.lsbar').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { cur = b.dataset.m; draw(); } });
+    draw();
+  };
+
+  R.spark_grid = function (el) {
+    var r = rng(71), N = ['筆記新增', '連結數', '孤兒筆記', 'token 用量', 'AGY 任務', '閘門 FAIL', 'E1 邊', '待簽核', '錯誤數', 'p95 延遲', '快取命中', '磁碟用量'], bad = [2, 5, 7, 8, 9, 11];
+    var W = 340, cw = 110, ch = 46, g = '';
+    N.forEach(function (nm, i) {
+      var x0 = (i % 3) * (cw + 5), y0 = Math.floor(i / 3) * (ch + 6), v = [], s = 50 + r() * 30, tr = (r() - 0.45) * 3;
+      for (var k = 0; k < 20; k++) { s = Math.max(5, s + tr + (r() - 0.5) * 9); v.push(s); }
+      var mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), up = v[19] >= v[0], pc = Math.round((v[19] - v[0]) / v[0] * 100), good = up !== (bad.indexOf(i) >= 0), col = pc === 0 ? C.mute : good ? C.ok : C.bad;
+      var pts = v.map(function (q, k) { return [x0 + 6 + k * (cw - 12) / 19, y0 + ch - 6 - (ch - 22) * (q - mn) / (mx - mn || 1)]; });
+      g += '<rect x="' + x0 + '" y="' + y0 + '" width="' + cw + '" height="' + ch + '" rx="6" fill="#0f141b" stroke="' + C.line + '"/>';
+      g += txt(x0 + 6, y0 + 12, nm, { fs: 9 }) + txt(x0 + cw - 6, y0 + 12, (pc === 0 ? '→' : up ? '▲' : '▼') + Math.abs(pc) + '%', { a: 'end', fs: 9, c: col, b: true });
+      g += '<path d="' + path(pts) + '" fill="none" stroke="' + col + '" stroke-width="1.4"><title>' + nm + ' 目前 ' + Math.round(v[19]) + '</title></path><circle cx="' + pts[19][0].toFixed(1) + '" cy="' + pts[19][1].toFixed(1) + '" r="2" fill="' + col + '"/>';
+    });
+    el.innerHTML = svg(W, 4 * (ch + 6) - 6, g) + '<div class="gate">12 個指標各一小格、各自縮放；綠＝往好的方向、紅＝變差（孤兒、FAIL、錯誤等「越低越好」已反向判定）</div>';
+  };
+
+  R.battery_cells = function (el) {
+    var A = [['Claude 週額度', 0.72], ['AGY 日配額', 0.46], ['Ollama VRAM 餘裕', 0.28], ['NAS 備份槽', 0.9], ['API 金鑰效期', 0.12]], hr = 0;
+    function draw() {
+      var W = 340, L = 112, rowH = 30, H = A.length * rowH + 4, g = '';
+      A.forEach(function (a, i) {
+        var lv = Math.max(0, a[1] - hr * 0.04 * (i % 3 + 1)), cells = Math.round(lv * 10), y = 4 + i * rowH, col = lv <= 0.2 ? C.bad : lv <= 0.4 ? C.warn : C.ok;
+        g += txt(L - 8, y + 14, a[0], { a: 'end', c: C.ink, fs: 9 });
+        g += '<rect x="' + L + '" y="' + y + '" width="152" height="20" rx="4" fill="none" stroke="' + C.mute + '"/><rect x="' + (L + 153) + '" y="' + (y + 6) + '" width="4" height="8" rx="1" fill="' + C.mute + '"/>';
+        for (var c = 0; c < 10; c++) g += '<rect x="' + (L + 3 + c * 14.8).toFixed(1) + '" y="' + (y + 3) + '" width="12.8" height="14" rx="1.5" fill="' + (c < cells ? col : C.line) + '" fill-opacity="' + (c < cells ? 0.9 : 0.35) + '"><title>' + a[0] + ' ' + Math.round(lv * 100) + '%</title></rect>';
+        g += txt(W - 6, y + 14, Math.round(lv * 100) + '%', { a: 'end', b: true, c: col });
+      });
+      el.querySelector('.bc').innerHTML = svg(W, H, g);
+      el.querySelector('.gate').textContent = '模擬經過 ' + hr + ' 小時｜≤40% 黃、≤20% 紅（該補充或輪替）';
+    }
+    el.innerHTML = '<div class="lsbar"><button type="button" data-d="1" aria-pressed="false">＋1 小時</button><button type="button" data-d="0" aria-pressed="false">重設</button></div><div class="bc"></div><div class="gate"></div>';
+    el.querySelector('.lsbar').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; hr = b.dataset.d === '1' ? Math.min(hr + 1, 24) : 0; draw(); });
+    draw();
+  };
+
+  R.dot_score = function (el) {
+    var A = [['準確度', 4], ['速度', 3], ['成本', 5], ['中文', 4], ['長文', 2]];
+    function draw() {
+      var W = 340, rowH = 30, H = A.length * rowH + 34, g = '', sum = 0;
+      A.forEach(function (a, i) {
+        var y = 18 + i * rowH, col = a[1] >= 4 ? C.ok : a[1] >= 3 ? C.acc : a[1] >= 2 ? C.warn : C.bad;
+        sum += a[1];
+        g += txt(8, y + 4, a[0], { c: C.ink, fs: 11 });
+        for (var j = 0; j < 5; j++) {
+          g += '<circle cx="' + (112 + j * 34) + '" cy="' + y + '" r="10" data-i="' + i + '" data-v="' + (j + 1) + '" fill="' + (j < a[1] ? col : 'none') + '" fill-opacity="0.9" stroke="' + (j < a[1] ? col : C.line) + '" stroke-width="1.5" style="cursor:pointer"><title>' + a[0] + ' ' + (j + 1) + ' 分</title></circle>';
+        }
+        g += txt(W - 6, y + 4, a[1] + '/5', { a: 'end', b: true, c: col, fs: 12 });
+      });
+      var ay = 18 + A.length * rowH - 6, avg = sum / A.length;
+      g += '<line x1="8" y1="' + ay + '" x2="' + (W - 6) + '" y2="' + ay + '" stroke="' + C.line + '"/>';
+      g += txt(8, ay + 18, '平均', { c: C.ink, fs: 11 }) + txt(W - 6, ay + 18, avg.toFixed(1) + '／5', { a: 'end', b: true, c: avg >= 3.5 ? C.ok : C.warn, fs: 12 });
+      el.querySelector('.pt').innerHTML = svg(W, H, g);
+    }
+    el.innerHTML = '<div class="pt"></div><div class="gate">點圓點設定分數；再點一次目前分數＝扣一點。≥4 綠、3 藍、2 黃、1 以下紅。</div>';
+    el.querySelector('.pt').addEventListener('click', function (e) {
+      var c = e.target.closest('circle'); if (!c) return;
+      var i = +c.getAttribute('data-i'), v = +c.getAttribute('data-v');
+      A[i][1] = A[i][1] === v ? v - 1 : v; draw();
+    });
+    draw();
+  };
+
+  R.weekly_rings = function (el) {
+    var D = ['一', '二', '三', '四', '五', '六', '日'], B = [[1, 0.8, 1], [0.9, 1, 0.6], [1, 1, 1], [0.5, 0.7, 0.4], [1, 0.9, 1], [0.6, 0.3, 0.1], [0.4, 0.5, 0.2]];
+    var K = [['閘門 PASS', C.ok], ['筆記補欄', C.acc], ['E1 簽核', '#bc8cff']], RR = [20, 14, 8], today = (new Date().getDay() + 6) % 7, full = 0, g = '';
+    var cw = 340 / 7;
+    D.forEach(function (d, i) {
+      var cx = cw * (i + 0.5), cy = 30, v = B[i].map(function (q) { return i > today ? 0 : i === today ? q * 0.6 : q; }), ok = v.every(function (q) { return q >= 1; });
+      if (ok) full++;
+      RR.forEach(function (r, k) {
+        var C2 = 2 * Math.PI * r, f = Math.min(v[k], 1);
+        g += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + C.line + '" stroke-width="4" stroke-opacity="0.5"/>';
+        if (f > 0) g += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + K[k][1] + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (C2 * f).toFixed(1) + ' ' + C2.toFixed(1) + '" transform="rotate(-90 ' + cx.toFixed(1) + ' ' + cy + ')"><title>週' + d + ' ' + K[k][0] + ' ' + Math.round(v[k] * 100) + '%</title></circle>';
+      });
+      g += txt(cx.toFixed(1), 76, '週' + d, { a: 'middle', fs: 10, c: i === today ? C.acc : C.mute, b: i === today });
+      g += txt(cx.toFixed(1), 90, ok ? '✓' : i > today ? '' : Math.round((v[0] + v[1] + v[2]) / 3 * 100) + '%', { a: 'middle', fs: 10, c: ok ? C.ok : C.mute, b: ok });
+    });
+    K.forEach(function (k, i) { g += '<circle cx="' + (12 + i * 92) + '" cy="110" r="4" fill="' + k[1] + '"/>' + txt(20 + i * 92, 114, k[0], { fs: 10 }); });
+    g += txt(334, 114, '三環全滿 ' + full + ' 天', { a: 'end', fs: 10, c: C.ink, b: true });
+    el.innerHTML = svg(340, 124, g) + '<div class="gate">每天三環＝三項目標達成率，外→內：閘門／補欄／簽核；全滿顯示 ✓；今天依進度顯示、未來日為空</div>';
+  };
+
+  R.time_ring = function (el) {
+    var S = [[0, 6, '睡眠'], [6, 7.5, '通勤／用餐'], [7.5, 12, '深度工作'], [12, 13, '通勤／用餐'], [13, 16, '會議／溝通'], [16, 18, '深度工作'], [18, 19, '通勤／用餐'], [19, 22, '休閒'], [22, 24, '睡眠']];
+    var CAT = [['睡眠', '#bc8cff'], ['通勤／用餐', '#39c5cf'], ['深度工作', C.acc], ['會議／溝通', C.warn], ['休閒', C.ok]], sel = null, now = new Date(), nh = now.getHours() + now.getMinutes() / 60;
+    function col(n) { return CAT.filter(function (c) { return c[0] === n; })[0][1]; }
+    function hrs(n) { return S.filter(function (s) { return s[2] === n; }).reduce(function (a, s) { return a + s[1] - s[0]; }, 0); }
+    function ang(h) { return -Math.PI / 2 + 2 * Math.PI * h / 24; }
+    function pt(cx, cy, r, a) { return (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); }
+    function draw() {
+      var W = 340, H = 200, cx = 100, cy = 100, r0 = 50, r1 = 78, g = '';
+      S.forEach(function (s) {
+        var a0 = ang(s[0] + 0.05), a1 = ang(s[1] - 0.05), lg = (s[1] - s[0]) > 12 ? 1 : 0, on = !sel || sel === s[2];
+        g += '<path d="M' + pt(cx, cy, r1, a0) + 'A' + r1 + ' ' + r1 + ' 0 ' + lg + ' 1 ' + pt(cx, cy, r1, a1) + 'L' + pt(cx, cy, r0, a1) + 'A' + r0 + ' ' + r0 + ' 0 ' + lg + ' 0 ' + pt(cx, cy, r0, a0) + 'Z" fill="' + col(s[2]) + '" fill-opacity="' + (on ? 0.85 : 0.18) + '" data-n="' + s[2] + '" style="cursor:pointer"><title>' + s[2] + ' ' + s[0] + '–' + s[1] + ' 時</title></path>';
+      });
+      [0, 6, 12, 18].forEach(function (h) { g += txt(pt(cx, cy, r1 + 10, ang(h)).split(' ')[0], +pt(cx, cy, r1 + 10, ang(h)).split(' ')[1] + 3, h, { a: 'middle', fs: 9 }); });
+      g += '<line x1="' + pt(cx, cy, r0 - 6, ang(nh)).split(' ').join('" y1="') + '" x2="' + pt(cx, cy, r1 + 4, ang(nh)).split(' ').join('" y2="') + '" stroke="' + C.bad + '" stroke-width="2"/>';
+      if (sel) { var h = hrs(sel); g += txt(cx, cy - 2, sel, { a: 'middle', c: C.ink, fs: 11, b: true }) + txt(cx, cy + 16, h + ' 小時 · ' + Math.round(h / 24 * 100) + '%', { a: 'middle', fs: 10 }); }
+      else g += txt(cx, cy - 2, '24 小時', { a: 'middle', c: C.ink, fs: 12, b: true }) + txt(cx, cy + 16, '現在 ' + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2), { a: 'middle', fs: 10, c: C.bad });
+      CAT.forEach(function (c, i) {
+        var y = 42 + i * 26, on = !sel || sel === c[0];
+        g += '<rect x="214" y="' + (y - 12) + '" width="120" height="22" rx="4" fill="' + (sel === c[0] ? C.acc : 'none') + '" fill-opacity="0.12" pointer-events="all" data-n="' + c[0] + '" style="cursor:pointer"/>';
+        g += '<circle cx="224" cy="' + (y - 1) + '" r="5" fill="' + c[1] + '" fill-opacity="' + (on ? 1 : 0.3) + '" style="pointer-events:none"/>' + '<text x="234" y="' + (y + 3) + '" fill="' + (on ? C.ink : C.mute) + '" font-size="10" style="pointer-events:none">' + c[0] + '</text>' + '<text x="328" y="' + (y + 3) + '" fill="' + C.mute + '" font-size="10" text-anchor="end" style="pointer-events:none">' + hrs(c[0]) + 'h</text>';
+      });
+      el.querySelector('.pt').innerHTML = svg(W, H, g);
+    }
+    el.innerHTML = '<div class="pt"></div><div class="gate">一圈＝一天，0 點在正上方、順時針；紅線＝現在。點色塊或右側類別高亮並看總時數，再點取消</div>';
+    el.querySelector('.pt').addEventListener('click', function (e) {
+      var t = e.target.closest('[data-n]'); if (!t) return;
+      sel = sel === t.getAttribute('data-n') ? null : t.getAttribute('data-n'); draw();
+    });
+    draw();
+  };
+
+  R.price_spark = function (el) {
+    var r = rng(113), P = [['輸入單價 $/M', 3.0, 0.02], ['輸出單價 $/M', 15, 0.02], ['快取讀取 $/M', 0.3, 0.03], ['GPU 租時 $/h', 1.8, 0.05], ['NT$／US$', 31.4, 0.004]], S = [];
+    function walk(p, s) { return s * (1 + (r() - 0.5) * 2 * p[2]); }
+    P.forEach(function (p) { var v = [], s = p[1] * (0.92 + r() * 0.16); for (var k = 0; k < 30; k++) { s = walk(p, s); v.push(s); } S.push(v); });
+    function draw() {
+      var W = 340, rowH = 42, H = P.length * rowH, g = '';
+      P.forEach(function (p, i) {
+        var v = S[i], y0 = i * rowH, mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), pc = (v[29] - v[0]) / v[0] * 100, col = Math.abs(pc) < 0.05 ? C.mute : pc > 0 ? C.bad : C.ok;
+        var pts = v.map(function (q, k) { return [124 + k * 130 / 29, y0 + rowH - 8 - (rowH - 18) * (q - mn) / (mx - mn || 1)]; });
+        g += txt(6, y0 + 15, p[0], { fs: 9 }) + txt(6, y0 + 33, v[29].toFixed(2), { fs: 15, c: C.ink, b: true });
+        g += '<path d="' + path(pts) + 'L254 ' + (y0 + rowH - 6) + 'L124 ' + (y0 + rowH - 6) + 'Z" fill="' + col + '" fill-opacity="0.12"/>';
+        g += '<path d="' + path(pts) + '" fill="none" stroke="' + col + '" stroke-width="1.5"><title>' + p[0] + ' ' + v[29].toFixed(2) + '</title></path><circle cx="' + pts[29][0].toFixed(1) + '" cy="' + pts[29][1].toFixed(1) + '" r="2.5" fill="' + col + '"/>';
+        g += txt(W - 6, y0 + 25, (pc > 0 ? '▲ ' : pc < 0 ? '▼ ' : '') + Math.abs(pc).toFixed(1) + '%', { a: 'end', b: true, c: col, fs: 12 });
+        g += '<line x1="6" y1="' + (y0 + rowH - 1) + '" x2="' + (W - 6) + '" y2="' + (y0 + rowH - 1) + '" stroke="' + C.line + '" stroke-opacity="0.5"/>';
+      });
+      el.querySelector('.pt').innerHTML = svg(W, H, g);
+    }
+    el.innerHTML = '<div class="lsbar"><button type="button" aria-pressed="false">下一個 tick</button></div><div class="pt"></div><div class="gate">示範亂數行情；漲＝成本變高標紅、跌標綠，百分比＝近 30 筆起訖變化</div>';
+    el.querySelector('.lsbar').addEventListener('click', function (e) {
+      if (!e.target.closest('button')) return;
+      S.forEach(function (v, i) { v.push(walk(P[i], v[29])); v.shift(); }); draw();
+    });
+    draw();
+  };
+
+  R.waveform_progress = function (el) {
+    var r = rng(29), N = 64, B = [], DUR = 134, pos = 0.32, timer = null, M = [[0.08, '開場'], [0.52, '錯誤重現'], [0.82, '結論']], X0 = 6, XW = 326;
+    for (var i = 0; i < N; i++) B.push(Math.max(0.1, (0.35 + 0.65 * Math.abs(Math.sin(i / 7.3))) * (0.4 + r() * 0.6)));
+    function fmt(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+    function stop() { if (timer) clearInterval(timer); timer = null; el.querySelector('[data-a="go"]').textContent = '▶ 播放'; el.querySelector('[data-a="go"]').setAttribute('aria-pressed', 'false'); }
+    function draw() {
+      var W = 340, H = 104, mid = 56, g = '', cur = Math.round(pos * N);
+      B.forEach(function (b, i) { var h = b * 32, x = X0 + i * XW / N; g += '<rect x="' + x.toFixed(1) + '" y="' + (mid - h).toFixed(1) + '" width="3.6" height="' + (h * 2).toFixed(1) + '" rx="1.8" fill="' + (i < cur ? C.acc : C.line) + '"/>'; });
+      M.forEach(function (m) { var x = X0 + m[0] * XW; g += '<line x1="' + x.toFixed(1) + '" y1="14" x2="' + x.toFixed(1) + '" y2="22" stroke="' + C.warn + '"/>' + txt(x.toFixed(1), 11, m[1], { a: 'middle', fs: 9, c: C.warn }); });
+      var px = X0 + pos * XW;
+      g += '<line x1="' + px.toFixed(1) + '" y1="18" x2="' + px.toFixed(1) + '" y2="94" stroke="' + C.ink + '" stroke-width="1.5"/><circle cx="' + px.toFixed(1) + '" cy="18" r="3" fill="' + C.ink + '"/>';
+      g += txt(6, 102, fmt(pos * DUR), { c: C.ink, fs: 10, b: true }) + txt(334, 102, fmt(DUR), { a: 'end', fs: 10 });
+      el.querySelector('.pt').innerHTML = svg(W, H, g);
+    }
+    el.innerHTML = '<div class="lsbar"><button type="button" data-a="go" aria-pressed="false">▶ 播放</button><button type="button" data-a="reset" aria-pressed="false">重設</button></div><div class="pt" style="cursor:pointer"></div><div class="gate">點波形任意位置跳轉；已播放段為藍、黃標＝章節（示範用，無實際音訊）</div>';
+    el.querySelector('.lsbar').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.a === 'reset') { stop(); pos = 0; draw(); return; }
+      if (timer) { stop(); return; }
+      if (pos >= 1) pos = 0;
+      b.textContent = '❚❚ 暫停'; b.setAttribute('aria-pressed', 'true');
+      timer = setInterval(function () { if (!el.isConnected) { clearInterval(timer); return; } pos = Math.min(1, pos + 0.1 / DUR * 4); if (pos >= 1) stop(); draw(); }, 100);
+    });
+    el.querySelector('.pt').addEventListener('click', function (e) {
+      var s = el.querySelector('.pt svg'), rc = s.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width * 340;
+      pos = Math.max(0, Math.min(1, (x - X0) / XW)); draw();
+    });
+    draw();
+  };
+
+  R.shrink_timer = function (el) {
+    var total = 25 * 60, left = total, timer = null, SP = 6;
+    function fmt(s) { s = Math.ceil(s); return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + s % 60).slice(-2); }
+    function stop() { if (timer) clearInterval(timer); timer = null; }
+    function draw() {
+      var W = 340, H = 190, cx = 100, cy = 95, Rm = 76, f = left / total, col = f > 0.33 ? C.ok : f > 0.12 ? C.warn : C.bad, g = '';
+      g += '<circle cx="' + cx + '" cy="' + cy + '" r="' + Rm + '" fill="none" stroke="' + C.line + '" stroke-dasharray="3 4"/>';
+      if (f > 0) g += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (Rm * Math.sqrt(f)).toFixed(1) + '" fill="' + col + '" fill-opacity="0.22" stroke="' + col + '" stroke-width="1.5"/>';
+      g += txt(cx, cy + 7, fmt(left), { a: 'middle', fs: 22, b: true, c: left <= 0 ? C.bad : C.ink });
+      g += txt(206, 60, left <= 0 ? '時間到' : timer ? '進行中' : '暫停中', { fs: 13, b: true, c: left <= 0 ? C.bad : timer ? col : C.mute });
+      g += txt(206, 80, '剩餘 ' + Math.round(f * 100) + '%', { fs: 11, c: C.ink });
+      g += '<rect x="206" y="92" width="126" height="10" rx="5" fill="' + C.line + '" fill-opacity="0.6"/><rect x="206" y="92" width="' + (126 * f).toFixed(1) + '" height="10" rx="5" fill="' + col + '"/>';
+      g += txt(206, 122, '總長 ' + total / 60 + ' 分', { fs: 10 }) + txt(206, 138, '示範 ×60：1 秒＝1 分', { fs: 10 });
+      el.querySelector('.pt').innerHTML = svg(W, H, g);
+      el.querySelectorAll('[data-m]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.m * 60 === total)); });
+      el.querySelector('[data-a="go"]').textContent = timer ? '❚❚ 暫停' : '▶ 開始';
+    }
+    el.innerHTML = '<div class="lsbar"><button type="button" data-m="5" aria-pressed="false">5 分</button><button type="button" data-m="15" aria-pressed="false">15 分</button><button type="button" data-m="25" aria-pressed="true">25 分</button><button type="button" data-a="go" aria-pressed="false">▶ 開始</button><button type="button" data-a="reset" aria-pressed="false">重設</button></div><div class="pt"></div><div class="gate">圓盤面積與長條隨剩餘時間縮小；&gt;33% 綠、&le;33% 黃、&le;12% 紅</div>';
+    el.querySelector('.lsbar').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.m) { stop(); total = +b.dataset.m * 60; left = total; draw(); return; }
+      if (b.dataset.a === 'reset') { stop(); left = total; draw(); return; }
+      if (timer) { stop(); draw(); return; }
+      if (left <= 0) left = total;
+      timer = setInterval(function () { if (!el.isConnected) { clearInterval(timer); return; } left = Math.max(0, left - SP); if (left <= 0) stop(); draw(); }, 100);
+      draw();
+    });
+    draw();
+  };
+
+  function uRm() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function uBindDialog(dlg) {
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      var out = function (e) { var r = dlg.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+      var downOut = false;
+      dlg.addEventListener('pointerdown', function (e) { downOut = out(e); });
+      dlg.addEventListener('pointerup', function (e) { if (downOut && out(e)) dlg.close(''); });
+    }
+    dlg.addEventListener('close', function () { dlg.returnValue = ''; });
+  }
+
+  R.accordion = function (el) {
+    var items = [
+      { t: '模型閘門規則（模擬）', b: '當 P99 延遲超過 2000ms 或錯誤率 > 1% 時自動觸發降級。', open: true },
+      { t: '排程與快取策略（模擬）', b: 'KV Prefix 快取保留 15 分鐘，批次任務於離峰時段執行。', open: false },
+      { t: '鎖定項目（已禁用）', b: '此規則由系統鎖定，不可手動展開。', open: false, dis: true }
+    ];
+    var last = 0, uid = 'acc_' + Math.random().toString(36).slice(2, 7);
+    el.innerHTML = '<div class="u-col">' + items.map(function (it, i) {
+      var cid = uid + '_' + i;
+      return '<div class="u-acc-item"><button type="button" class="u-acc-hd" aria-expanded="' + (!!it.open) + '" aria-controls="' + cid + '"' + (it.dis ? ' aria-disabled="true"' : '') + ' data-i="' + i + '"><span>' + it.t + '</span><span aria-hidden="true">' + (it.open ? '▾' : '▸') + '</span></button><div id="' + cid + '" role="region" class="u-acc-bd"' + (it.open ? '' : ' hidden') + '>' + it.b + '</div></div>';
+    }).join('') + '</div><div class="gate">支援 Enter／Space 切換；第 3 項示範 aria-disabled（模擬）</div>';
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('.u-acc-hd'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
+      var now = Date.now(); if (now - last < 300) return; last = now;
+      var open = b.getAttribute('aria-expanded') === 'true';
+      b.setAttribute('aria-expanded', String(!open));
+      b.querySelector('[aria-hidden]').textContent = open ? '▸' : '▾';
+      document.getElementById(b.getAttribute('aria-controls')).hidden = open;
+    });
+  };
+
+  R.alert_dialog = function (el) {
+    var uid = 'adlg_' + Math.random().toString(36).slice(2, 7), busy = false, timer = null;
+    el.innerHTML = '<div class="u-box u-col"><div class="u-row"><button type="button" class="u-btn bad" data-a="open">刪除測試節點（模擬）</button><span class="gate" data-s>狀態：待命</span></div><div class="gate">點擊開啟原生 modal dialog；焦點預設停在「取消」以防誤刪。</div></div>' +
+      '<dialog class="u-dlg" id="' + uid + '" closedby="any" aria-labelledby="' + uid + '_t" aria-describedby="' + uid + '_d"><h4 id="' + uid + '_t" style="margin:0 0 8px">確認刪除節點？</h4><p id="' + uid + '_d" style="margin:0 0 12px;color:var(--mute);font-size:12px">此操作將移除模擬節點快取（僅供示範）。</p><div class="u-row" style="justify-content:flex-end"><button type="button" class="u-btn" data-a="cancel" autofocus>取消</button><button type="button" class="u-btn bad" data-a="confirm">確認刪除</button></div></dialog>';
+    var dlg = el.querySelector('dialog'), st = el.querySelector('[data-s]'), cf = dlg.querySelector('[data-a="confirm"]');
+    uBindDialog(dlg);
+    el.querySelector('[data-a="open"]').addEventListener('click', function () { dlg.showModal(); });
+    dlg.querySelector('[data-a="cancel"]').addEventListener('click', function () { dlg.close('cancel'); st.textContent = '狀態：已取消'; });
+    cf.addEventListener('click', function () {
+      if (busy) return; busy = true; cf.setAttribute('aria-busy', 'true'); cf.textContent = '處理中...';
+      timer = setTimeout(function () {
+        busy = false; cf.removeAttribute('aria-busy'); cf.textContent = '確認刪除';
+        if (dlg.open) dlg.close('confirm');
+        if (el.isConnected) st.textContent = '狀態：已完成模擬刪除';
+      }, uRm() ? 10 : 450);
+    });
+    document.addEventListener('visibilitychange', function () { if (document.hidden && timer) { clearTimeout(timer); timer = null; } });
+  };
+
+  R.carousel = function (el) {
+    var slides = [
+      { t: '延遲 P95', v: '184 ms', d: '較上週改善 12%（模擬）' },
+      { t: '快取命中率', v: '91.4 %', d: 'Prefix 命中穩定（模擬）' },
+      { t: '錯誤率', v: '0.18 %', d: '低於 SLO 1.0% 門檻（模擬）' }
+    ], idx = 0, timer = null, paused = true;
+    el.innerHTML = '<div class="u-col" role="region" aria-label="輪播內容" tabindex="0"><div class="u-car"><div class="u-car-track">' +
+      slides.map(function (s) { return '<div class="u-car-slide"><div style="color:var(--mute)">' + s.t + '</div><div style="font-size:20px;font-weight:600;color:var(--acc);margin:4px 0">' + s.v + '</div><div style="color:var(--mute)">' + s.d + '</div></div>'; }).join('') +
+      '</div></div><div class="u-row" style="justify-content:space-between"><div class="u-row"><button type="button" class="u-btn" data-d="-1" aria-label="上一張">‹</button><button type="button" class="u-btn" data-d="1" aria-label="下一張">›</button><button type="button" class="u-btn" data-p>▶ 自動</button></div><div class="u-dots">' +
+      slides.map(function (_, i) { return '<button type="button" class="u-dot" data-i="' + i + '" aria-label="第 ' + (i + 1) + ' 張" aria-current="' + (i === 0) + '"></button>'; }).join('') +
+      '</div></div></div><div class="gate">支援左右鍵切換與手動暫停（reduced-motion 下不自動輪播）</div>';
+    var track = el.querySelector('.u-car-track'), dots = el.querySelectorAll('.u-dot'), pbtn = el.querySelector('[data-p]');
+    function go(n) { idx = (n + slides.length) % slides.length; track.style.transform = 'translateX(' + (-idx * 100) + '%)'; dots.forEach(function (d, i) { d.setAttribute('aria-current', String(i === idx)); }); }
+    function stop() { if (timer) clearInterval(timer); timer = null; paused = true; pbtn.textContent = '▶ 自動'; }
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.d) { go(idx + +b.dataset.d); }
+      else if (b.dataset.i !== undefined) { go(+b.dataset.i); }
+      else if (b.hasAttribute('data-p')) {
+        if (!paused) { stop(); return; }
+        if (uRm()) { go(idx + 1); return; }
+        paused = false; pbtn.textContent = '❚❚ 暫停';
+        timer = setInterval(function () { if (!el.isConnected || document.hidden || uRm()) { stop(); return; } go(idx + 1); }, 2200);
+      }
+    });
+    el.querySelector('[role="region"]').addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') go(idx - 1); else if (e.key === 'ArrowRight') go(idx + 1); });
+  };
+
+  R.code_block = function (el) {
+    var code = [
+      '// 模擬路由閘門檢查',
+      'const gate = (ms) => ms < 2000;',
+      'const ok = gate(184);',
+      'console.log("PASS:", ok);'
+    ];
+    el.innerHTML = '<div class="u-box u-col"><div class="u-row" style="justify-content:space-between"><span class="gate" style="margin:0">gate_check.js（模擬）</span><button type="button" class="u-btn" aria-label="複製程式碼">複製</button></div><canvas width="320" height="88" style="width:100%;height:88px;border-radius:4px;background:var(--panel2);display:block" aria-label="程式碼預覽畫布"></canvas></div><div class="gate">Canvas 語法上色；按「複製」或聚焦後按 Enter</div>';
+    var cv = el.querySelector('canvas'), ctx = cv.getContext('2d');
+    ctx.font = '12px ui-monospace, Consolas, monospace';
+    code.forEach(function (line, i) {
+      ctx.fillStyle = line.indexOf('//') === 0 ? C.mute : (line.indexOf('const') === 0 ? C.acc : C.ink);
+      ctx.fillText(line, 8, 20 + i * 18);
+    });
+    var btn = el.querySelector('button');
+    btn.addEventListener('click', function () {
+      var raw = code.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(raw).catch(function () {});
+      btn.textContent = '✓ 已複製'; setTimeout(function () { if (el.isConnected) btn.textContent = '複製'; }, 1200);
+    });
+  };
+
+  R.collapsible = function (el) {
+    var uid = 'col_' + Math.random().toString(36).slice(2, 7), last = 0;
+    el.innerHTML = '<div class="u-box u-col"><button type="button" class="u-btn" aria-expanded="false" aria-controls="' + uid + '" style="display:flex;justify-content:space-between;align-items:center"><span>展開診斷摘要（模擬）</span><span aria-hidden="true">▸</span></button><div id="' + uid + '" aria-hidden="true" hidden style="font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px">節點 CPU 42%｜記憶體 61%｜佇列深度 3（模擬數據）</div></div>';
+    var b = el.querySelector('button'), p = document.getElementById(uid);
+    b.addEventListener('click', function () {
+      var now = Date.now(); if (now - last < 300) return; last = now;
+      var open = b.getAttribute('aria-expanded') === 'true';
+      b.setAttribute('aria-expanded', String(!open));
+      b.querySelector('[aria-hidden]').textContent = open ? '▸' : '▾';
+      p.setAttribute('aria-hidden', String(open));
+      p.hidden = open;
+    });
+  };
+
+  R.drawer = function (el) {
+    var uid = 'drw_' + Math.random().toString(36).slice(2, 7);
+    el.innerHTML = '<div class="u-box u-col"><div class="u-row"><button type="button" class="u-btn" data-dir="bottom">開啟底部抽屜</button><button type="button" class="u-btn" data-dir="side">開啟側邊抽屜</button></div><div class="gate">使用原生 dialog 呈現抽屜，支援 Esc 與點擊遮罩關閉（模擬）</div></div>' +
+      '<dialog class="u-dlg u-drawer" id="' + uid + '" closedby="any" aria-labelledby="' + uid + '_t" aria-describedby="' + uid + '_d"><div class="u-row" style="justify-content:space-between;margin-bottom:8px"><h4 id="' + uid + '_t" style="margin:0">抽屜操作面板（模擬）</h4><button type="button" class="u-btn" data-close aria-label="關閉抽屜">關閉</button></div><p id="' + uid + '_d" style="margin:0 0 12px;color:var(--mute);font-size:12px">快速切換模擬執行參數：</p><div class="u-row"><button type="button" class="u-btn" aria-pressed="true">快取開啟</button><button type="button" class="u-btn" aria-pressed="false">嚴格模式</button></div></dialog>';
+    var dlg = el.querySelector('dialog');
+    uBindDialog(dlg);
+    el.querySelectorAll('[data-dir]').forEach(function (b) {
+      b.addEventListener('click', function () { dlg.classList.toggle('side', b.dataset.dir === 'side'); dlg.showModal(); });
+    });
+    dlg.querySelector('[data-close]').addEventListener('click', function () { dlg.close('close'); });
+    dlg.querySelectorAll('[aria-pressed]').forEach(function (b) {
+      b.addEventListener('click', function () { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
+    });
+  };
+
+  R.menubar = function (el) {
+    var menus = [
+      { t: '檔案', sub: ['新增模擬任務', '匯出報告'] },
+      { t: '檢視', sub: ['切換密度', '顯示指標'] },
+      { t: '工具', sub: ['執行閘門', '清除快取'] }
+    ];
+    el.innerHTML = '<div class="u-col"><div class="u-menu" role="menubar" aria-label="選單列">' +
+      menus.map(function (m, i) {
+        return '<div style="position:relative"><button type="button" class="u-btn" role="menuitem" aria-expanded="false" data-m="' + i + '">' + m.t + ' <span aria-hidden="true">▾</span></button><div class="u-sub" hidden role="menu">' +
+          m.sub.map(function (s) { return '<button type="button" class="u-btn" role="menuitem" data-act="' + s + '">' + s + '</button>'; }).join('') +
+          '</div></div>';
+      }).join('') + '</div><div class="gate" data-out>選取動作：（尚未選擇，模擬）</div></div>';
+    var out = el.querySelector('[data-out]');
+    function closeAll() { el.querySelectorAll('[data-m]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; }); }
+    el.addEventListener('click', function (e) {
+      var mb = e.target.closest('[data-m]');
+      if (mb) { var open = mb.getAttribute('aria-expanded') === 'true'; closeAll(); if (!open) { mb.setAttribute('aria-expanded', 'true'); mb.nextElementSibling.hidden = false; } return; }
+      var act = e.target.closest('[data-act]');
+      if (act) { out.textContent = '選取動作：' + act.dataset.act + '（模擬）'; closeAll(); }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  };
+
+  R.navigation_menu = function (el) {
+    var navs = [
+      { t: '首頁', d: '系統總覽與即時健康度摘要（模擬）' },
+      { t: '功能區塊', d: '模組拓撲與任務派發規則（模擬）' },
+      { t: '資料分析', d: '延遲分佈與閘門統計圖表（模擬）' }
+    ];
+    el.innerHTML = '<nav aria-label="導覽選單" class="u-col"><div class="u-row">' +
+      navs.map(function (n, i) { return '<button type="button" class="u-btn" data-i="' + i + '" aria-current="' + (i === 0 ? 'page' : 'false') + '">' + n.t + '</button>'; }).join('') +
+      '</div><div class="u-box" style="font-size:12px;color:var(--mute)" data-d>' + navs[0].d + '</div></nav>';
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-i]'); if (!b) return;
+      var i = +b.dataset.i;
+      el.querySelectorAll('[data-i]').forEach(function (x, k) { x.setAttribute('aria-current', k === i ? 'page' : 'false'); });
+      el.querySelector('[data-d]').textContent = navs[i].d;
+    });
+  };
+
+  R.preview_link_card = function (el) {
+    var state = 'idle';
+    el.innerHTML = '<div class="u-col"><div class="u-row"><button type="button" class="u-btn" data-st="idle" aria-pressed="true">正常</button><button type="button" class="u-btn" data-st="loading" aria-pressed="false">載入中</button><button type="button" class="u-btn" data-st="error" aria-pressed="false">錯誤</button></div>' +
+      '<div class="u-box u-col" role="region" aria-label="連結預覽資訊" tabindex="0" data-card><div class="u-row" style="justify-content:space-between"><strong style="font-size:13px">Agent 路由規格摘要</strong><span class="badge">模擬</span></div><div style="font-size:12px;color:var(--mute)" data-msg>說明雙軌閘門與降級策略（模擬）</div><div style="font-size:11px;color:var(--acc);font-family:ui-monospace,Consolas,monospace">docs/spec/agent-router (模擬)</div></div></div>';
+    var card = el.querySelector('[data-card]'), msg = el.querySelector('[data-msg]');
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-st]'); if (!b) return;
+      state = b.dataset.st;
+      el.querySelectorAll('[data-st]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      card.classList.toggle('err', state === 'error');
+      card.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
+      msg.textContent = state === 'loading' ? '載入預覽中...' : state === 'error' ? '預覽載入失敗（模擬錯誤）' : '說明雙軌閘門與降級策略（模擬）';
+    });
+  };
+
+  R.sheet = function (el) {
+    var open = false;
+    el.innerHTML = '<div class="u-sheet-wrap" role="region" aria-label="側滑面板"><div class="u-col"><div class="u-row" style="justify-content:space-between"><span style="font-size:12px">主視圖內容（模擬）</span><button type="button" class="u-btn" aria-expanded="false" data-t>開啟側滑</button></div><div class="gate">點擊開啟右側滑入面板，僅使用 transform 位移。</div></div>' +
+      '<div class="u-sheet-pane" aria-hidden="true"><div class="u-row" style="justify-content:space-between"><strong style="font-size:12px">側滑篩選（模擬）</strong><button type="button" class="u-btn" data-c aria-label="關閉側滑">✕</button></div><div class="u-row"><button type="button" class="u-btn" aria-pressed="true">P95 &lt; 2s</button><button type="button" class="u-btn" aria-pressed="false">僅異常</button></div></div></div>';
+    var pane = el.querySelector('.u-sheet-pane'), tbtn = el.querySelector('[data-t]');
+    function setOpen(v) { open = v; pane.classList.toggle('open', v); pane.setAttribute('aria-hidden', String(!v)); tbtn.setAttribute('aria-expanded', String(v)); }
+    tbtn.addEventListener('click', function () { setOpen(!open); });
+    el.querySelector('[data-c]').addEventListener('click', function () { setOpen(false); });
+    pane.querySelectorAll('[aria-pressed]').forEach(function (b) { b.addEventListener('click', function () { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); }); });
+  };
+
+  R.sidebar = function (el) {
+    var items = [
+      { ic: '◈', t: '儀表板', d: '顯示 4 項核心即時指標（模擬）' },
+      { ic: '◎', t: '節點群', d: '共 12 個模擬節點運行中' },
+      { ic: '⚙', t: '設定', d: '閘門閾值與通知偏好（模擬）' }
+    ], col = false;
+    el.innerHTML = '<div class="u-sb-wrap"><nav class="u-sb" role="navigation" aria-label="導覽欄"><button type="button" class="u-btn" aria-expanded="true" data-col><span aria-hidden="true">☰</span> <span class="lbl">收合</span></button>' +
+      items.map(function (it, i) { return '<button type="button" class="u-btn" data-i="' + i + '" aria-current="' + (i === 0 ? 'page' : 'false') + '" style="text-align:left"><span aria-hidden="true">' + it.ic + '</span> <span class="lbl">' + it.t + '</span></button>'; }).join('') +
+      '</nav><div style="padding:8px;font-size:12px;color:var(--mute)" data-v>' + items[0].d + '</div></div>';
+    var sb = el.querySelector('.u-sb'), cb = el.querySelector('[data-col]');
+    cb.addEventListener('click', function () { col = !col; sb.classList.toggle('col', col); cb.setAttribute('aria-expanded', String(!col)); });
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-i]'); if (!b) return;
+      var i = +b.dataset.i;
+      el.querySelectorAll('[data-i]').forEach(function (x, k) { x.setAttribute('aria-current', k === i ? 'page' : 'false'); });
+      el.querySelector('[data-v]').textContent = items[i].d;
+    });
+  };
+
+  R.slider = function (el) {
+    var val = 64, min = 0, max = 100, X0 = 20, X1 = 316, drag = false;
+    el.innerHTML = '<div class="u-col"><div class="u-row" style="justify-content:space-between"><span style="font-size:12px">警戒門檻（模擬）</span><span class="badge" data-b>64%</span></div>' +
+      '<div role="slider" tabindex="0" aria-label="警戒門檻滑桿" aria-valuemin="' + min + '" aria-valuemax="' + max + '" aria-valuenow="' + val + '" style="cursor:pointer;border-radius:4px"></div>' +
+      '<div class="gate">拖曳軌道或使用 ← / → / Home / End 鍵調整</div></div>';
+    var host = el.querySelector('[role="slider"]'), bdg = el.querySelector('[data-b]');
+    function draw() {
+      var x = X0 + (val - min) / (max - min) * (X1 - X0);
+      host.setAttribute('aria-valuenow', String(val)); bdg.textContent = val + '%';
+      host.innerHTML = svg(340, 44, '<rect x="' + X0 + '" y="19" width="' + (X1 - X0) + '" height="6" rx="3" fill="' + C.line + '"/><rect x="' + X0 + '" y="19" width="' + (x - X0).toFixed(1) + '" height="6" rx="3" fill="' + C.acc + '"/><circle cx="' + x.toFixed(1) + '" cy="22" r="8" fill="' + C.ink + '" stroke="' + C.acc + '" stroke-width="2"/>');
+    }
+    function setX(cx) { var rc = host.getBoundingClientRect(), p = (cx - rc.left) / rc.width * 340; val = Math.round(Math.max(min, Math.min(max, (p - X0) / (X1 - X0) * (max - min)))); draw(); }
+    host.addEventListener('pointerdown', function (e) { drag = true; host.setPointerCapture(e.pointerId); setX(e.clientX); });
+    host.addEventListener('pointermove', function (e) { if (drag) setX(e.clientX); });
+    host.addEventListener('pointerup', function () { drag = false; });
+    host.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); val = Math.min(max, val + 5); draw(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); val = Math.max(min, val - 5); draw(); }
+      else if (e.key === 'Home') { e.preventDefault(); val = min; draw(); }
+      else if (e.key === 'End') { e.preventDefault(); val = max; draw(); }
+    });
+    draw();
+  };
+
+  R.tabs = function (el) {
+    var tabs = [
+      { t: '摘要', b: '模擬任務通過率 94%，無重大回歸。' },
+      { t: '指標', b: 'P50 112ms｜P95 184ms｜P99 420ms（模擬）' },
+      { t: '日誌', b: '[INFO] 閘門檢查通過（模擬紀錄）' }
+    ], uid = 'tab_' + Math.random().toString(36).slice(2, 7), last = 0;
+    el.innerHTML = '<div class="u-col"><div class="u-row" role="tablist" aria-label="檢視頁籤">' +
+      tabs.map(function (tb, i) { return '<button type="button" class="u-btn" role="tab" id="' + uid + '_t' + i + '" aria-selected="' + (i === 0) + '" aria-controls="' + uid + '_p' + i + '" data-i="' + i + '">' + tb.t + '</button>'; }).join('') +
+      '</div>' + tabs.map(function (tb, i) { return '<div class="u-box" role="tabpanel" id="' + uid + '_p' + i + '" aria-labelledby="' + uid + '_t' + i + '" aria-hidden="' + (i !== 0) + '"' + (i === 0 ? '' : ' hidden') + ' style="font-size:12px;color:var(--mute)">' + tb.b + '</div>'; }).join('') + '</div>';
+    function sel(i) {
+      var now = Date.now(); if (now - last < 150) return; last = now;
+      el.querySelectorAll('[role="tab"]').forEach(function (b, k) { b.setAttribute('aria-selected', String(k === i)); });
+      el.querySelectorAll('[role="tabpanel"]').forEach(function (p, k) { p.setAttribute('aria-hidden', String(k !== i)); p.hidden = k !== i; });
+    }
+    el.querySelector('[role="tablist"]').addEventListener('click', function (e) { var b = e.target.closest('[role="tab"]'); if (b) sel(+b.dataset.i); });
+    el.querySelector('[role="tablist"]').addEventListener('keydown', function (e) {
+      var cur = +document.activeElement.dataset.i; if (isNaN(cur)) return;
+      if (e.key === 'ArrowRight') { var n = (cur + 1) % tabs.length; el.querySelectorAll('[role="tab"]')[n].focus(); sel(n); }
+      else if (e.key === 'ArrowLeft') { var p = (cur - 1 + tabs.length) % tabs.length; el.querySelectorAll('[role="tab"]')[p].focus(); sel(p); }
+    });
+  };
+
+  R.bottom_navigation = function (el) {
+    var items = ['首頁', '監控', '告警', '設定'], last = 0;
+    el.innerHTML = '<div class="u-col" style="justify-content:space-between;min-height:144px"><div class="u-box" style="font-size:12px;color:var(--mute)" data-v>目前頁面：首頁（模擬）</div>' +
+      '<nav class="u-bnav" role="navigation" aria-label="底部導覽">' +
+      items.map(function (t, i) { return '<button type="button" class="u-btn" data-i="' + i + '" aria-label="' + t + '" aria-current="' + (i === 0 ? 'page' : 'false') + '">' + t + '</button>'; }).join('') +
+      '</nav></div>';
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-i]'); if (!b) return;
+      var now = Date.now(); if (now - last < 200) return; last = now;
+      var i = +b.dataset.i;
+      el.querySelectorAll('[data-i]').forEach(function (x, k) { x.setAttribute('aria-current', k === i ? 'page' : 'false'); });
+      el.querySelector('[data-v]').textContent = '目前頁面：' + items[i] + '（模擬）';
+    });
+  };
+
+  R.flip_button = function (el) {
+    el.innerHTML = '<div class="u-col" style="align-items:flex-start"><div class="u-flip-wrap"><button type="button" class="u-flip-btn" aria-pressed="false" aria-label="翻轉切換檢視"><span class="u-flip-face">正面：檢視模式</span><span class="u-flip-face u-flip-back">背面：編輯模式</span></button></div><div class="gate">點擊或按 Enter 翻轉按鈕（模擬）</div></div>';
+    var b = el.querySelector('button');
+    b.addEventListener('click', function () { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
+  };
+
+  R.github_stars = function (el) {
+    el.innerHTML = '<div class="u-box u-row" style="justify-content:space-between"><div class="u-row">' +
+      svg(20, 20, '<path d="M10 1.5l2.6 5.3 5.9.8-4.2 4.1 1 5.8L10 14.8l-5.3 2.7 1-5.8L1.5 7.6l5.9-.8z" fill="' + C.warn + '"/>') +
+      '<div><div style="font-size:13px;font-weight:600">ai-triz/viz-core</div><div class="gate" style="margin:0">近 7 日 +42 ★（模擬）</div></div></div><span class="badge" aria-label="星數 1284">1,284 ★</span></div>';
+  };
+
+  R.github_stars_button = function (el) {
+    var stars = 1284, on = false;
+    el.innerHTML = '<div class="u-box u-col"><div class="u-row"><button type="button" class="u-btn" aria-pressed="false" data-s><span aria-hidden="true">☆</span> 加星 <b style="font-variant-numeric:tabular-nums">1,284</b></button><span class="gate" style="margin:0" data-m>尚未加星（模擬）</span></div></div>';
+    var b = el.querySelector('[data-s]'), m = el.querySelector('[data-m]');
+    b.addEventListener('click', function () {
+      on = !on; var n = stars + (on ? 1 : 0);
+      b.setAttribute('aria-pressed', String(on));
+      b.innerHTML = '<span aria-hidden="true">' + (on ? '★' : '☆') + '</span> ' + (on ? '已加星' : '加星') + ' <b style="font-variant-numeric:tabular-nums">' + n.toLocaleString() + '</b>';
+      m.textContent = on ? '已加入追蹤（模擬）' : '尚未加星（模擬）';
+    });
+  };
+
+  R.liquid_button = function (el) {
+    el.innerHTML = '<div class="u-col" style="align-items:flex-start"><button type="button" class="u-btn" aria-pressed="false" style="position:relative;overflow:hidden;padding:8px 16px;border-color:var(--acc)"><span style="position:relative;z-index:1">啟動流體任務（模擬）</span><span aria-hidden="true" data-w style="position:absolute;inset:0;background:var(--acc-bg);transform:translateY(65%);transition:transform 0.3s cubic-bezier(0.22,1,0.36,1)"></span></button><div class="gate">滑過或點擊切換水位位移（僅動 transform）</div></div>';
+    var b = el.querySelector('button'), w = el.querySelector('[data-w]'), on = false;
+    b.addEventListener('pointerenter', function () { if (!on) w.style.transform = 'translateY(30%)'; });
+    b.addEventListener('pointerleave', function () { if (!on) w.style.transform = 'translateY(65%)'; });
+    b.addEventListener('click', function () { on = !on; b.setAttribute('aria-pressed', String(on)); w.style.transform = on ? 'translateY(0%)' : 'translateY(65%)'; });
+  };
+
+  R.ripple_button = function (el) {
+    el.innerHTML = '<div class="u-col" style="align-items:flex-start"><button type="button" class="u-btn u-rpl-btn" style="padding:8px 16px">點擊產生漣漪（模擬）</button><div class="gate">依點擊座標擴散波紋（reduced-motion 下無動畫）</div></div>';
+    var b = el.querySelector('button');
+    b.addEventListener('click', function (e) {
+      if (uRm()) return;
+      var rc = b.getBoundingClientRect(), sp = document.createElement('span');
+      sp.className = 'u-rpl'; sp.setAttribute('aria-hidden', 'true');
+      sp.style.left = (e.clientX ? e.clientX - rc.left : rc.width / 2) + 'px';
+      sp.style.top = (e.clientY ? e.clientY - rc.top : rc.height / 2) + 'px';
+      b.appendChild(sp);
+      setTimeout(function () { sp.remove(); }, 480);
+    });
+  };
+
+  R.theme_toggler = function (el) {
+    var light = false;
+    el.innerHTML = '<div class="u-box u-col" data-box><div class="u-row" style="justify-content:space-between"><span style="font-size:12px" data-lbl>目前：深色預覽（模擬）</span><button type="button" class="u-btn" aria-pressed="false" aria-label="切換明暗主題">☾ 深色</button></div><div class="gate" style="margin:0">點擊即時切換卡片局部對比預覽</div></div>';
+    var box = el.querySelector('[data-box]'), b = el.querySelector('button'), lbl = el.querySelector('[data-lbl]');
+    b.addEventListener('click', function () {
+      light = !light; b.setAttribute('aria-pressed', String(light));
+      b.textContent = light ? '☀ 淺色' : '☾ 深色';
+      lbl.textContent = light ? '目前：淺色預覽（模擬）' : '目前：深色預覽（模擬）';
+      box.style.background = light ? '#f0f6fc' : 'var(--panel)';
+      box.style.color = light ? '#1f2328' : 'var(--ink)';
+    });
+  };
+
+  R.pinned_list = function (el) {
+    var items = [
+      { id: 1, t: 'SLO 燃燒率預警', p: true },
+      { id: 2, t: 'KV 快取命中檢查', p: false },
+      { id: 3, t: '批次節點驗證', p: false }
+    ];
+    function draw() {
+      var sorted = items.slice().sort(function (a, b) { return (b.p ? 1 : 0) - (a.p ? 1 : 0) || a.id - b.id; });
+      el.innerHTML = '<div class="u-col">' + sorted.map(function (it) {
+        return '<div class="u-box u-row" style="justify-content:space-between;padding:4px 8px"><span style="font-size:12px">' + (it.p ? '📌 ' : '') + it.t + '（模擬）</span><button type="button" class="u-btn" data-id="' + it.id + '" aria-pressed="' + it.p + '">' + (it.p ? '已釘選' : '釘選') + '</button></div>';
+      }).join('') + '</div>';
+    }
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-id]'); if (!b) return;
+      var it = items.find(function (x) { return x.id === +b.dataset.id; });
+      if (it) { it.p = !it.p; draw(); }
+    });
+    draw();
+  };
+
+  R.motion_grid = function (el) {
+    var cols = 12, rows = 5, active = [6, 2], raf = null, t = 0, playing = false;
+    el.innerHTML = '<div class="u-col"><div class="u-row" style="justify-content:space-between"><button type="button" class="u-btn" data-p>▶ 波形</button><span class="gate" style="margin:0">點擊畫布格點設定波源（模擬）</span></div><canvas width="320" height="108" style="width:100%;height:108px;border-radius:8px;background:var(--panel);border:1px solid var(--line);cursor:pointer"></canvas></div>';
+    var cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), pb = el.querySelector('[data-p]');
+    function draw() {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      var cw = 22, ch = 16, gx = 16, gy = 10;
+      for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+        var d = Math.hypot(c - active[0], r - active[1]);
+        var a = playing ? Math.max(0.15, 0.5 + 0.5 * Math.sin(t * 0.08 - d * 0.8)) : Math.max(0.2, 1 - d * 0.16);
+        ctx.fillStyle = d < 0.5 ? C.warn : 'rgba(88,166,255,' + a.toFixed(2) + ')';
+        ctx.fillRect(gx + c * (cw + 2), gy + r * (ch + 2), cw, ch);
+      }
+    }
+    function stop() { if (raf) cancelAnimationFrame(raf); raf = null; playing = false; pb.textContent = '▶ 波形'; }
+    function step() { if (!el.isConnected || document.hidden || uRm()) { stop(); draw(); return; } t++; draw(); raf = requestAnimationFrame(step); }
+    pb.addEventListener('click', function () { if (playing) { stop(); return; } if (uRm()) { active[0] = (active[0] + 1) % cols; draw(); return; } playing = true; pb.textContent = '❚❚ 暫停'; step(); });
+    cv.addEventListener('click', function (e) { var rc = cv.getBoundingClientRect(); active = [Math.min(cols - 1, Math.max(0, Math.floor((e.clientX - rc.left) / rc.width * cols))), Math.min(rows - 1, Math.max(0, Math.floor((e.clientY - rc.top) / rc.height * rows)))]; draw(); });
+    draw();
+  };
+
+  R.scroll_progress = function (el) {
+    var lines = Array.from({ length: 14 }, function (_, i) { return '第 ' + (i + 1) + ' 筆模擬遙測紀錄：延遲 142ms｜狀態 PASS'; });
+    el.innerHTML = '<div class="u-col"><div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden" aria-hidden="true"><div data-bar style="height:100%;background:var(--acc);transform-origin:left;transform:scaleX(0.15)"></div></div>' +
+      '<div tabindex="0" role="region" aria-label="捲動進度示範區" style="height:112px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;color:var(--mute);background:var(--panel)" data-sc>' +
+      lines.map(function (l) { return '<div style="padding:4px 0">' + l + '</div>'; }).join('') + '</div><div class="gate" data-pct>捲動進度：0%（模擬）</div></div>';
+    var sc = el.querySelector('[data-sc]'), bar = el.querySelector('[data-bar]'), pct = el.querySelector('[data-pct]');
+    sc.addEventListener('scroll', function () {
+      var m = sc.scrollHeight - sc.clientHeight, p = m > 0 ? sc.scrollTop / m : 0;
+      bar.style.transform = 'scaleX(' + Math.max(0.05, p).toFixed(3) + ')';
+      pct.textContent = '捲動進度：' + Math.round(p * 100) + '%（模擬）';
+    });
+  };
+
+  R.spring = function (el) {
+    var x = 160, v = 0, target = 160, raf = null;
+    el.innerHTML = '<div class="u-col"><div class="u-row"><button type="button" class="u-btn" data-x="60">左端</button><button type="button" class="u-btn" data-x="160">置中</button><button type="button" class="u-btn" data-x="260">右端</button></div><div data-svg></div><div class="gate">阻尼彈簧物理回彈（reduced-motion 下直接跳至目標，模擬）</div></div>';
+    var host = el.querySelector('[data-svg]');
+    function draw() {
+      host.innerHTML = svg(320, 64, '<line x1="20" y1="32" x2="' + x.toFixed(1) + '" y2="32" stroke="' + C.mute + '" stroke-width="2" stroke-dasharray="4 3"/><circle cx="' + target + '" cy="32" r="4" fill="' + C.line + '"/><circle cx="' + x.toFixed(1) + '" cy="32" r="12" fill="' + C.acc + '"/>');
+    }
+    function tick() {
+      if (!el.isConnected || document.hidden || uRm()) { x = target; v = 0; raf = null; draw(); return; }
+      v = (v + (target - x) * 0.14) * 0.82; x += v; draw();
+      if (Math.abs(target - x) < 0.4 && Math.abs(v) < 0.4) { x = target; v = 0; raf = null; draw(); return; }
+      raf = requestAnimationFrame(tick);
+    }
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-x]'); if (!b) return;
+      target = +b.dataset.x;
+      if (uRm()) { x = target; draw(); return; }
+      if (!raf) raf = requestAnimationFrame(tick);
+    });
+    draw();
+  };
+
+  R.auto_height = function (el) {
+    var more = false;
+    el.innerHTML = '<div class="u-box u-col"><div class="u-row" style="justify-content:space-between"><strong style="font-size:12px">自動高度容器（模擬）</strong><button type="button" class="u-btn" aria-expanded="false">切換內容長度</button></div><div style="font-size:12px;color:var(--mute)" data-bd>簡短摘要：目前系統運行正常（模擬）。</div></div>';
+    var b = el.querySelector('button'), bd = el.querySelector('[data-bd]');
+    b.addEventListener('click', function () {
+      more = !more; b.setAttribute('aria-expanded', String(more));
+      bd.textContent = more ? '詳細診斷：共 14 項結構元件與 22 項微動效完成驗收，P95 延遲 184ms，快取命中率 91.4%（模擬長內容）。' : '簡短摘要：目前系統運行正常（模擬）。';
+    });
+  };
+
+  R.blur_effect = function (el) {
+    var blurred = true;
+    el.innerHTML = '<div class="u-col"><div class="u-row" style="justify-content:space-between"><button type="button" class="u-btn" aria-pressed="true">解除模糊</button><span class="gate" style="margin:0">Canvas 像素模糊切換（模擬）</span></div><canvas width="320" height="88" style="width:100%;height:88px;border-radius:8px;border:1px solid var(--line)"></canvas></div>';
+    var cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), b = el.querySelector('button');
+    function draw() {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.save();
+      ctx.filter = blurred && !uRm() ? 'blur(5px)' : 'none';
+      ctx.fillStyle = C.acc; ctx.font = 'bold 18px sans-serif'; ctx.fillText('機密金鑰：AK-9942-SIM', 20, 38);
+      ctx.fillStyle = C.mute; ctx.font = '12px sans-serif'; ctx.fillText('僅於聚焦檢視時顯示明文（模擬）', 20, 62);
+      ctx.restore();
+    }
+    b.addEventListener('click', function () { blurred = !blurred; b.setAttribute('aria-pressed', String(blurred)); b.textContent = blurred ? '解除模糊' : '重新模糊'; draw(); });
+    draw();
+  };
+
+  R.click_effect = function (el) {
+    var cnt = 0;
+    el.innerHTML = '<div class="u-col"><div class="u-box" tabindex="0" role="button" aria-label="點擊特效示範區" style="height:112px;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden"><span style="font-size:12px;color:var(--mute)" data-c>點擊此區域觸發光環（次數：0，模擬）</span></div></div>';
+    var box = el.querySelector('[role="button"]'), lbl = el.querySelector('[data-c]');
+    function hit(cx, cy) {
+      cnt++; lbl.textContent = '點擊此區域觸發光環（次數：' + cnt + '，模擬）';
+      if (uRm()) return;
+      var rc = box.getBoundingClientRect(), sp = document.createElement('span');
+      sp.className = 'u-rpl'; sp.setAttribute('aria-hidden', 'true');
+      sp.style.left = (cx ? cx - rc.left : rc.width / 2) + 'px'; sp.style.top = (cy ? cy - rc.top : rc.height / 2) + 'px';
+      box.appendChild(sp); setTimeout(function () { sp.remove(); }, 460);
+    }
+    box.addEventListener('click', function (e) { hit(e.clientX, e.clientY); });
+    box.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(0, 0); } });
+  };
+
+  R.fade = function (el) {
+    var on = true;
+    el.innerHTML = '<div class="u-col"><div class="u-row"><button type="button" class="u-btn" aria-pressed="true">切換淡入／淡出</button></div><div class="u-box u-fade-box" style="font-size:12px">模擬狀態卡：即時串流已連線（opacity 過渡）</div></div>';
+    var b = el.querySelector('button'), box = el.querySelector('.u-fade-box');
+    b.addEventListener('click', function () { on = !on; b.setAttribute('aria-pressed', String(on)); box.classList.toggle('off', !on); });
+  };
+
+  R.highlight_effect = function (el) {
+    var cur = 0, labels = ['節點 A', '節點 B', '節點 C'];
+    el.innerHTML = '<div class="u-col"><div class="u-row">' + labels.map(function (l, i) { return '<button type="button" class="u-btn" data-i="' + i + '" aria-pressed="' + (i === 0) + '">' + l + '</button>'; }).join('') + '</div><div data-svg></div></div>';
+    var host = el.querySelector('[data-svg]');
+    function draw() {
+      var x = 52 + cur * 108;
+      host.innerHTML = svg(320, 64, '<circle cx="' + x + '" cy="32" r="22" fill="' + C.acc + '" fill-opacity="0.18" stroke="' + C.acc + '"/>' +
+        labels.map(function (l, i) { var cx = 52 + i * 108; return '<circle cx="' + cx + '" cy="32" r="8" fill="' + (i === cur ? C.acc : C.line) + '"/>' + txt(cx, 56, l, { a: 'middle', fs: 10, c: i === cur ? C.ink : C.mute }); }).join(''));
+    }
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (!b) return; cur = +b.dataset.i; el.querySelectorAll('[data-i]').forEach(function (x, k) { x.setAttribute('aria-pressed', String(k === cur)); }); draw(); });
+    draw();
+  };
+
+  R.image_zoom = function (el) {
+    var zoom = false, mx = 160, my = 48;
+    el.innerHTML = '<div class="u-col"><div class="u-row" style="justify-content:space-between"><button type="button" class="u-btn" aria-pressed="false">2× 放大鏡</button><span class="gate" style="margin:0">點擊或移動游標檢視局部細節（模擬）</span></div><canvas width="320" height="96" style="width:100%;height:96px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in"></canvas></div>';
+    var cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), b = el.querySelector('button');
+    function scene(scale, ox, oy) {
+      ctx.save(); ctx.translate(ox, oy); ctx.scale(scale, scale);
+      ctx.fillStyle = '#0f141b'; ctx.fillRect(0, 0, 320, 96);
+      for (var i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? C.acc : C.ok; ctx.fillRect(20 + i * 36, 70 - (i * 7 + 14), 22, i * 7 + 14); }
+      ctx.restore();
+    }
+    function draw() {
+      ctx.clearRect(0, 0, 320, 96); scene(1, 0, 0);
+      if (zoom) {
+        ctx.save(); ctx.beginPath(); ctx.arc(mx, my, 32, 0, Math.PI * 2); ctx.clip();
+        scene(2, mx - mx * 2, my - my * 2); ctx.restore();
+        ctx.strokeStyle = C.acc; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, my, 32, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    b.addEventListener('click', function () { zoom = !zoom; b.setAttribute('aria-pressed', String(zoom)); cv.style.cursor = zoom ? 'zoom-out' : 'zoom-in'; draw(); });
+    cv.addEventListener('pointermove', function (e) { if (!zoom) return; var rc = cv.getBoundingClientRect(); mx = (e.clientX - rc.left) / rc.width * 320; my = (e.clientY - rc.top) / rc.height * 96; draw(); });
+    cv.addEventListener('click', function () { b.click(); });
+    draw();
+  };
+
+  R.magnetic = function (el) {
+    el.innerHTML = '<div class="u-box" style="height:108px;display:flex;align-items:center;justify-content:center"><button type="button" class="u-btn" style="padding:8px 16px;transition:transform 0.15s ease-out">磁吸按鈕（模擬）</button></div><div class="gate">游標靠近微幅吸附（reduced-motion 下靜止）</div>';
+    var box = el.querySelector('.u-box'), b = el.querySelector('button');
+    box.addEventListener('pointermove', function (e) {
+      if (uRm()) return;
+      var rc = b.getBoundingClientRect(), dx = Math.max(-12, Math.min(12, (e.clientX - (rc.left + rc.width / 2)) * 0.25)), dy = Math.max(-8, Math.min(8, (e.clientY - (rc.top + rc.height / 2)) * 0.25));
+      b.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+    });
+    box.addEventListener('pointerleave', function () { b.style.transform = ''; });
+  };
+
+  R.scroll_fade = function (el) {
+    var rows = Array.from({ length: 10 }, function (_, i) { return '事件 #' + (i + 1) + '：節點同步完成（模擬）'; });
+    el.innerHTML = '<div class="u-slist" tabindex="0" role="region" aria-label="捲動邊緣淡化清單">' + rows.map(function (r) { return '<div style="padding:4px 0;border-bottom:1px solid var(--line)">' + r + '</div>'; }).join('') + '</div><div class="gate">使用 CSS mask-image 產生上下邊緣淡出</div>';
+  };
+
+  R.shine = function (el) {
+    el.innerHTML = '<div class="u-box u-shine-box u-col"><div class="u-shine-bar" aria-hidden="true"></div><div class="u-row" style="justify-content:space-between"><strong style="font-size:13px">KPI 達成 98.4%（模擬）</strong><button type="button" class="u-btn">觸發光澤</button></div><div class="gate" style="margin:0">滑過卡片或點擊按鈕觸發斜向光澤掃過</div></div>';
+    var box = el.querySelector('.u-shine-box');
+    el.querySelector('button').addEventListener('click', function () { if (uRm()) return; box.classList.remove('go'); void box.offsetWidth; box.classList.add('go'); });
+  };
+
+  R.slide = function (el) {
+    var dir = 'left';
+    el.innerHTML = '<div class="u-col"><div class="u-row"><button type="button" class="u-btn" data-d="left" aria-pressed="true">左滑入</button><button type="button" class="u-btn" data-d="right" aria-pressed="false">右滑入</button><button type="button" class="u-btn" data-d="up" aria-pressed="false">上滑入</button></div>' +
+      '<div style="overflow:hidden"><div class="u-box" data-card style="font-size:12px;transition:transform 0.26s cubic-bezier(0.22,1,0.36,1),opacity 0.26s">滑入提示卡片：目前狀態正常（模擬）</div></div></div>';
+    var card = el.querySelector('[data-card]');
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-d]'); if (!b) return;
+      dir = b.dataset.d;
+      el.querySelectorAll('[data-d]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      if (uRm()) return;
+      card.style.transition = 'none';
+      card.style.opacity = '0';
+      card.style.transform = dir === 'left' ? 'translateX(-28px)' : dir === 'right' ? 'translateX(28px)' : 'translateY(18px)';
+      void card.offsetWidth;
+      card.style.transition = ''; card.style.opacity = '1'; card.style.transform = 'translate(0,0)';
+    });
+  };
+
+  R.tilt = function (el) {
+    el.innerHTML = '<div class="u-box" style="height:108px;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:transform 0.16s ease-out"><strong style="font-size:13px">3D 傾斜預覽卡（模擬）</strong><span class="gate">移動游標體驗視差傾角</span></div>';
+    var box = el.querySelector('.u-box');
+    box.addEventListener('pointermove', function (e) {
+      if (uRm()) return;
+      var rc = box.getBoundingClientRect(), rx = ((e.clientY - rc.top) / rc.height - 0.5) * -14, ry = ((e.clientX - rc.left) / rc.width - 0.5) * 14;
+      box.style.transform = 'perspective(600px) rotateX(' + rx.toFixed(1) + 'deg) rotateY(' + ry.toFixed(1) + 'deg)';
+    });
+    box.addEventListener('pointerleave', function () { box.style.transform = ''; });
+  };
+
+  R.zoom = function (el) {
+    var sc = 1;
+    el.innerHTML = '<div class="u-col"><div class="u-row">' + [1, 1.5, 2].map(function (v) { return '<button type="button" class="u-btn" data-z="' + v + '" aria-pressed="' + (v === 1) + '">' + v + '×</button>'; }).join('') + '</div>' +
+      '<div style="overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--panel)">' +
+      svg(320, 76, '<g data-g style="transform-origin:160px 38px;transition:transform 0.24s cubic-bezier(0.22,1,0.36,1)"><circle cx="160" cy="38" r="20" fill="' + C.acc + '" fill-opacity="0.22" stroke="' + C.acc + '"/><circle cx="160" cy="38" r="6" fill="' + C.acc + '"/></g>') +
+      '</div></div>';
+    var g = el.querySelector('[data-g]');
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-z]'); if (!b) return;
+      sc = +b.dataset.z; g.style.transform = 'scale(' + sc + ')';
+      el.querySelectorAll('[data-z]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  };
+
+  R.gradient_text = function (el) {
+    var palettes = [[C.acc, '#bc8cff'], [C.ok, C.acc], [C.warn, C.bad]], idx = 0, uid = 'gt_' + Math.random().toString(36).slice(2, 7);
+    el.innerHTML = '<div class="u-col"><div class="u-row">' + ['藍紫', '綠藍', '金紅'].map(function (t, i) { return '<button type="button" class="u-btn" data-i="' + i + '" aria-pressed="' + (i === 0) + '">' + t + '</button>'; }).join('') + '</div><div data-svg></div></div>';
+    var host = el.querySelector('[data-svg]');
+    function draw() {
+      var p = palettes[idx];
+      host.innerHTML = svg(320, 64, '<defs><linearGradient id="' + uid + '" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="' + p[0] + '"/><stop offset="100%" stop-color="' + p[1] + '"/></linearGradient></defs><text x="160" y="42" text-anchor="middle" font-size="24" font-weight="700" fill="url(#' + uid + ')">主權推理引擎（模擬）</text>');
+    }
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (!b) return; idx = +b.dataset.i; el.querySelectorAll('[data-i]').forEach(function (x, k) { x.setAttribute('aria-pressed', String(k === idx)); }); draw(); });
+    draw();
+  };
+
+  R.highlight_text = function (el) {
+    var on = true;
+    el.innerHTML = '<div class="u-col"><div class="u-row"><button type="button" class="u-btn" aria-pressed="true">切換螢光標示</button></div>' +
+      svg(320, 64, '<rect data-hl x="88" y="20" width="144" height="24" rx="4" fill="' + C.warn + '" fill-opacity="0.28" style="transform-origin:88px 32px;transition:transform 0.25s cubic-bezier(0.22,1,0.36,1)"/><text x="160" y="38" text-anchor="middle" font-size="16" font-weight="600" fill="' + C.ink + '">核心關鍵指標（模擬）</text>') + '</div>';
+    var b = el.querySelector('button'), r = el.querySelector('[data-hl]');
+    b.addEventListener('click', function () { on = !on; b.setAttribute('aria-pressed', String(on)); r.style.transform = on ? 'scaleX(1)' : 'scaleX(0)'; });
+  };
+
+  R.morphing_text = function (el) {
+    var words = ['零熵對齊', '主權推理', '因果驗證'], idx = 0;
+    el.innerHTML = '<div class="u-col"><div class="u-row"><button type="button" class="u-btn">切換詞彙</button><span class="gate" style="margin:0">SVG 交叉淡化變形（模擬）</span></div><div data-svg></div></div>';
+    var host = el.querySelector('[data-svg]');
+    function draw() { host.innerHTML = svg(320, 64, '<text x="160" y="42" text-anchor="middle" font-size="24" font-weight="700" fill="' + C.acc + '">' + words[idx] + '（模擬）</text>'); }
+    el.querySelector('button').addEventListener('click', function () { idx = (idx + 1) % words.length; draw(); });
+    draw();
+  };
+
+  R.rolling_text = function (el) {
+    var list = ['[01] 閘門檢查通過', '[02] 快取命中 91.4%', '[03] 佇列深度 0（模擬）'], idx = 0;
+    el.innerHTML = '<div class="u-col"><div class="u-row"><button type="button" class="u-btn">下一則</button></div><div class="u-box" style="overflow:hidden;height:40px;display:flex;align-items:center"><div data-t style="font-size:13px;transition:transform 0.24s cubic-bezier(0.22,1,0.36,1),opacity 0.24s">' + list[0] + '</div></div></div>';
+    var t = el.querySelector('[data-t]');
+    el.querySelector('button').addEventListener('click', function () {
+      idx = (idx + 1) % list.length;
+      if (uRm()) { t.textContent = list[idx]; return; }
+      t.style.opacity = '0'; t.style.transform = 'translateY(12px)';
+      setTimeout(function () { if (!el.isConnected) return; t.textContent = list[idx]; t.style.opacity = '1'; t.style.transform = 'translateY(0)'; }, 120);
+    });
+  };
+
+  R.rotating_text = function (el) {
+    var words = ['快速部署', '精準驗收', '零外部依賴'], idx = 0, timer = null;
+    el.innerHTML = '<div class="u-col"><div class="u-row"><button type="button" class="u-btn" data-n>下一個</button><button type="button" class="u-btn" data-p>▶ 自動</button></div><div class="u-box" style="font-size:14px">系統支援：<b style="color:var(--acc)" data-w>' + words[0] + '</b>（模擬）</div></div>';
+    var w = el.querySelector('[data-w]'), pb = el.querySelector('[data-p]');
+    function next() { idx = (idx + 1) % words.length; w.textContent = words[idx]; }
+    function stop() { if (timer) clearInterval(timer); timer = null; pb.textContent = '▶ 自動'; }
+    el.querySelector('[data-n]').addEventListener('click', next);
+    pb.addEventListener('click', function () { if (timer) { stop(); return; } if (uRm()) { next(); return; } pb.textContent = '❚❚ 暫停'; timer = setInterval(function () { if (!el.isConnected || document.hidden || uRm()) { stop(); return; } next(); }, 1600); });
+  };
+
+  R.shimmering_text = function (el) {
+    el.innerHTML = '<div class="u-col"><div class="u-row"><button type="button" class="u-btn" aria-pressed="true">切換流光</button></div><div class="u-box"><span class="u-shim on">Agent 正在解析因果拓撲…（模擬）</span></div></div>';
+    var b = el.querySelector('button'), s = el.querySelector('.u-shim');
+    b.addEventListener('click', function () { var on = s.classList.toggle('on'); b.setAttribute('aria-pressed', String(on)); });
+  };
+
+  R.sliding_text = function (el) {
+    el.innerHTML = '<div class="u-col"><div class="u-row"><button type="button" class="u-btn">重播滑入</button></div><div class="u-box" style="overflow:hidden"><div data-s style="font-size:13px;color:var(--acc);transition:transform 0.3s cubic-bezier(0.22,1,0.36,1),opacity 0.3s">即時指標已同步至最新快照（模擬）</div></div></div>';
+    var s = el.querySelector('[data-s]');
+    el.querySelector('button').addEventListener('click', function () {
+      if (uRm()) return;
+      s.style.transition = 'none'; s.style.opacity = '0'; s.style.transform = 'translateX(-32px)';
+      void s.offsetWidth; s.style.transition = ''; s.style.opacity = '1'; s.style.transform = 'translateX(0)';
+    });
+  };
+
+  R.splitting_text = function (el) {
+    var txtStr = '零熵架構驗收通過（模擬）';
+    el.innerHTML = '<div class="u-col"><div class="u-row"><button type="button" class="u-btn">重播拆字</button></div><div class="u-box u-split" style="font-size:14px;font-weight:600">' +
+      txtStr.split('').map(function (ch, i) { return '<span style="transition-delay:' + (i * 25) + 'ms">' + ch + '</span>'; }).join('') + '</div></div>';
+    var box = el.querySelector('.u-split');
+    el.querySelector('button').addEventListener('click', function () {
+      if (uRm()) return;
+      box.classList.add('off');
+      setTimeout(function () { if (el.isConnected) box.classList.remove('off'); }, 60);
+    });
+  };
+
+  R.swapping_text = function (el) {
+    var states = ['待處理', '處理中', '已完成'], idx = 0;
+    el.innerHTML = '<div class="u-col"><div class="u-row"><button type="button" class="u-btn">推進狀態</button></div><div class="u-box" style="font-size:13px">任務狀態：<span class="badge" data-s style="font-size:12px">' + states[0] + '（模擬）</span></div></div>';
+    var s = el.querySelector('[data-s]');
+    el.querySelector('button').addEventListener('click', function () { idx = (idx + 1) % states.length; s.textContent = states[idx] + '（模擬）'; });
+  };
+
+  R.typing_text = function (el) {
+    var full = '系統檢查完成：48 項元件皆符合無障礙與降動畫規範（模擬）。', pos = full.length, timer = null;
+    el.innerHTML = '<div class="u-col"><div class="u-row"><button type="button" class="u-btn" data-r>重播打字</button><button type="button" class="u-btn" data-f>顯示全文</button></div><div class="u-box" style="font-size:12px;min-height:44px" data-t>' + full + '</div></div>';
+    var out = el.querySelector('[data-t]');
+    function stop() { if (timer) clearInterval(timer); timer = null; }
+    el.querySelector('[data-r]').addEventListener('click', function () {
+      stop(); if (uRm()) { out.textContent = full; return; }
+      pos = 0; out.textContent = '';
+      timer = setInterval(function () { if (!el.isConnected || document.hidden || uRm()) { stop(); out.textContent = full; return; } pos++; out.textContent = full.slice(0, pos); if (pos >= full.length) stop(); }, 35);
+    });
+    el.querySelector('[data-f]').addEventListener('click', function () { stop(); out.textContent = full; });
+  };
+
+  R.scrolling_number = function (el) {
+    var val = 1284;
+    el.innerHTML = '<div class="u-col"><div class="u-row"><button type="button" class="u-btn" data-d="-15">-15</button><button type="button" class="u-btn" data-d="25">+25</button><button type="button" class="u-btn" data-d="100">+100</button></div>' +
+      '<div class="u-box u-row" style="justify-content:space-between"><span style="font-size:12px;color:var(--mute)">累計請求數（模擬）</span><div data-od style="display:flex;gap:2px;font:700 22px/28px ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums" aria-live="polite"></div></div></div>';
+    var od = el.querySelector('[data-od]');
+    function draw() {
+      var s = String(Math.max(0, val)).padStart(4, '0');
+      od.innerHTML = s.split('').map(function (ch) {
+        return '<span style="display:inline-block;height:28px;overflow:hidden;border:1px solid var(--line);border-radius:4px;padding:0 4px;background:var(--panel2)"><span style="display:block;transition:transform 0.28s cubic-bezier(0.22,1,0.36,1);transform:translateY(' + (-Number(ch) * 28) + 'px)">' +
+          '0123456789'.split('').map(function (d) { return '<span style="display:block;height:28px;line-height:28px">' + d + '</span>'; }).join('') +
+          '</span></span>';
+      }).join('');
+    }
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (!b) return; val = Math.max(0, Math.min(9999, val + +b.dataset.d)); draw(); });
+    draw();
+  };
+
+  R.sliding_number = function (el) {
+    var val = 42;
+    el.innerHTML = '<div class="u-col"><div class="u-row"><button type="button" class="u-btn" data-d="-1">-1</button><button type="button" class="u-btn" data-d="1">+1</button><button type="button" class="u-btn" data-d="10">+10</button></div>' +
+      '<div class="u-box u-row" style="justify-content:space-between"><span style="font-size:12px;color:var(--mute)">活躍節點數（模擬）</span><span data-n style="display:inline-block;font:700 24px/28px ui-monospace,Consolas,monospace;color:var(--acc);font-variant-numeric:tabular-nums;transition:transform 0.2s cubic-bezier(0.22,1,0.36,1),opacity 0.2s" aria-live="polite">42</span></div></div>';
+    var num = el.querySelector('[data-n]');
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-d]'); if (!b) return;
+      var d = +b.dataset.d; val = Math.max(0, val + d);
+      if (uRm()) { num.textContent = String(val); return; }
+      num.style.transition = 'none'; num.style.opacity = '0'; num.style.transform = 'translateY(' + (d > 0 ? '10px' : '-10px') + ')';
+      num.textContent = String(val); void num.offsetWidth;
+      num.style.transition = ''; num.style.opacity = '1'; num.style.transform = 'translateY(0)';
+    });
+  };
+
+  var flt = 'all';
+  function render() {
+    var done = G.items.filter(function (i) { return i.st === 'done'; }).length;
+    $('meta').textContent = '已自製 ' + done + ' / ' + G.items.length + '｜只借名稱與功能意圖，不取原站程式碼';
+    var opts = [['all', '全部'], ['A', 'A 級 治理／可觀測'], ['B1', 'B1 比較／分佈'], ['B2', 'B2 進度／計量'], ['U', 'U 介面／動效'], ['done', '已自製']];
+    $('seg').innerHTML = opts.map(function (o) { return '<button type="button" data-f="' + o[0] + '" aria-pressed="' + (o[0] === flt) + '">' + o[1] + '</button>'; }).join('');
+    $('grid').innerHTML = G.items.map(function (i) {
+      return '<section class="card' + (i.st === 'done' ? '' : ' todo') + '" id="' + i.id + '"><div class="hd"><h3>' + i.n + '</h3><span class="zh">' + i.z + '</span><span class="badge ' + i.g + '">' + i.g + '</span>' +
+        (i.st === 'done' ? '<span class="badge done">已自製</span>' : '<span class="badge">待實作</span>') + (i.near ? '<span class="badge" title="288 中最近的既有元件">近似：' + i.near + '</span>' : '') + '</div>' +
+        (INTENT[i.id] ? '<p class="intent">' + INTENT[i.id] + '</p>' : '') + '<div class="demo" data-id="' + i.id + '">' + (R[i.id] && i.st === 'done' ? '' : (i.ext ? '<div class="ph"><a href="' + i.ext + '" target="_blank" rel="noopener" style="color:var(--acc);text-decoration:underline">開啟外部頁：' + i.n + ' ↗</a></div>' : '<div class="ph">待實作（下一批）</div>')) + '</div></section>';
+    }).join('');
+    document.querySelectorAll('.demo').forEach(function (el) { var f = R[el.dataset.id]; if (f && !el.firstChild) { try { f(el); } catch (e) { el.innerHTML = '<div class="ph">渲染失敗：' + e.message + '</div>'; } } });
+    if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+  }
+  function filter() {
+    document.querySelectorAll('#seg button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.f === flt); });
+    G.items.forEach(function (i) { $(i.id).hidden = !(flt === 'all' || i.g === flt || (flt === 'done' && i.st === 'done')); });
+  }
+  $('seg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; flt = b.dataset.f; filter(); });
+  render(); filter();
+})();
+</script>
+</body>
+</html>

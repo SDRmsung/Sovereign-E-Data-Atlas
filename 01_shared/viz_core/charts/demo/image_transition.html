@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Transition · 圖片轉場／位移扭曲（S4 視覺傳達範本）</title>
+<meta name="description" content="自製純 WebGL＋GLSL 圖片轉場：噪聲位移貼圖驅動兩個畫面之間的扭曲溶接，用於知識流程步驟切換；含 reduced-motion、Context Lost 恢復，零依賴。">
+<style>
+:root{color-scheme:dark;--bg:#0b0f17;--panel:#121826cc;--line:#26324a;--fg:#e6ecf5;--mute:#8a97ad;--acc:#5cc8ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,"Noto Sans TC",sans-serif}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.panel{position:fixed;left:16px;bottom:16px;max-width:min(560px,calc(100% - 32px));padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);backdrop-filter:blur(8px)}
+.panel h1{margin:0 0 8px;font-size:16px}
+.panel p{margin:0 0 8px;color:var(--mute);font-size:14px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:0;list-style:none}
+.steps button{padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:#0b0f17;color:var(--fg);font:inherit;font-size:14px;cursor:pointer}
+.steps button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.steps button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ctrl{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute)}
+.ctrl label{display:flex;align-items:center;gap:8px}
+.fallback{position:fixed;inset:0;display:none;place-items:center;padding:32px;text-align:center;color:var(--mute)}
+.no-gl .fallback{display:grid}
+@media (prefers-reduced-motion:reduce){.panel{backdrop-filter:none}}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="fallback" role="status">此瀏覽器無法啟用 WebGL；以下文字面板仍可閱讀。</div>
+
+<section class="panel" aria-labelledby="t">
+  <h1 id="t">圖片轉場 · Image Transition</h1>
+  <p>S4 知識表現：步驟切換不要硬切。點一個步驟，畫面以噪聲位移＋色散溶接到下一張，讓『從 A 到 B』被看見。</p>
+  <ul class="steps" id="steps"></ul>
+  <div class="ctrl"><label>扭曲強度 <input id="k" type="range" min="0" max="1" step="0.01" value="0.6"></label><label><input id="d" type="checkbox" checked> 色散</label></div>
+</section>
+
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById("stage");
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var gl,prog,tex,tex2,U={},dpr=1,W=0,H=0,cssW=0,cssH=0,raf=0,last=0,dead=false;
+var M={x:.5,y:.5,down:0};                       // y：0 在下、1 在上（與 UV 同向）
+var src=document.createElement("canvas"),c2=src.getContext("2d");
+var ul=document.getElementById("steps");
+function $(id){return document.getElementById(id);}
+
+var NAMES=["Atom","Model","Map"],SUBS=["最小的知識單位","結構化成模型","畫成一張地圖"];
+var COL=[["#0f3b66","#5cc8ff"],["#4a1450","#ff7ad9"],["#0d4a3a","#6dffc0"]];
+var cur=0,nxt=0,P=0,run=false,fin=false;
+var src2=document.createElement("canvas"),c3=src2.getContext("2d");
+function scene(c,w,h,i,d){
+  var g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,COL[i][0]);g.addColorStop(1,"#0b0f17");c.fillStyle=g;c.fillRect(0,0,w,h);
+  c.strokeStyle=COL[i][1];c.fillStyle=COL[i][1];c.globalAlpha=.28;c.lineWidth=2*d;
+  var n,x,y;
+  if(i===0){for(x=0;x<w;x+=48*d)for(y=0;y<h;y+=48*d){c.beginPath();c.arc(x,y,3*d,0,6.3);c.fill();}}
+  else if(i===1){for(n=1;n<9;n++){c.beginPath();c.arc(w*.5,h*.45,n*Math.min(w,h)*.07,0,6.3);c.stroke();}}
+  else{for(x=-h;x<w;x+=40*d){c.beginPath();c.moveTo(x,h);c.lineTo(x+h,0);c.stroke();}}
+  c.globalAlpha=1;c.textAlign="center";c.textBaseline="middle";
+  var fs=Math.min(w*.2,h*.26);c.font="800 "+fs+"px system-ui,'Noto Sans TC',sans-serif";c.fillStyle="#fff";c.fillText(NAMES[i],w/2,h*.4);
+  c.font="400 "+(fs*.2)+"px system-ui,'Noto Sans TC',sans-serif";c.fillStyle="rgba(255,255,255,.7)";c.fillText((i+1)+" / 3　"+SUBS[i],w/2,h*.4+fs*.7);
+}
+function paint(c,w,h,d){scene(c,w,h,cur,d);}
+function paint2(w,h,d){src2.width=w;src2.height=h;scene(c3,w,h,nxt,d);upload(1,src2);}
+function mark(){[].forEach.call(ul.querySelectorAll("button"),function(b,j){b.setAttribute("aria-pressed",String(j===(run?nxt:cur)));});}
+function go(i){if(run||i===cur||!W)return;nxt=i;paint2(W,H,dpr);run=true;P=0;mark();kick();}
+NAMES.forEach(function(s,i){var li=document.createElement("li"),b=document.createElement("button");b.type="button";b.textContent=(i+1)+". "+s;b.setAttribute("aria-pressed",String(i===0));b.addEventListener("click",function(){go(i);});li.appendChild(b);ul.appendChild(li);});
+function tick(t,dt){
+  if(!run)return false;
+  if(fin){cur=nxt;P=0;run=false;fin=false;paint(c2,W,H,dpr);upload(0,src);paint2(W,H,dpr);mark();return false;}
+  P=reduce?1:Math.min(1,P+dt/1.3);
+  if(P>=1)fin=true;
+  return true;
+}
+function uniforms(){u1("P",P);u1("K",+$("k").value);u1("D",$("d").checked?1:0);}
+function setup(){["k","d"].forEach(function(k){$(k).addEventListener("input",kick);});}
+
+// ── 共用 GLSL 小工具 ──
+var LIB="float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\n"+
+"float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}\n"+
+"float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vnoise(p);p*=2.02;a*=.5;}return s;}\n";
+var VS="attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
+var FS="#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 v;uniform sampler2D T;uniform sampler2D T2;uniform vec2 R;uniform float t;\n"+LIB+"uniform float P;uniform float K;uniform float D;\nvoid main(){\n  vec2 n=vec2(fbm(v*3.),fbm(v*3.+7.3))-.5;\n  float w=P*(1.-P)*4.;\n  float edge=v.x*.6+fbm(v*4.+3.1)*.4;\n  float m=smoothstep(0.,.25,P*1.25-edge);\n  vec2 dA=n*K*w*1.1*m,dB=-n*K*w*1.1*(1.-m);\n  vec3 a,b;\n  if(D>.5){\n    a=vec3(texture2D(T,v+dA*1.15).r,texture2D(T,v+dA).g,texture2D(T,v+dA*.85).b);\n    b=vec3(texture2D(T2,v+dB*1.15).r,texture2D(T2,v+dB).g,texture2D(T2,v+dB*.85).b);\n  }else{a=texture2D(T,v+dA).rgb;b=texture2D(T2,v+dB).rgb;}\n  vec3 col=mix(a,b,m);\n  col+=vec3(.36,.78,1.)*smoothstep(.2,0.,abs(m-.5))*w*.25;\n  gl_FragColor=vec4(col,1.);\n}";
+
+function sh(type,s){var o=gl.createShader(type);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;}
+function mkTex(unit){var x=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,x);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return x;}
+function initGL(){
+  gl=cv.getContext("webgl",{antialias:false,alpha:false,preserveDrawingBuffer:false});
+  if(!gl){document.documentElement.classList.add("no-gl");return false;}
+  prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);U={};
+  var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  var a=gl.getAttribLocation(prog,"p");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  tex=mkTex(0);tex2=mkTex(1);
+  gl.uniform1i(loc("T"),0);gl.uniform1i(loc("T2"),1);
+  return true;
+}
+function loc(n){if(!(n in U))U[n]=gl.getUniformLocation(prog,n);return U[n];}
+function u1(n,a){gl.uniform1f(loc(n),a);}
+function u2(n,a,b){gl.uniform2f(loc(n),a,b);}
+function u3(n,a,b,c){gl.uniform3f(loc(n),a,b,c);}
+function upload(unit,canvas){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,unit?tex2:tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);}
+function resize(){
+  if(!innerWidth||!innerHeight)return false;                 // 窗格隱藏／尚未排版：等下一幀
+  cssW=innerWidth;cssH=innerHeight;dpr=Math.min(devicePixelRatio||1,2);
+  while(cssW*cssH*dpr*dpr>3.2e6&&dpr>.5)dpr-=.25;            // 像素預算上限
+  W=Math.max(2,Math.round(cssW*dpr));H=Math.max(2,Math.round(cssH*dpr));
+  cv.width=W;cv.height=H;if(gl)gl.viewport(0,0,W,H);
+  src.width=W;src.height=H;paint(c2,W,H,dpr);if(gl)upload(0,src);
+  if(typeof paint2==="function"&&gl){paint2(W,H,dpr);}
+  return true;
+}
+function frame(ms){
+  raf=0;if(!gl||dead)return;
+  var t=ms/1000,dt=Math.min(.05,Math.max(.001,t-last||.016));last=t;
+  if(!W||cssW!==innerWidth||cssH!==innerHeight){if(!resize()){raf=requestAnimationFrame(frame);return;}}
+  var more=tick(t,dt);
+  u2("R",W,H);u1("t",reduce?0:t);uniforms(t);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  window.__s4.frames++;
+  if(more&&!document.hidden)raf=requestAnimationFrame(frame);
+}
+function kick(){if(!raf&&gl&&!dead)raf=requestAnimationFrame(frame);}
+window.__s4={frames:0,kick:kick};
+function ptr(e){M.x=e.clientX/innerWidth;M.y=1-e.clientY/innerHeight;if(typeof onPtr==="function")onPtr(e);kick();}
+cv.addEventListener("pointermove",ptr);
+cv.addEventListener("pointerdown",function(e){M.down=1;ptr(e);});
+addEventListener("pointerup",function(){M.down=0;kick();});
+cv.addEventListener("webglcontextlost",function(e){e.preventDefault();dead=true;cancelAnimationFrame(raf);raf=0;});
+cv.addEventListener("webglcontextrestored",function(){dead=false;if(initGL()){W=0;kick();}});
+document.addEventListener("visibilitychange",function(){if(document.hidden){cancelAnimationFrame(raf);raf=0;}else kick();});
+addEventListener("resize",function(){W=0;kick();});
+if(initGL()){setup();kick();}
+})();
+</script>
+</body>
+</html>

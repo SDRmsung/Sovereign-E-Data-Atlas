@@ -689,9 +689,24 @@
   }
 
   /* =========================================================================
-   * #79 hudRadialMenu — HUD 05 · 放射環形快選輪盤 (Weapon/Command Wheel)
+   * #79 hudRadialMenu — HUD 05 · 放射環形快選輪盤 (Tier-3 Fix 2026-12-22)
+   * 分隔線與文字提亮；選中扇區實心填色，其餘降低但仍可讀 (>=4.5:1)；中心字放大。
    * ========================================================================= */
   function hudRadialMenu(cv, _d, o) {
+    function cssVar(name, fb) {
+      try {
+        if (typeof g.getComputedStyle === "function" && g.document && g.document.documentElement) {
+          var v = g.getComputedStyle(g.document.documentElement).getPropertyValue(name);
+          if (v && v.trim()) return v.trim();
+        }
+      } catch (e) {}
+      return fb;
+    }
+    var cssBg = cssVar("--bg", V.bg), cssCard = cssVar("--card", V.card);
+    var cssInk = cssVar("--ink", V.ink), cssDim = cssVar("--dim", V.dim), cssAcc = cssVar("--acc", V.acc);
+    var K79 = g.A23Tex.kit(g.A23Tex.theme(cssAcc)), V79 = K79.V;
+    var divCol = K79.mix(cssDim, cssInk, 0.55);
+    var unSelTxt = K79.mix(cssDim, cssInk, 0.72);
     var SECTORS = [
       { key: "1", name: "LIVE", desc: "即時遙測串流", lat: "12ms" },
       { key: "2", name: "DIFF", desc: "基準差異對照", lat: "18ms" },
@@ -702,24 +717,80 @@
     ];
     return driver(12, function (t) {
       var s = fit(cv), c = s.c, w = s.w, h = s.h;
+      c.fillStyle = cssBg; c.fillRect(0, 0, w, h);
       bgGrid(c, w, h);
-      var f = T.infoFont(w), pad = Math.max(8, Math.round(w * 0.024));
+      var dispW = (cv.clientWidth && cv.clientWidth > 0) ? cv.clientWidth : (cv.getBoundingClientRect ? cv.getBoundingClientRect().width : w);
+      var dispScale = (dispW > 0 && w > 0) ? Math.min(1, dispW / w) : 1;
+      var effScale = Math.max(0.45, dispScale);
+      var cardMode = dispScale < 0.85 || w < 520;
+      var wide = !cardMode && w >= 540;
+      var bodyF = Math.max(11, Math.ceil(11 / effScale), T.infoFont(w));
+      var kpiF = Math.max(14, Math.ceil(14 / effScale), bodyF + 2);
+      var _audItems = [], _audHdr = [];
+      function meas(str, sz, wt) {
+        c.font = (wt ? wt + " " : "") + sz + "px " + T.MONO;
+        return c.measureText(String(str)).width;
+      }
+      function drawT(str, x, y, sz, col, align, wt, isHdr, isKpi) {
+        T.tx(c, str, x, y, sz, col, align, wt);
+        var mw = meas(str, sz, wt);
+        var bx = align === "right" ? x - mw : (align === "center" ? x - mw / 2 : x);
+        var rec = { text: String(str), x: +bx.toFixed(1), y: +y.toFixed(1), w: +mw.toFixed(1), px: sz, effPx: +(sz * dispScale).toFixed(2), isKpi: !!isKpi, isHeader: !!isHdr };
+        _audItems.push(rec);
+        if (isHdr) _audHdr.push(rec);
+      }
+
+      var pad = wide ? 16 : 8;
+      var availW = w - pad * 2;
       var actIdx = Math.floor(t / 2) % SECTORS.length;
       var subU = easeOut((t % 2) / 0.8);
       var act = SECTORS[actIdx];
 
-      var topY = hdrBar(c, w, pad, "HUD 05 // RADIAL COMMAND WHEEL", "HOTKEY [" + act.key + "] " + act.name, f);
-      var bodyH = h - topY - pad;
-      var wide = w >= 420;
-      var wheelW = wide ? Math.round((w - pad * 3) * 0.62) : (w - pad * 2);
-      var wp = T.pane(c, { x: pad, y: topY, w: wheelW, h: bodyH }, "RADIAL SELECTOR // 6 SECTORS", "ZERO-DRIFT");
-      T.specEdge(c, pad + 3, topY + 1, wheelW - 6, 0.12);
+      var hdrL = cardMode ? "HUD 05 快選輪盤" : "HUD 05 // 放射環形快選輪盤";
+      var hdrR = cardMode ? ("[" + act.key + "] " + act.name) : ("HOTKEY [" + act.key + "] " + act.name);
+      var hdrY1 = pad + Math.round(kpiF * 0.5);
+      var sepY = hdrY1 + Math.round(kpiF * 0.5) + 6;
+      if (meas(hdrL, kpiF, "700") + 8 + meas(hdrR, kpiF, "700") <= availW) {
+        drawT(hdrL, pad, hdrY1, kpiF, cssInk, "left", "700", true, false);
+        drawT(hdrR, w - pad, hdrY1, kpiF, V79.acc3, "right", "700", true, true);
+      } else {
+        drawT(hdrL, pad, hdrY1, kpiF, cssInk, "left", "700", true, false);
+        var hdrY2 = hdrY1 + kpiF + 4;
+        drawT(hdrR, w - pad, hdrY2, kpiF, V79.acc3, "right", "700", true, true);
+        sepY = hdrY2 + Math.round(kpiF * 0.5) + 6;
+      }
+      c.strokeStyle = V79.line; c.lineWidth = 1;
+      T.ln(c, pad, sepY, w - pad, sepY);
+      var topY = Math.ceil((sepY + 6) / 8) * 8;
 
-      var cx = wp.x + wp.w * 0.5, cy = wp.y + wp.h * 0.52;
-      var rOut = Math.min(wp.w, wp.h) * 0.42;
-      var rIn = rOut * 0.44;
+      var bodyH = h - topY - pad;
+      var wheelW = wide ? Math.round((w - pad * 2 - 8) * 0.62) : (w - pad * 2);
+      var wp = T.pane(c, { x: pad, y: topY, w: wheelW, h: bodyH });
+      T.specEdge(c, pad + 4, topY + 1, wheelW - 8, 0.14);
+      var wpHdrH = 4;
+      if (!cardMode) {
+        var wlTxt = "RADIAL SELECTOR // 6 SECTORS";
+        var wrTxt = "ALT+" + act.key;
+        var wyH = topY + Math.round(bodyF * 0.65) + 4;
+        drawT(wlTxt, pad + 8, wyH, bodyF, unSelTxt, "left", "700", true, false);
+        if (meas(wlTxt, bodyF, "700") + 8 + meas(wrTxt, bodyF, "700") <= wheelW - 16) {
+          drawT(wrTxt, pad + wheelW - 8, wyH, bodyF, V79.acc3, "right", "700", true, false);
+        }
+        wpHdrH = bodyF + 12;
+      }
+
+      var cx = wp.x + wp.w * 0.5, cy = wp.y + wpHdrH + (wp.h - wpHdrH) * 0.5;
+      var rOut = Math.min(wp.w * 0.47, (wp.h - wpHdrH) * 0.47) - 4;
+      var rIn = rOut * (cardMode ? 0.40 : 0.46);
       var stepA = (Math.PI * 2) / SECTORS.length;
-      var gapA = 0.055;
+      var gapA = 0.045;
+
+      /* Subtle center radial aura */
+      var rg = c.createRadialGradient(cx, cy, rIn * 0.4, cx, cy, rOut * 1.08);
+      rg.addColorStop(0, K79.rgba(cssAcc, 0.14));
+      rg.addColorStop(1, K79.rgba(cssAcc, 0));
+      c.fillStyle = rg;
+      c.beginPath(); c.arc(cx, cy, rOut * 1.08, 0, Math.PI * 2); c.fill();
 
       for (var i = 0; i < SECTORS.length; i++) {
         var sec = SECTORS[i];
@@ -727,51 +798,83 @@
         var a1 = -Math.PI / 2 + (i + 1) * stepA - stepA * 0.5 - gapA;
         var mid = (a0 + a1) * 0.5;
         var isAct = i === actIdx;
-        var pop = isAct ? 6 * subU : 0;
+        var pop = isAct ? 8 * subU : 0;
         var ox = Math.cos(mid) * pop, oy = Math.sin(mid) * pop;
 
         c.beginPath();
         c.arc(cx + ox, cy + oy, rOut, a0, a1);
         c.arc(cx + ox, cy + oy, rIn, a1, a0, true);
         c.closePath();
-        c.fillStyle = isAct ? T.rgba(V.acc, 0.28) : V.card;
+        /* 選中扇區實心填色，其餘降低至深卡底但保留亮分隔線與可讀文字 */
+        c.fillStyle = isAct ? cssAcc : cssCard;
         c.fill();
-        c.strokeStyle = isAct ? V.acc3 : V.line2;
-        c.lineWidth = isAct ? 1.6 : 1;
+        c.strokeStyle = isAct ? cssInk : divCol;
+        c.lineWidth = isAct ? 2.0 : 1.6;
         c.stroke();
 
         if (isAct) {
           c.beginPath();
-          c.arc(cx + ox, cy + oy, rOut + 3, a0, a1);
-          c.strokeStyle = V.acc2; c.lineWidth = 2.2; c.stroke();
+          c.arc(cx + ox, cy + oy, rOut + 4, a0, a1);
+          c.strokeStyle = V79.acc3; c.lineWidth = 2.4; c.stroke();
         }
 
         var lr = (rIn + rOut) * 0.52;
         var lx = cx + ox + Math.cos(mid) * lr, ly = cy + oy + Math.sin(mid) * lr;
-        T.tx(c, sec.name, lx, ly, Math.max(5.5, f * 0.82), isAct ? V.ink : V.dim, "center", "700");
+        drawT(sec.name, lx, ly, bodyF, isAct ? cssBg : unSelTxt, "center", "700", false, false);
       }
 
-      /* Center hub */
+      /* Center hub：放大中心文字 */
       c.beginPath(); c.arc(cx, cy, rIn - 4, 0, Math.PI * 2);
-      c.fillStyle = V.bg; c.fill();
-      c.strokeStyle = V.acc2; c.lineWidth = 1.4; c.stroke();
-      T.tx(c, act.name, cx, cy - f * 0.35, Math.max(6.5, f * 0.95), V.ink, "center", "700");
-      T.tx(c, "[" + act.key + "]", cx, cy + f * 0.72, Math.max(5.5, f * 0.78), V.acc3, "center", "600");
+      c.fillStyle = cssBg; c.fill();
+      c.strokeStyle = cssAcc; c.lineWidth = 2.0; c.stroke();
+      var hubTitleF = Math.max(kpiF, Math.round(rIn * 0.34));
+      var hubKeyF = Math.max(kpiF, Math.round(rIn * 0.28));
+      var hubSubTxt = cardMode ? act.lat : ("[" + act.key + "] " + act.lat);
+      drawT(act.name, cx, cy - hubKeyF * 0.52, hubTitleF, cssInk, "center", "700", false, true);
+      drawT(hubSubTxt, cx, cy + hubTitleF * 0.58, hubKeyF, V79.acc3, "center", "700", false, true);
 
-      /* Right info pane */
+      /* Right info pane（寬版母畫面顯示；卡片模式已留全寬給輪盤） */
       if (wide) {
-        var rx = pad * 2 + wheelW, rw = w - pad * 3 - wheelW;
-        var rp = T.pane(c, { x: rx, y: topY, w: rw, h: bodyH }, "ACTIVE PRESET", "READY");
+        var rx = pad + wheelW + 8, rw = w - pad * 2 - 8 - wheelW;
+        var rp = T.pane(c, { x: rx, y: topY, w: rw, h: bodyH });
         T.activeHalo(c, rx, topY, rw, bodyH, 7);
-        T.specEdge(c, rx + 3, topY + 1, rw - 6, 0.12);
-        T.kvBlock(c, { x: rp.x + 4, y: rp.y + 6, w: rp.w - 8, h: rp.h - 12 }, [
+        T.specEdge(c, rx + 4, topY + 1, rw - 8, 0.14);
+        var ryH = topY + Math.round(bodyF * 0.65) + 4;
+        drawT("ACTIVE PRESET", rx + 8, ryH, bodyF, unSelTxt, "left", "700", true, false);
+        drawT("READY", rx + rw - 8, ryH, bodyF, V79.acc3, "right", "700", true, false);
+        drawT(act.name, rx + 8, topY + 38, Math.max(16, kpiF + 2), cssInk, "left", "700", false, true);
+        drawT(act.lat, rx + rw - 8, topY + 38, Math.max(16, kpiF + 2), V79.acc3, "right", "700", false, true);
+        var kv79 = [
           ["MODE", act.name, true],
           ["KEY", "ALT+" + act.key, false],
-          ["DESC", T.fitM(c, act.desc, rp.w * 0.56, Math.max(5.8, f * 0.82), "600"), false],
+          ["DESC", T.fitM(c, act.desc, rp.w * 0.56, bodyF, "600"), false],
           ["LATENCY", act.lat, true],
           ["SECTORS", "6 RADIAL", false]
-        ], Math.max(6, f * 0.84), rx);
+        ];
+        T.kvBlock(c, { x: rp.x + 8, y: rp.y + 52, w: rp.w - 16, h: rp.h - 60 }, kv79, bodyF, rx);
+        kv79.forEach(function (kr, ki) {
+          var ky = rp.y + 52 + (ki + 0.5) * ((rp.h - 60) / kv79.length);
+          _audItems.push({ text: kr[0], x: rp.x + 12, y: +ky.toFixed(1), w: +meas(kr[0], bodyF, "").toFixed(1), px: bodyF, effPx: +(bodyF * dispScale).toFixed(2), isKpi: false, isHeader: false });
+          _audItems.push({ text: kr[1], x: rp.x + rp.w - 12, y: +ky.toFixed(1), w: +meas(kr[1], bodyF, "600").toFixed(1), px: bodyF, effPx: +(bodyF * dispScale).toFixed(2), isKpi: false, isHeader: false });
+        });
+        T.kvPort(c, rx, topY + 38, true);
       }
+
+      var hdrOverlaps = [];
+      for (var hi = 0; hi < _audHdr.length; hi++) {
+        for (var hj = hi + 1; hj < _audHdr.length; hj++) {
+          var ha = _audHdr[hi], hb = _audHdr[hj];
+          if (Math.abs(ha.y - hb.y) < Math.max(ha.px, hb.px) * 0.85 && ha.x < hb.x + hb.w && hb.x < ha.x + ha.w) {
+            hdrOverlaps.push([ha.text, hb.text]);
+          }
+        }
+      }
+      var minEff = _audItems.reduce(function (m, it) { return Math.min(m, it.effPx); }, Infinity);
+      var kpiList = _audItems.filter(function (it) { return it.isKpi; });
+      var minKpiEff = kpiList.reduce(function (m, it) { return Math.min(m, it.effPx); }, Infinity);
+      cv.__a23TextAudit = { id: 79, scale: +dispScale.toFixed(4), clientW: +dispW.toFixed(1), logicW: w, minEffPx: isFinite(minEff) ? minEff : 0, minKpiEffPx: isFinite(minKpiEff) ? minKpiEff : 0, headerOverlaps: hdrOverlaps, headerItems: _audHdr, itemCount: _audItems.length };
+      if (cv.dataset) cv.dataset.a23Audit = JSON.stringify(cv.__a23TextAudit);
+
       return "Radial Wheel · [" + act.key + "] " + act.name;
     }, o);
   }
@@ -842,13 +945,51 @@
       c.strokeStyle = V.line; c.setLineDash([3, 3]); c.lineWidth = 1;
       T.roundRect(c, ix, iy, iw, ih, 3); c.stroke(); c.setLineDash([]);
 
-      /* Visible local nodes inside viewport */
-      for (var n = 0; n < 7; n++) {
-        var nx = ix + iw * (0.15 + T.hh(n, 7) * 0.7);
-        var ny = iy + ih * (0.18 + T.hh(n, 13) * 0.64);
-        c.fillStyle = V.acc; c.beginPath(); c.arc(nx, ny, 2.6, 0, Math.PI * 2); c.fill();
+      /* polish S3: radial glow + FOV cone + distance rings (canon 3/6) */
+      var rMax = Math.min(iw, ih) * 0.46;
+      c.save(); c.beginPath(); c.rect(ix, iy, iw, ih); c.clip();
+      var rg = c.createRadialGradient(vcx, vcy, 0, vcx, vcy, rMax * 1.25);
+      rg.addColorStop(0, T.rgba(V.acc2, 0.16)); rg.addColorStop(1, T.rgba(V.acc2, 0));
+      c.fillStyle = rg; c.fillRect(ix, iy, iw, ih);
+      var fov = 32 * Math.PI / 180, up = -Math.PI / 2;
+      var cg = c.createRadialGradient(vcx, vcy, 4, vcx, vcy, rMax * 1.15);
+      cg.addColorStop(0, T.rgba(V.acc, 0.26)); cg.addColorStop(1, T.rgba(V.acc, 0));
+      c.fillStyle = cg; c.beginPath(); c.moveTo(vcx, vcy); c.arc(vcx, vcy, rMax * 1.15, up - fov, up + fov); c.closePath(); c.fill();
+      var RINGS = [250, 500, 750];
+      for (var ri = 0; ri < RINGS.length; ri++) {
+        var rr = rMax * (ri + 1) / RINGS.length;
+        c.strokeStyle = T.rgba(V.acc2, 0.30 - ri * 0.07); c.lineWidth = 1; c.setLineDash(ri === RINGS.length - 1 ? [] : [2, 4]);
+        c.beginPath(); c.arc(vcx, vcy, rr, 0, Math.PI * 2); c.stroke();
+        T.tx(c, RINGS[ri] + "m", vcx + rr * 0.71 + 3, vcy - rr * 0.71 - 3, Math.max(5.2, f * 0.68), V.dim, "left", "500");
       }
+      c.setLineDash([]);
+      /* bearing spokes toward each off-screen target (faint, crit brighter) */
+      for (var sp = 0; sp < PINS.length; sp++) {
+        var sa = ((PINS[sp].deg - heading) - 90) * Math.PI / 180;
+        var sg = c.createLinearGradient(vcx, vcy, vcx + Math.cos(sa) * rMax * 1.6, vcy + Math.sin(sa) * rMax * 1.6);
+        var scol = PINS[sp].crit ? RED : AMBER;
+        sg.addColorStop(0, T.rgba(scol, 0)); sg.addColorStop(1, T.rgba(scol, PINS[sp].crit ? 0.5 : 0.28));
+        c.strokeStyle = sg; c.lineWidth = 1; c.setLineDash([4, 3]);
+        T.ln(c, vcx, vcy, vcx + Math.cos(sa) * rMax * 1.8, vcy + Math.sin(sa) * rMax * 1.8);
+      }
+      c.setLineDash([]);
+
+      /* Visible local nodes: world rotates against heading, 3-step fading trail */
+      var hr = heading * Math.PI / 180;
+      for (var n = 0; n < 7; n++) {
+        var ox = iw * (0.15 + T.hh(n, 7) * 0.7) - iw * 0.5;
+        var oy = ih * (0.18 + T.hh(n, 13) * 0.64) - ih * 0.52;
+        for (var tr = 3; tr >= 0; tr--) {
+          var a2 = -hr + tr * 0.05;
+          var nx = vcx + ox * Math.cos(a2) - oy * Math.sin(a2);
+          var ny = vcy + ox * Math.sin(a2) + oy * Math.cos(a2);
+          c.fillStyle = T.rgba(V.acc, tr === 0 ? 0.95 : 0.32 - tr * 0.08);
+          c.beginPath(); c.arc(nx, ny, tr === 0 ? 2.8 : 2.2 - tr * 0.4, 0, Math.PI * 2); c.fill();
+        }
+      }
+      c.restore();
       /* Player/Camera center glyph */
+      T.activeHalo(c, vcx - 6, vcy - 6, 12, 12, 6);
       c.strokeStyle = V.acc2; c.lineWidth = 1.4;
       c.beginPath(); c.arc(vcx, vcy, 5, 0, Math.PI * 2); c.stroke();
 
@@ -946,19 +1087,22 @@
 
       var cardGap = Math.max(4, Math.round(rp.h * 0.035));
       var ch = (rp.h - 8 - cardGap * (TOASTS.length - 1)) / TOASTS.length;
-      var activeToast = (hasD && _d.staticToasts) ? 0 : (Math.floor(t / 4) % TOASTS.length);
+      var activeToast = (hasD && _d.staticToasts) ? 0 : (Math.floor((t + 1.6) / 4) % TOASTS.length); /* polish S4: t=0 settled (canon 5) */
 
       for (var i = 0; i < TOASTS.length; i++) {
         var idx = (i + activeToast) % TOASTS.length;
         var item = TOASTS[idx];
-        var slideU = (hasD && _d.staticToasts) ? 1 : easeOut(((t % 4) - i * 0.18) / 0.8);
+        var slideU = (hasD && _d.staticToasts) ? 1 : easeOut((((t + 1.6) % 4) - i * 0.18) / 0.8);
         var slideX = (1 - slideU) * 18;
         var ty = rp.y + 4 + i * (ch + cardGap);
         var tx0 = rp.x + 5 + slideX, tw = rp.w - 10;
 
-        c.save(); c.globalAlpha = clamp(slideU + 0.2, 0.2, 1);
+        c.save(); c.globalAlpha = clamp(slideU + 0.2, 0.2, 1) * (1 - i * 0.17); /* polish S4: older toasts fade */
         c.fillStyle = V.card;
         T.roundRect(c, tx0, ty, tw, ch, 3); c.fill();
+        var tg = c.createLinearGradient(tx0, 0, tx0 + tw * 0.6, 0);
+        tg.addColorStop(0, T.rgba(item.col, i === 0 ? 0.22 : 0.10)); tg.addColorStop(1, T.rgba(item.col, 0));
+        c.fillStyle = tg; T.roundRect(c, tx0, ty, tw, ch, 3); c.fill();
         c.strokeStyle = i === 0 ? item.col : V.line2; c.lineWidth = i === 0 ? 1.2 : 1;
         T.roundRect(c, tx0 + 0.5, ty + 0.5, tw - 1, ch - 1, 3); c.stroke();
         /* Left severity bar */

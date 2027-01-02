@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>現金流規劃</title>
+<style>
+:root {
+  --bg: #0f1419; --surface: #161d26; --surface-2: #1e2733; --border: #2a3544;
+  --text: #e6edf3; --muted: #8b949e; --accent: #38bdf8; --accent-2: #10b981;
+  --warn: #f59e0b; --danger: #ef4444;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+  --z-base: 1; --z-sticky: 10; --z-modal: 50; --z-toast: 60;
+}
+html[data-theme='light'] {
+  --bg: #f6f8fa; --surface: #ffffff; --surface-2: #eef2f6; --border: #d0d7de;
+  --text: #1f2328; --muted: #59636e; --accent: #0969da; --accent-2: #1a7f37;
+  --warn: #9a6700; --danger: #cf222e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-3); padding: var(--space-3) var(--space-4);
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: var(--z-sticky);
+}
+.topbar h1 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: var(--space-2); }
+.badge {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: 4px var(--space-2); border-radius: 999px; font-size: 12px;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+}
+.badge.ok { color: var(--accent-2); border-color: var(--accent-2); }
+.badge.warn { color: var(--warn); border-color: var(--warn); }
+.badge.danger { color: var(--danger); border-color: var(--danger); }
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button, select, input {
+  font: inherit; color: var(--text); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 8px; padding: 4px var(--space-3);
+}
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.main { padding: var(--space-4); max-width: 1440px; margin: 0 auto; }
+.kpi-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--space-3); margin-bottom: var(--space-4);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: var(--space-3);
+}
+.kpi-val { font-size: 22px; font-weight: 700; margin-top: var(--space-1); }
+.muted { color: var(--muted); font-size: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+.cash-item{display:flex;justify-content:space-between;align-items:center;padding:var(--space-2);border-bottom:1px solid var(--border);gap:var(--space-2);flex-wrap:wrap;}
+.bc{margin-bottom:var(--space-3);font-size:12px;color:var(--muted);}
+.bc ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.bc li+li::before{content:"›";margin-right:8px;color:var(--muted);}
+.bc a{color:var(--accent);text-decoration:none;}
+.bc a:hover{text-decoration:underline;}
+.info-btn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border-radius:999px;font-size:12px;line-height:1;background:var(--surface-2);color:var(--muted);border:1px solid var(--border);vertical-align:middle;}
+.info-btn:hover,.info-btn:focus-visible{color:var(--accent);border-color:var(--accent);}
+.hover-card{margin:0;position:fixed;z-index:var(--z-modal);max-width:260px;padding:var(--space-2) var(--space-3);border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12px;line-height:1.5;}
+.day-cols{display:grid;grid-template-columns:repeat(7,minmax(90px,1fr));gap:var(--space-2);margin-bottom:var(--space-4);overflow-x:auto;}
+.day-col{background:var(--surface);border:1px dashed var(--border);border-radius:10px;padding:var(--space-2);min-height:110px;}
+.day-col.drop-over{border-color:var(--accent);background:var(--surface-2);}
+.day-col h3{margin:0 0 var(--space-1);font-size:12px;color:var(--muted);}
+.cash-chip{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:4px;font-size:12px;cursor:grab;touch-action:none;user-select:none;}
+.cash-chip:focus{outline:2px solid var(--accent);}
+.cash-chip.dragging,.cash-chip.kb-picked{opacity:.65;outline:2px solid var(--accent);}
+</style>
+<style id="publish-a23">a[href="#vault-only"]{display:none!important}#islandNav:not(:has(a:not([href="#vault-only"]))),#islandNav .isn-row1:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd-sep:not(:has(~ a:not([href="#vault-only"]))){display:none!important}</style>
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>現金流規劃 <span class="badge">ERP 財務</span></h1>
+  </div>
+  <div class="controls">
+    <button id="resetBtn" type="button">重設</button>
+    <button id="themeBtn" type="button" aria-label="切換深淺色">深淺色</button>
+  </div>
+</header>
+<main class="main">
+<nav aria-label="麵包屑" class="bc"><ol><li><a href="#vault-only">主權島</a></li><li><a href="../../../../../../../index.html">A23 資料圖譜</a></li><li><a href="../gallery/chart_grid.html#tab=full">完整頁面</a></li><li aria-current="page">現金流規劃</li></ol></nav>
+<div style="display:flex;gap:var(--space-2);align-items:center;margin-bottom:var(--space-3);flex-wrap:wrap;">
+  <span class="muted">說明：</span>
+  <button type="button" class="info-btn" aria-label="說明：最低水位警示" aria-describedby="hc-min" popovertarget="hc-min">ⓘ</button>
+  <button type="button" class="info-btn" aria-label="說明：餘額如何重算" aria-describedby="hc-calc" popovertarget="hc-calc">ⓘ</button>
+  <button type="button" class="info-btn" aria-label="說明：拖拉與鍵盤" aria-describedby="hc-drag" popovertarget="hc-drag">ⓘ</button>
+</div>
+<div id="hc-min" role="tooltip" popover="manual" class="hover-card">7 日內任一天餘額低於 NT$ 100,000 安全水位，KPI 即轉紅警示。</div>
+<div id="hc-calc" role="tooltip" popover="manual" class="hover-card">從期初 300,000 元起算，依第 1 至 7 日逐日加減收支項目重算餘額。</div>
+<div id="hc-drag" role="tooltip" popover="manual" class="hover-card">拖拉收支卡換日，或用鍵盤 Space/Enter 拿起、左右鍵換日、Enter 放下；下方 ±1 日可輔助微調。</div>
+<section class="kpi-row" id="cashKpi"></section>
+<section class="card" style="margin-bottom:var(--space-4);">
+  <h2 style="margin:0 0 var(--space-2);font-size:14px;">7 日餘額折線（低水位 NT$ 100,000）</h2>
+  <div id="cashChart"></div>
+</section>
+<section class="day-cols" id="dayCols"></section>
+<section class="card" id="cashList"></section>
+</main>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script>
+const themeBtn = document.getElementById('themeBtn');
+const live = document.getElementById('live');
+function announce(msg) { if (live) live.textContent = msg; }
+if (themeBtn) {
+  themeBtn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', cur);
+    announce('已切換為' + (cur === 'light' ? '淺色' : '深色') + '模式');
+  });
+}
+
+const LS_KEY='a23_biz_biz_cash_planner';
+let base=300000;
+const initItems=[{id:1,title:'供應商貨款',amt:-180000,day:3},{id:2,title:'客戶尾款入帳',amt:240000,day:5},{id:3,title:'薪資發放',amt:-160000,day:2}];
+let items=initItems.map(x=>({...x}));
+try{const raw=localStorage.getItem(LS_KEY);if(raw){const p=JSON.parse(raw);if(Array.isArray(p))items=p;}}catch(e){}
+function saveState(){try{localStorage.setItem(LS_KEY,JSON.stringify(items));}catch(e){}}
+let kbPick=null;
+function bindPointerDrag(el,x){
+  el.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('dragging');
+    announce('已拿起 '+x.title);
+    let overCol=null;
+    const onMove=ev=>{
+      el.style.visibility='hidden';
+      const under=document.elementFromPoint(ev.clientX,ev.clientY);
+      el.style.visibility='';
+      const col=under&&under.closest('.day-col[data-day]');
+      if(overCol&&overCol!==col)overCol.classList.remove('drop-over');
+      overCol=col;
+      if(overCol)overCol.classList.add('drop-over');
+    };
+    const cleanup=()=>{
+      el.classList.remove('dragging');
+      if(overCol)overCol.classList.remove('drop-over');
+      el.removeEventListener('pointermove',onMove);
+      el.removeEventListener('pointerup',onUp);
+      el.removeEventListener('pointercancel',cleanup);
+    };
+    const onUp=()=>{
+      const td=overCol?Number(overCol.dataset.day):null;
+      cleanup();
+      if(td!=null&&td!==x.day)moveDay(x.id,td,true);
+    };
+    el.addEventListener('pointermove',onMove);
+    el.addEventListener('pointerup',onUp);
+    el.addEventListener('pointercancel',cleanup);
+  });
+}
+function render(){
+  let bal=base, minBal=base;
+  const daily=[];
+  for(let d=1;d<=7;d++){items.filter(x=>x.day===d).forEach(x=>bal+=x.amt);daily.push(bal);if(bal<minBal)minBal=bal;}
+  document.getElementById('cashKpi').innerHTML=`
+    <div class="card"><div class="muted">期初餘額</div><div class="kpi-val">NT$ ${base.toLocaleString()}</div></div>
+    <div class="card"><div class="muted">7 日最低水位</div><div class="kpi-val" style="color:${minBal<100000?'var(--danger)':'var(--accent-2)'}">NT$ ${minBal.toLocaleString()}</div></div>`;
+  const minV=Math.min(0,...daily,100000), maxV=Math.max(400000,...daily), span=Math.max(1,maxV-minV);
+  const w=560,h=110,pad=16;
+  const pts=daily.map((v,i)=>`${pad+i*((w-2*pad)/6)},${h-pad-((v-minV)/span)*(h-2*pad)}`).join(' ');
+  const lowY=h-pad-((100000-minV)/span)*(h-2*pad);
+  const summary=daily.map((v,i)=>`第${i+1}日:${v.toLocaleString()}`).join('、');
+  document.getElementById('cashChart').innerHTML=`<svg viewBox="0 0 ${w} ${h}" width="100%" height="110" role="img" aria-label="7日餘額折線：${summary}">
+    <line x1="${pad}" y1="${lowY}" x2="${w-pad}" y2="${lowY}" stroke="var(--danger)" stroke-dasharray="4 4"/>
+    <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${pts}"/>
+    ${daily.map((v,i)=>{const cx=pad+i*((w-2*pad)/6),cy=h-pad-((v-minV)/span)*(h-2*pad);return `<circle cx="${cx}" cy="${cy}" r="4" fill="${v<100000?'var(--danger)':'var(--accent)'}"/>`;}).join('')}
+  </svg><div class="muted">${summary}</div>`;
+  const dc=document.getElementById('dayCols');dc.replaceChildren();
+  for(let d=1;d<=7;d++){
+    const col=document.createElement('div');col.className='day-col';col.dataset.day=d;
+    if(kbPick&&kbPick.day===d)col.classList.add('drop-over');
+    col.innerHTML=`<h3>第 ${d} 日</h3>`;
+    items.filter(x=>x.day===d).forEach(x=>{
+      const el=document.createElement('div');el.className='cash-chip';el.tabIndex=0;el.dataset.itemId=x.id;
+      if(kbPick&&kbPick.id===x.id)el.classList.add('kb-picked');
+      el.innerHTML=`<strong>${x.title}</strong><div class="muted">${x.amt>0?'+':''}${x.amt.toLocaleString()}</div>`;
+      bindPointerDrag(el,x);
+      el.onkeydown=e=>{
+        if(e.key===' '||e.key==='Enter'){
+          e.preventDefault();
+          if(!kbPick){kbPick={id:x.id,day:x.day};render();focusItem(x.id);announce('已拿起 '+x.title);}
+          else if(e.key==='Enter'&&kbPick.id===x.id){const td=kbPick.day;kbPick=null;moveDay(x.id,td,true);focusItem(x.id);}
+        }else if(e.key==='Escape'&&kbPick){
+          e.preventDefault();const id=kbPick.id;kbPick=null;render();focusItem(id);announce('已取消移動');
+        }else if(kbPick&&kbPick.id===x.id&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){
+          e.preventDefault();
+          kbPick.day=e.key==='ArrowRight'?Math.min(7,kbPick.day+1):Math.max(1,kbPick.day-1);
+          render();focusItem(x.id);announce('移到第 '+kbPick.day+' 日');
+        }
+      };
+      col.appendChild(el);
+    });
+    dc.appendChild(col);
+  }
+  document.getElementById('cashList').innerHTML=items.map(x=>`
+    <div class="cash-item">
+      <div><strong>${x.title}</strong> <span class="badge ${x.amt>0?'ok':'warn'}">${x.amt>0?'+':''}${x.amt.toLocaleString()}</span></div>
+      <div>第 ${x.day} 日 <button type="button" onclick="shift(${x.id},-1)">-1 日</button> <button type="button" onclick="shift(${x.id},1)">+1 日</button></div>
+    </div>`).join('');
+}
+function focusItem(id){const el=document.querySelector(`.cash-chip[data-item-id="${id}"]`);if(el)el.focus();}
+function moveDay(id,day,dropped){const x=items.find(i=>i.id===id);if(x){x.day=day;saveState();render();announce((dropped?'已放下於第 ':'移至第 ')+x.day+' 日（'+x.title+'）');}}
+function shift(id,delta){const x=items.find(i=>i.id===id);if(x){moveDay(id,Math.max(1,Math.min(7,x.day+delta)),false);}}
+document.getElementById('resetBtn').onclick=()=>{try{localStorage.removeItem(LS_KEY);}catch(e){}items=initItems.map(x=>({...x}));kbPick=null;render();announce('已重設為初始資料');};
+(function initHoverCards(){
+  let t=null;
+  const closeAll=()=>document.querySelectorAll('.hover-card').forEach(c=>{if(c.matches(':popover-open'))c.hidePopover();});
+  const pos=(btn,card)=>{
+    const r=btn.getBoundingClientRect();
+    card.style.left='0px';card.style.top='0px';
+    if(!card.matches(':popover-open'))card.showPopover();
+    const cr=card.getBoundingClientRect();
+    card.style.left=Math.max(8,Math.min(window.innerWidth-cr.width-8,r.left))+'px';
+    card.style.top=Math.max(8,Math.min(window.innerHeight-cr.height-8,r.bottom+6))+'px';
+  };
+  document.querySelectorAll('.info-btn').forEach(btn=>{
+    const card=document.getElementById(btn.getAttribute('aria-describedby'));
+    if(!card)return;
+    btn.addEventListener('pointerenter',()=>{clearTimeout(t);t=setTimeout(()=>{closeAll();pos(btn,card);},150);});
+    btn.addEventListener('pointerleave',()=>{clearTimeout(t);if(card.matches(':popover-open'))card.hidePopover();});
+    btn.addEventListener('focus',()=>{closeAll();pos(btn,card);});
+    btn.addEventListener('blur',()=>{if(card.matches(':popover-open'))card.hidePopover();});
+    btn.addEventListener('click',e=>{e.preventDefault();if(card.matches(':popover-open'))card.hidePopover();else{closeAll();pos(btn,card);}});
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
+})();
+render();</script>
+</body>
+</html>

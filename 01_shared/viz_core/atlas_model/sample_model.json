@@ -1,0 +1,21 @@
+{
+  "schema": "atlas_model/1",
+  "meta": { "title": "atlas_model 樣本", "source": "sample", "note": "示範資料，座標與數值皆為虛構，未連接真實設備或 VD" },
+  "metrics": [
+    { "key": "speed_kmh", "unit": "km/h", "label": "車速", "warn": 75, "alert": 45, "higher_is_worse": false },
+    { "key": "volume_tpm", "unit": "veh/min", "label": "流量" },
+    { "key": "temp_c", "unit": "°C", "label": "溫度", "warn": 58, "alert": 62, "higher_is_worse": true },
+    { "key": "rpm", "unit": "rpm", "label": "轉速" }
+  ],
+  "entities": [
+    { "id": "vd-a", "kind": "station", "name": "樣本站 A", "geo": {"lon": 120.60, "lat": 24.10}, "attrs": {"road": "國道1號"}, "values": {"speed_kmh": 88, "volume_tpm": 70} },
+    { "id": "vd-b", "kind": "station", "name": "樣本站 B", "geo": {"lon": 120.65, "lat": 24.15}, "attrs": {"road": "國道1號"}, "values": {"speed_kmh": 52, "volume_tpm": 96} },
+    { "id": "vd-c", "kind": "station", "name": "樣本站 C", "geo": {"lon": 120.70, "lat": 24.20}, "attrs": {"road": "國道1號"}, "values": {"speed_kmh": 38, "volume_tpm": 110} },
+    { "id": "p-motor", "kind": "part", "name": "驅動馬達", "partId": "motor", "values": {"temp_c": 60, "rpm": 1450} },
+    { "id": "p-sensor", "kind": "part", "name": "光電感測器", "partId": "sensor", "values": {"temp_c": 41} },
+    { "id": "plant-belt", "kind": "region", "name": "工廠 輸送帶（含座標）", "geo": {"lon": 120.68, "lat": 24.11}, "partId": "belt", "values": {"temp_c": 63, "rpm": 1430} },
+    { "id": "county-tpe", "kind": "region", "name": "臺北市", "geoRef": {"layer": "tw_counties", "key": "臺北市"}, "values": {"speed_kmh": 42, "volume_tpm": 125} },
+    { "id": "county-txg", "kind": "region", "name": "臺中市", "geoRef": {"layer": "tw_counties", "key": "臺中市"}, "values": {"speed_kmh": 64, "volume_tpm": 88} },
+    { "id": "county-khh", "kind": "region", "name": "高雄市", "geoRef": {"layer": "tw_counties", "key": "高雄市"}, "values": {"speed_kmh": 81, "volume_tpm": 62} }
+  ]
+}

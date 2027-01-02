@@ -10,7 +10,11 @@
   R3 必須用 infoFont（本體＋一跳 helper）
   R4 不准出現 Math.random / Date.now（本體＋一跳 helper）
 其餘卡只列報表，不影響 exit code。
-用法：python kit_quality_gate.py [--json out.json] [--quiet]
+美感報表（2026-11-29 S5；只出報表、永不影響 exit code；canon＝docs/context/a23_kit_visual_canon.md）：
+  R5 大面積純色平塗（靜態近似）：fillRect 前最近的 fillStyle 為純色（非 rgba/漸層/globalAlpha<1）且非背景 → 計數，>2 標 !
+  R6 質感原語種類 >=5（§6.7 原語＋漸層/shadowBlur/合成模式/虛線/globalAlpha）
+  R7 首幀非空：像素覆蓋率 >=15%，讀 kit_pix_cover.json（瀏覽器跑 A23Pix.cover() 產出）；無檔＝n/a
+用法：python kit_quality_gate.py [--json out.json] [--quiet] [--aesthetic] [--cover kit_pix_cover.json]
 """
 import argparse
 import json
@@ -36,6 +40,14 @@ SEMANTIC_HEX = {
     "#fff", "#ffffff", "#000", "#000000",
 }
 MAX_HEX = 3
+# ---- 美感報表（R5–R7，只報不擋）----
+TEX_EXTRA = ["createLinearGradient", "createRadialGradient", "shadowBlur", "globalCompositeOperation", "setLineDash", "globalAlpha"]
+R5_MAX, R6_MIN, R7_MIN = 2, 5, 0.15
+COVER_JSON = HERE / "kit_pix_cover.json"
+RE_FILLSTYLE = re.compile(r"fillStyle\s*=\s*([^;\n]+)")
+RE_GALPHA = re.compile(r"globalAlpha\s*=\s*([^;\n]+)")
+RE_FILLRECT = re.compile(r"\.fillRect\s*\(([^;\n]*)")
+RE_BG_EXPR = re.compile(r"^(bg\w*|V\.(?:card|bg\w*)|T\.bg\w*)$")
 # 已知債（閘門上線前就存在、尚未 §6.7 升級）：仍跑檢查並列出違規，但不讓 exit code=1。
 # 只准 Claude／用戶增刪；AGY 不得自行加卡號進來。升級完成後務必移除該卡號。
 WAIVER = {
@@ -89,6 +101,44 @@ def body_at(src: str, start: int) -> str:
     return src[start:]
 
 
+def soft_fill(expr: str, grad_vars: set) -> bool:
+    """fillStyle 是否已屬「柔」：rgba/hsla 半透明、漸層函式、漸層變數。"""
+    e = expr.strip()
+    if re.search(r"rgba|hsla|Grad|[Gg]radient|alpha", e):
+        return True
+    return any(re.search(r"(?<![\w.])" + re.escape(v) + r"(?![\w])", e) for v in grad_vars)
+
+
+def r5_flat_fills(ext: str) -> int:
+    grad_vars = set(re.findall(r"(\w+)\s*=\s*\w+\.create(?:Linear|Radial|Conic)Gradient", ext))
+    events = [(m.start(), "fs", m.group(1)) for m in RE_FILLSTYLE.finditer(ext)]
+    events += [(m.start(), "ga", m.group(1)) for m in RE_GALPHA.finditer(ext)]
+    events += [(m.start(), "fr", m.group(1)) for m in RE_FILLRECT.finditer(ext)]
+    fs, ga, n = "", "1", 0
+    for _, kind, val in sorted(events):
+        if kind == "fs":
+            fs = val.strip()
+        elif kind == "ga":
+            ga = val.strip()
+        else:
+            args = val.replace(" ", "")
+            if args.startswith("0,0,") or RE_BG_EXPR.match(fs) or not fs:
+                continue  # 背景鋪底
+            if ga not in ("1", "1.0") or soft_fill(fs, grad_vars):
+                continue
+            n += 1
+    return n
+
+
+def load_cover() -> dict:
+    if not COVER_JSON.exists():
+        return {}
+    try:
+        return {int(k): v for k, v in json.loads(COVER_JSON.read_text(encoding="utf-8")).get("cover", {}).items()}
+    except (ValueError, OSError):
+        return {}
+
+
 def load_t_map() -> dict:
     txt = REG.read_text(encoding="utf-8")
     m = {}
@@ -133,6 +183,8 @@ def analyse(num: int, fn: str, files: dict, card_fns: set) -> dict:
     small_px = sorted({float(v) for v in RE_PX.findall(body) if float(v) < 9})
     tex_ref = "A23Tex" in body  # 只認本體直接引用；檔案層別名（如 studio 的 TEX）不算，列報表
     strict = tex_ref or num >= NEW_CARD_FROM
+    tex_kinds = prims + [t for t in TEX_EXTRA if re.search(r"\b" + t + r"\b", ext)]
+    flat = r5_flat_fills(ext)
     fails = []
     if strict:
         if len(prims) < 2:
@@ -146,14 +198,42 @@ def analyse(num: int, fn: str, files: dict, card_fns: set) -> dict:
     return {"card": num, "fn": fn, "file": fname, "dup": len(hit) > 1, "lines": body.count("\n") + 1,
             "tex_ref": tex_ref, "strict": strict, "prims": prims, "hex": hexes, "infoFont": info_font,
             "nondet": nondet, "small_px": small_px, "fails": fails,
+            "r5_flat": flat, "r6_tex": tex_kinds,
             "waived": WAIVER.get(num) if (strict and fails) else None}
 
 
-def run(quiet: bool = False, json_out: Path = None) -> int:
+def aesthetic_report(rows: list, cover: dict, only_from: int) -> None:
+    """R5–R7 報表：永不改 exit code。"""
+    sel = [r for r in rows if not r.get("error") and r["card"] >= only_from]
+    print(f"--- 美感報表 R5–R7（只報不擋；卡號≥{only_from}；cover {'有' if cover else '無 → R7 n/a'}）---")
+    print(f"{'#':>3} {'函式':<22}{'R5純色':>6} {'R6質感':>6} {'R7覆蓋':>7}  註")
+    warn = 0
+    for r in sel:
+        cv = cover.get(r["card"])
+        notes = []
+        if r["r5_flat"] > R5_MAX:
+            notes.append("R5")
+        if len(r["r6_tex"]) < R6_MIN:
+            notes.append("R6")
+        if cv is not None and cv < R7_MIN:
+            notes.append("R7")
+        warn += bool(notes)
+        cvs = "n/a" if cv is None else f"{cv * 100:5.1f}%"
+        print(f"{r['card']:>3} {r['fn']:<22}{r['r5_flat']:>6} {len(r['r6_tex']):>6} {cvs:>7}  {'! ' + '/'.join(notes) if notes else 'ok'}")
+    print(f"KIT_AESTHETIC REPORT: {len(sel) - warn}/{len(sel)} ok, {warn} 待看（R5>{R5_MAX} / R6<{R6_MIN} / R7<{int(R7_MIN * 100)}%；不影響 exit code）")
+
+
+def run(quiet: bool = False, json_out: Path = None, aesthetic: bool = False, cover_path: Path = None, from_card: int = NEW_CARD_FROM) -> int:
+    global COVER_JSON
+    if cover_path:
+        COVER_JSON = cover_path
     tmap = load_t_map()
     files = index_files()
     card_fns = set(tmap.values())
     rows = [analyse(n, tmap[n], files, card_fns) for n in sorted(tmap)]
+    cover = load_cover()
+    for r in rows:
+        r["r7_cover"] = cover.get(r["card"])
     missing = [r for r in rows if r.get("error")]
     strict = [r for r in rows if r.get("strict")]
     waived = [r for r in strict if r["fails"] and r["waived"]]
@@ -178,6 +258,8 @@ def run(quiet: bool = False, json_out: Path = None) -> int:
     print(f"KIT_QUALITY {tag}: strict {len(strict) - len([r for r in strict if r['fails']])}/{len(strict)} "
           f"(A23Tex 卡 {sum(1 for r in rows if r.get('tex_ref'))}＋新卡≥{NEW_CARD_FROM}) | waived {len(waived)} {[r['card'] for r in waived]}"
           f" | report-only {len(rows) - len(strict)} | missing {len(missing)}")
+    if aesthetic:
+        aesthetic_report(rows, cover, from_card)
     return 1 if failed else 0
 
 
@@ -185,8 +267,11 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="A23 §6.7 kit quality gate")
     ap.add_argument("--json", type=Path, help="完整逐卡結果輸出 JSON")
     ap.add_argument("--quiet", action="store_true", help="只印失敗與總結行")
+    ap.add_argument("--aesthetic", action="store_true", help="加印 R5–R7 美感報表（只報不擋）")
+    ap.add_argument("--cover", type=Path, help="R7 覆蓋率 JSON（預設 gallery/kit_pix_cover.json）")
+    ap.add_argument("--from-card", type=int, default=NEW_CARD_FROM, help="美感報表起始卡號")
     a = ap.parse_args()
-    return run(a.quiet, a.json)
+    return run(a.quiet, a.json, a.aesthetic, a.cover, a.from_card)
 
 
 if __name__ == "__main__":

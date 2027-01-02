@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>出貨揀貨追蹤</title>
+<style>
+:root {
+  --bg: #0f1419; --surface: #161d26; --surface-2: #1e2733; --border: #2a3544;
+  --text: #e6edf3; --muted: #8b949e; --accent: #38bdf8; --accent-2: #10b981;
+  --warn: #f59e0b; --danger: #ef4444;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+  --z-base: 1; --z-sticky: 10; --z-modal: 50; --z-toast: 60;
+}
+html[data-theme='light'] {
+  --bg: #f6f8fa; --surface: #ffffff; --surface-2: #eef2f6; --border: #d0d7de;
+  --text: #1f2328; --muted: #59636e; --accent: #0969da; --accent-2: #1a7f37;
+  --warn: #9a6700; --danger: #cf222e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-3); padding: var(--space-3) var(--space-4);
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: var(--z-sticky);
+}
+.topbar h1 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: var(--space-2); }
+.badge {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: 4px var(--space-2); border-radius: 999px; font-size: 12px;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+}
+.badge.ok { color: var(--accent-2); border-color: var(--accent-2); }
+.badge.warn { color: var(--warn); border-color: var(--warn); }
+.badge.danger { color: var(--danger); border-color: var(--danger); }
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button, select, input {
+  font: inherit; color: var(--text); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 8px; padding: 4px var(--space-3);
+}
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.main { padding: var(--space-4); max-width: 1440px; margin: 0 auto; }
+.kpi-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--space-3); margin-bottom: var(--space-4);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: var(--space-3);
+}
+.kpi-val { font-size: 22px; font-weight: 700; margin-top: var(--space-1); }
+.muted { color: var(--muted); font-size: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+.ord{display:flex;justify-content:space-between;align-items:center;padding:var(--space-2);border-bottom:1px solid var(--border);gap:var(--space-2);flex-wrap:wrap;}
+.bc{margin-bottom:var(--space-3);font-size:12px;color:var(--muted);}
+.bc ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.bc li+li::before{content:"›";margin-right:8px;color:var(--muted);}
+.bc a{color:var(--accent);text-decoration:none;}
+.bc a:hover{text-decoration:underline;}
+.info-btn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border-radius:999px;font-size:12px;line-height:1;background:var(--surface-2);color:var(--muted);border:1px solid var(--border);vertical-align:middle;}
+.info-btn:hover,.info-btn:focus-visible{color:var(--accent);border-color:var(--accent);}
+.hover-card{margin:0;position:fixed;z-index:var(--z-modal);max-width:260px;padding:var(--space-2) var(--space-3);border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12px;line-height:1.5;}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:var(--space-3);margin-bottom:var(--space-4);}
+.col{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:var(--space-3);min-height:180px;}
+.col.drop-over{border-color:var(--accent);background:var(--surface-2);}
+.col h2{margin:0 0 var(--space-2);font-size:14px;display:flex;justify-content:space-between;}
+.ord-card{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:var(--space-2);margin-bottom:var(--space-2);cursor:grab;touch-action:none;user-select:none;}
+.ord-card:focus{outline:2px solid var(--accent);}
+.ord-card.dragging,.ord-card.kb-picked{opacity:.65;outline:2px solid var(--accent);}
+</style>
+<style id="publish-a23">a[href="#vault-only"]{display:none!important}#islandNav:not(:has(a:not([href="#vault-only"]))),#islandNav .isn-row1:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd-sep:not(:has(~ a:not([href="#vault-only"]))){display:none!important}</style>
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>出貨揀貨追蹤 <span class="badge">ERP 物流</span></h1>
+  </div>
+  <div class="controls">
+    <button id="resetBtn" type="button">重設</button>
+    <button id="themeBtn" type="button" aria-label="切換深淺色">深淺色</button>
+  </div>
+</header>
+<main class="main">
+<nav aria-label="麵包屑" class="bc"><ol><li><a href="#vault-only">主權島</a></li><li><a href="../../../../../../../index.html">A23 資料圖譜</a></li><li><a href="../gallery/chart_grid.html#tab=full">完整頁面</a></li><li aria-current="page">出貨揀貨追蹤</li></ol></nav>
+<div style="display:flex;gap:var(--space-2);align-items:center;margin-bottom:var(--space-3);flex-wrap:wrap;">
+  <span class="muted">說明：</span>
+  <button type="button" class="info-btn" aria-label="說明：四階段意義" aria-describedby="hc-stage" popovertarget="hc-stage">ⓘ</button>
+  <button type="button" class="info-btn" aria-label="說明：箱型建議規則" aria-describedby="hc-box" popovertarget="hc-box">ⓘ</button>
+  <button type="button" class="info-btn" aria-label="說明：拖拉與鍵盤" aria-describedby="hc-drag" popovertarget="hc-drag">ⓘ</button>
+</div>
+<div id="hc-stage" role="tooltip" popover="manual" class="hover-card">依序為接單、揀貨、裝箱、出貨四階段，對應倉庫實際作業進度。</div>
+<div id="hc-box" role="tooltip" popover="manual" class="hover-card">依訂單體積自動建議 S / M / L 箱型，減少包材浪費。</div>
+<div id="hc-drag" role="tooltip" popover="manual" class="hover-card">拖拉訂單卡跨階段欄，或用鍵盤 Space/Enter 拿起、左右鍵移動、Enter 放下。</div>
+<section class="kpi-row" id="ordKpi"></section>
+<section class="board" id="ordBoard"></section>
+<section class="card" id="ordList"></section>
+</main>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script>
+const themeBtn = document.getElementById('themeBtn');
+const live = document.getElementById('live');
+function announce(msg) { if (live) live.textContent = msg; }
+if (themeBtn) {
+  themeBtn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', cur);
+    announce('已切換為' + (cur === 'light' ? '淺色' : '深色') + '模式');
+  });
+}
+
+const LS_KEY='a23_biz_biz_order_track';
+const stages=['接單','揀貨','裝箱','出貨'];
+const initOrders=[{id:'ORD-881',cust:'宏遠物流',st:1,box:'M 箱'},{id:'ORD-882',cust:'青禾門市',st:2,box:'L 箱'},{id:'ORD-883',cust:'立德貿易',st:0,box:'S 箱'}];
+let orders=initOrders.map(x=>({...x}));
+try{const raw=localStorage.getItem(LS_KEY);if(raw){const p=JSON.parse(raw);if(Array.isArray(p))orders=p;}}catch(e){}
+function saveState(){try{localStorage.setItem(LS_KEY,JSON.stringify(orders));}catch(e){}}
+let kbPick=null;
+function bindPointerDrag(el,o){
+  el.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button')||e.button!==0)return;
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('dragging');
+    announce('已拿起 '+o.id);
+    let overCol=null;
+    const onMove=ev=>{
+      el.style.visibility='hidden';
+      const under=document.elementFromPoint(ev.clientX,ev.clientY);
+      el.style.visibility='';
+      const col=under&&under.closest('.col[data-stage]');
+      if(overCol&&overCol!==col)overCol.classList.remove('drop-over');
+      overCol=col;
+      if(overCol)overCol.classList.add('drop-over');
+    };
+    const cleanup=()=>{
+      el.classList.remove('dragging');
+      if(overCol)overCol.classList.remove('drop-over');
+      el.removeEventListener('pointermove',onMove);
+      el.removeEventListener('pointerup',onUp);
+      el.removeEventListener('pointercancel',cleanup);
+    };
+    const onUp=()=>{
+      const ts=overCol?Number(overCol.dataset.stage):null;
+      cleanup();
+      if(ts!=null&&ts!==o.st)moveOrder(o.id,ts,true);
+    };
+    el.addEventListener('pointermove',onMove);
+    el.addEventListener('pointerup',onUp);
+    el.addEventListener('pointercancel',cleanup);
+  });
+}
+function render(){
+  document.getElementById('ordKpi').innerHTML=`<div class="card"><div class="muted">進行中訂單</div><div class="kpi-val">${orders.length} 筆</div></div>`;
+  const b=document.getElementById('ordBoard');b.replaceChildren();
+  stages.forEach((st,si)=>{
+    const col=document.createElement('div');col.className='col';col.dataset.stage=si;
+    if(kbPick&&kbPick.st===si)col.classList.add('drop-over');
+    const items=orders.filter(o=>o.st===si);
+    col.innerHTML=`<h2><span>${st}</span><span class="badge">${items.length}</span></h2>`;
+    items.forEach(o=>{
+      const el=document.createElement('div');el.className='ord-card';el.tabIndex=0;el.dataset.ordId=o.id;
+      if(kbPick&&kbPick.id===o.id)el.classList.add('kb-picked');
+      el.innerHTML=`<strong>${o.id}</strong><div class="muted">${o.cust} · ${o.box}</div>`;
+      bindPointerDrag(el,o);
+      el.onkeydown=e=>{
+        if(e.key===' '||e.key==='Enter'){
+          e.preventDefault();
+          if(!kbPick){kbPick={id:o.id,st:o.st};render();focusOrd(o.id);announce('已拿起 '+o.id);}
+          else if(e.key==='Enter'&&kbPick.id===o.id){const ts=kbPick.st;kbPick=null;moveOrder(o.id,ts,true);focusOrd(o.id);}
+        }else if(e.key==='Escape'&&kbPick){
+          e.preventDefault();const id=kbPick.id;kbPick=null;render();focusOrd(id);announce('已取消移動');
+        }else if(kbPick&&kbPick.id===o.id&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){
+          e.preventDefault();
+          kbPick.st=e.key==='ArrowRight'?Math.min(3,kbPick.st+1):Math.max(0,kbPick.st-1);
+          render();focusOrd(o.id);announce('移到 '+stages[kbPick.st]);
+        }
+      };
+      col.appendChild(el);
+    });
+    b.appendChild(col);
+  });
+  document.getElementById('ordList').innerHTML=orders.map(o=>`
+    <div class="ord">
+      <div><strong>${o.id}</strong> · ${o.cust} <span class="badge">${o.box}</span></div>
+      <div><span class="badge ok">${stages[o.st]}</span>
+        <button type="button" onclick="adv('${o.id}')">推進階段</button>
+      </div>
+    </div>`).join('');
+}
+function focusOrd(id){const el=document.querySelector(`.ord-card[data-ord-id="${id}"]`);if(el)el.focus();}
+function moveOrder(id,st,dropped){const o=orders.find(x=>x.id===id);if(o){o.st=st;saveState();render();announce((dropped?'已放下於 ':'移至 ')+stages[st]+'（'+o.id+'）');}}
+function adv(id){const o=orders.find(x=>x.id===id);if(o&&o.st<3){moveOrder(id,o.st+1,false);}}
+document.getElementById('resetBtn').onclick=()=>{try{localStorage.removeItem(LS_KEY);}catch(e){}orders=initOrders.map(x=>({...x}));kbPick=null;render();announce('已重設為初始資料');};
+(function initHoverCards(){
+  let t=null;
+  const closeAll=()=>document.querySelectorAll('.hover-card').forEach(c=>{if(c.matches(':popover-open'))c.hidePopover();});
+  const pos=(btn,card)=>{
+    const r=btn.getBoundingClientRect();
+    card.style.left='0px';card.style.top='0px';
+    if(!card.matches(':popover-open'))card.showPopover();
+    const cr=card.getBoundingClientRect();
+    card.style.left=Math.max(8,Math.min(window.innerWidth-cr.width-8,r.left))+'px';
+    card.style.top=Math.max(8,Math.min(window.innerHeight-cr.height-8,r.bottom+6))+'px';
+  };
+  document.querySelectorAll('.info-btn').forEach(btn=>{
+    const card=document.getElementById(btn.getAttribute('aria-describedby'));
+    if(!card)return;
+    btn.addEventListener('pointerenter',()=>{clearTimeout(t);t=setTimeout(()=>{closeAll();pos(btn,card);},150);});
+    btn.addEventListener('pointerleave',()=>{clearTimeout(t);if(card.matches(':popover-open'))card.hidePopover();});
+    btn.addEventListener('focus',()=>{closeAll();pos(btn,card);});
+    btn.addEventListener('blur',()=>{if(card.matches(':popover-open'))card.hidePopover();});
+    btn.addEventListener('click',e=>{e.preventDefault();if(card.matches(':popover-open'))card.hidePopover();else{closeAll();pos(btn,card);}});
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
+})();
+render();</script>
+</body>
+</html>

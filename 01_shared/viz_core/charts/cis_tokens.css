@@ -1,0 +1,16 @@
+/* A23 本地 token（2026-11-23）：供 demo/inventory_warroom.html 用。
+   注意：與 github:SDRmsung/Sovereign-E-Data-Atlas（--cis-* 變數）不同檔、不同變數集。
+   配色取自同目錄 demo/codex_plugins_warroom.html（slate / sky 深色戰情系）。 */
+:root {
+  --bg-canvas:     #050912;
+  --bg-surface:    #0b1220;
+  --bg-elevated:   #111a2e;
+  --bg-accent:     #0c2a3d;
+  --border-subtle: #1e293b;
+  --text-primary:  #e2e8f0;
+  --text-muted:    #94a3b8;
+  --accent-cyan:   #38bdf8;
+  --accent-amber:  #f59e0b;
+  --accent-rose:   #f43f5e;
+  --font-sans: "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+}

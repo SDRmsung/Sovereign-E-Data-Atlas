@@ -1690,7 +1690,7 @@ a[href="#vault-only"]{display:none!important}</style>
         </div>
       </div>
       <div class="hover-pop" id="chartCatHoverPop">
-        <a href="01_shared/viz_core/charts/demo/chart_demo.html" target="_blank" rel="noopener" class="btn" title="n05 動態圖表型錄 Top5 示範（github:SDRmsung/Sovereign-E-Data-Atlas"><span>📊</span><span>圖表型錄</span></a>
+        <a href="01_shared/viz_core/charts/demo/chart_demo.html" target="_blank" rel="noopener" class="btn" title="n05 動態圖表型錄 Top5 示範（github:SDRmsung/Sovereign-E-Data-Atlas）"><span>📊</span><span>圖表型錄</span></a>
         <div class="hover-pop-panel">
           <div class="hover-pop-title">n05 動態圖表型錄（29 型）· 已實作 Top5</div>
           <div class="hover-pop-list">
@@ -1915,7 +1915,7 @@ a[href="#vault-only"]{display:none!important}</style>
         <li>頁面橫幅：最新一格 &gt;7 小時未更新才顯示「雲端爬蟲疑似停擺」，先查 GitHub Actions 與 cron-job.org 的 HISTORY。</li>
         <li>給 agents：feed\ 可能被雲端與本機兩邊寫入，不要手動改 feed\；排程停用請封存不刪。</li>
         <li>踩雷（2026-11-08）：任何程式改寫 feed\latest_frame.js 時，變數名必須是 window.A23_FEED；寫成 Z01_LATEST_FRAME 會讓頁面顯示 OFFLINE（無資料）。已修 translate_titles.py。</li>
-        <li>任務提示詞：github:SDRmsung/Sovereign-E-Data-Atlas</li>
+        <li>任務提示詞：github:SDRmsung/Sovereign-E-Data-Atlas、z01_github_actions_cloud_crawl.md</li>
       </ul>
     </aside>
     <footer class="footer-note">
@@ -2645,10 +2645,45 @@ a[href="#vault-only"]{display:none!important}</style>
       });
     }
 
+    /* ACL 折射玻璃核心 (1:1 移植自 MengTo/Skills refract-liquid-glass 15 行公式) */
+    function applyRefractGlassHUD(ctx, x, y, w, h, r, thicknessPx) {
+      const src = ctx.getImageData(x, y, w, h);
+      const dst = ctx.createImageData(w, h);
+      const sd = src.data, dd = dst.data;
+      const hw = w * 0.5, hh = h * 0.5, eta = 1 / 1.46, eta2 = eta * eta, shoulder = 14;
+      for (let py = 0; py < h; py++) {
+        for (let px = 0; px < w; px++) {
+          const i = (py * w + px) * 4;
+          const qx = Math.abs(px + 0.5 - hw) - (hw - r);
+          const qy = Math.abs(py + 0.5 - hh) - (hh - r);
+          const ax = Math.max(qx, 0), ay = Math.max(qy, 0);
+          const d = Math.hypot(ax, ay) + Math.min(Math.max(qx, qy), 0) - r;
+          if (d > 0) { dd[i] = sd[i]; dd[i + 1] = sd[i + 1]; dd[i + 2] = sd[i + 2]; dd[i + 3] = sd[i + 3]; continue; }
+          let sx = px, sy = py;
+          if (d > -shoulder) {
+            const gx = ax > 0 || ay > 0 ? Math.sign(px + 0.5 - hw) * ax : (qx > qy ? Math.sign(px + 0.5 - hw) : 0);
+            const gy = ax > 0 || ay > 0 ? Math.sign(py + 0.5 - hh) * ay : (qy >= qx ? Math.sign(py + 0.5 - hh) : 0);
+            const gl = Math.hypot(gx, gy) || 1;
+            const tilt = (1 + d / shoulder) * 0.72;
+            const nx = (gx / gl) * tilt, ny = (gy / gl) * tilt, nz = Math.sqrt(Math.max(0.01, 1 - tilt * tilt));
+            const k = 1 - eta2 * (1 - nz * nz);
+            const c = eta * nz - (k > 0 ? Math.sqrt(k) : 0);
+            const rx = c * nx, ry = c * ny, rz = -eta + c * nz;
+            const denom = Math.max(-rz, 0.15);
+            sx = Math.max(0, Math.min(w - 1, Math.round(px + (thicknessPx * rx) / denom)));
+            sy = Math.max(0, Math.min(h - 1, Math.round(py + (thicknessPx * ry) / denom)));
+          }
+          const si = (sy * w + sx) * 4;
+          dd[i] = sd[si]; dd[i + 1] = sd[si + 1]; dd[i + 2] = sd[si + 2]; dd[i + 3] = sd[si + 3];
+        }
+      }
+      ctx.putImageData(dst, x, y);
+    }
+
     /* 繪製代表圖示 Canvas */
     function drawRepresentativeDiagram(card) {
       if (!pipRepCanvas) return;
-      const ctx = pipRepCanvas.getContext("2d");
+      const ctx = pipRepCanvas.getContext("2d", { willReadFrequently: true });
       const W = pipRepCanvas.width = 1280;
       const H = pipRepCanvas.height = 720;
       const code = card.code || "s01";
@@ -2839,9 +2874,10 @@ a[href="#vault-only"]{display:none!important}</style>
 
       ctx.restore();
 
-      /* 畫布角標 HUD */
-      ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.3)";
+      /* 畫布角標 HUD（套用 Liquid Glass 邊緣折射 + 半透明玻璃底色） */
+      applyRefractGlassHUD(ctx, 24, 24, 340, 78, 8, 16);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.62)";
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.45)";
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.roundRect(24, 24, 340, 78, 8);

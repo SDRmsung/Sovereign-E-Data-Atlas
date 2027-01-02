@@ -202,6 +202,112 @@
       var ph = t - Math.floor(t);
       hitRects = [];
 
+      if (o.strip === true) {
+        c.fillStyle = V.bg; c.fillRect(0, 0, w, h);
+        K.dotGrid(c, 0, 0, w, h, 14, V.dot);
+        var fs = K.clamp(Math.round(h * 0.12), 11, 16);
+        var fTtl = K.clamp(fs + 1, 12, 16);
+        var fSub = K.clamp(fs - 2, 11, 14);
+        var fMon = K.clamp(fSub - 1, 11, 13);
+        var sp = 10, sg = 10, py = 8, ph2 = Math.max(24, h - py * 2), cy = h / 2;
+
+        /* 4. 右側模擬資料徽章 */
+        c.font = "700 " + fSub + "px " + K.MONO;
+        var sbW = Math.ceil(c.measureText("模擬資料").width) + 16;
+        var sbH = Math.min(ph2, fSub + 12);
+        var sbX = w - sp - sbW, sbY = Math.round(cy - sbH / 2);
+        c.fillStyle = K.rgba(AMB, 0.16); K.roundRect(c, sbX, sbY, sbW, sbH, 3); c.fill();
+        c.strokeStyle = AMB; c.lineWidth = 1; K.roundRect(c, sbX + 0.5, sbY + 0.5, sbW - 1, sbH - 1, 3); c.stroke();
+        tx(c, "模擬資料", sbX + sbW / 2, cy, fSub, AMB2, "center", "700");
+        var availR = sbX - sg;
+
+        /* 1. 左側標題與月份 */
+        var ttlW = Math.min(270, Math.max(190, Math.round((availR - sp) * 0.18)));
+        var ttlBox = { x: sp, y: py, w: ttlW, h: ph2 };
+        K.pane(c, ttlBox); K.specEdge(c, ttlBox.x + 3, ttlBox.y + 1, ttlBox.w - 6);
+        var rowOff = Math.min(Math.round(ph2 * 0.22), Math.max(12, Math.round(fTtl * 0.85)));
+        var sTtl = K.fitM(c, o.title || "INV 01 · CASH CONVERSION", ttlBox.w - 16, fTtl, "700");
+        var dmStr = (dm > 0 ? "+" : "") + dm + "d";
+        var sSub = K.fitM(c, cur.month + " · TGT " + tgt + "d · Δ" + dmStr, ttlBox.w - 16, fSub, "600");
+        tx(c, sTtl, ttlBox.x + 10, Math.round(cy - rowOff), fTtl, V.ink, "left", "700");
+        tx(c, sSub, ttlBox.x + 10, Math.round(cy + rowOff), fSub, V.dim, "left", "600");
+        hitRects.push({ x: ttlBox.x, y: ttlBox.y, w: ttlBox.w, h: ttlBox.h, tip: cur.month + "｜CCC " + ccc.toFixed(1) + "d（目標 " + tgt + "d，ΔMoM " + dmStr + "）" });
+
+        /* 2. 中左 DIO + DSO − DPO = CCC 等式 */
+        var eqParts = [
+          ["DIO", V.dim, "600"], [dio.toFixed(1) + "d", V.acc, "700"], ["+", V.mute, "600"],
+          ["DSO", V.dim, "600"], [dso.toFixed(1) + "d", V.acc2, "700"], ["−", V.mute, "600"],
+          ["DPO", V.dim, "600"], [dpo.toFixed(1) + "d", V.txt, "700"], ["=", V.mute, "600"],
+          ["CCC", V.dim, "600"], [ccc.toFixed(1) + "d", cc, "700"]
+        ];
+        var eqX = ttlBox.x + ttlBox.w + sg;
+        var remW = availR - eqX - sg;
+        var eqMaxW = Math.max(320, Math.round(remW * 0.42));
+        var fsEq = fs, tokGap = 6, eqTot = 0, ei;
+        for (var tr = 0; tr < 6; tr++) {
+          eqTot = 0;
+          for (ei = 0; ei < eqParts.length; ei++) {
+            c.font = eqParts[ei][2] + " " + fsEq + "px " + K.MONO;
+            eqTot += Math.ceil(c.measureText(eqParts[ei][0]).width);
+          }
+          eqTot += tokGap * (eqParts.length - 1);
+          if (eqTot <= eqMaxW - 20 || fsEq <= 11) break;
+          fsEq--;
+        }
+        if (eqTot > eqMaxW - 20) {
+          tokGap = 4;
+          eqTot = 0;
+          for (ei = 0; ei < eqParts.length; ei++) {
+            c.font = eqParts[ei][2] + " " + fsEq + "px " + K.MONO;
+            eqTot += Math.ceil(c.measureText(eqParts[ei][0]).width);
+          }
+          eqTot += tokGap * (eqParts.length - 1);
+        }
+        var eqW = Math.min(eqMaxW, Math.max(eqTot + 24, 340));
+        var eqBox = { x: eqX, y: py, w: eqW, h: ph2 };
+        K.pane(c, eqBox); K.specEdge(c, eqBox.x + 3, eqBox.y + 1, eqBox.w - 6);
+        var curEx = Math.max(eqBox.x + 10, Math.round(eqBox.x + (eqBox.w - eqTot) / 2));
+        var eqY = Math.round(cy - 6);
+        for (ei = 0; ei < eqParts.length; ei++) {
+          tx(c, eqParts[ei][0], curEx, eqY, fsEq, eqParts[ei][1], "left", eqParts[ei][2]);
+          c.font = eqParts[ei][2] + " " + fsEq + "px " + K.MONO;
+          curEx += Math.ceil(c.measureText(eqParts[ei][0]).width) + tokGap;
+        }
+        /* 等式下方比例細條（無文字，強化視覺比例） */
+        var mbX = eqBox.x + 12, mbW = eqBox.w - 24, mbY = eqBox.y + eqBox.h - 14, mbH = 5;
+        var mbDio = Math.max(2, (dio / maxSpan) * mbW);
+        var mbDso = Math.max(2, (dso / maxSpan) * mbW);
+        var mbCcc = Math.max(2, (ccc / maxSpan) * mbW);
+        c.fillStyle = V.track; c.fillRect(mbX, mbY, mbW, mbH);
+        c.fillStyle = V.acc; c.fillRect(mbX, mbY, mbDio, mbH);
+        c.fillStyle = V.acc2; c.fillRect(mbX + mbDio, mbY, mbDso, mbH);
+        c.fillStyle = cc; c.fillRect(mbX, mbY - 7, mbCcc, 3);
+        hitRects.push({ x: eqBox.x, y: eqBox.y, w: eqBox.w, h: eqBox.h, tip: cur.month + "｜DIO " + dio.toFixed(1) + "d + DSO " + dso.toFixed(1) + "d − DPO " + dpo.toFixed(1) + "d = CCC " + ccc.toFixed(1) + "d" });
+
+        /* 3. 中右各月 CCC 小數列（目前月加框） */
+        var trX = eqBox.x + eqBox.w + sg;
+        var trW = Math.max(120, availR - trX);
+        var trBox = { x: trX, y: py, w: trW, h: ph2 };
+        K.pane(c, trBox); K.specEdge(c, trBox.x + 3, trBox.y + 1, trBox.w - 6);
+        var inTX = trBox.x + 6, inTW = trBox.w - 12, cellW = inTW / n;
+        var yVal = Math.round(cy - Math.min(Math.round(ph2 * 0.22), Math.max(11, Math.round(fSub * 0.95))));
+        var yMon = Math.round(cy + Math.min(Math.round(ph2 * 0.22), Math.max(11, Math.round(fSub * 0.95))));
+        for (var smi = 0; smi < n; smi++) {
+          var sm = series[smi], isAct = smi === curK;
+          var cx0 = inTX + smi * cellW + 2, cw = Math.max(4, cellW - 4), cxm = inTX + (smi + 0.5) * cellW;
+          if (isAct) {
+            c.fillStyle = K.rgba(V.acc, 0.14); K.roundRect(c, cx0, trBox.y + 4, cw, trBox.h - 8, 4); c.fill();
+            c.strokeStyle = V.acc2; c.lineWidth = 1.5; K.roundRect(c, cx0 + 0.5, trBox.y + 4.5, cw - 1, trBox.h - 9, 4); c.stroke();
+          }
+          var sVal = K.fitM(c, String(sm.CCC), Math.max(10, cw - 4), fSub, isAct ? "700" : "600");
+          var sMo = K.fitM(c, sm.month.slice(5), Math.max(10, cw - 4), fMon, isAct ? "700" : "400");
+          tx(c, sVal, cxm, yVal, fSub, isAct ? V.ink : semCol(sm.CCC, tgtOf(sm)), "center", isAct ? "700" : "600");
+          tx(c, sMo, cxm, yMon, fMon, isAct ? V.acc3 : V.mute, "center", isAct ? "700" : "400");
+          hitRects.push({ x: cx0, y: trBox.y, w: cw, h: trBox.h, tip: sm.month + "｜DIO " + sm.DIO + "d + DSO " + sm.DSO + "d − DPO " + sm.DPO + "d = CCC " + sm.CCC + "d" });
+        }
+        return cur.month;
+      }
+
       c.fillStyle = V.bg; c.fillRect(0, 0, w, h);
       K.dotGrid(c, 0, 0, w, h, compact ? 10 : 14, V.dot);
 
@@ -523,14 +629,26 @@
   }
 
   /* =========================================================================
-   * #40 invBulletWall — 子彈預警牆
-   * available = on_hand + on_order - allocated；在途量畫成可用量條尾端淡色延伸段；
-   * 700px 寬下文字 >= 11px，左側兩行顯示（料號+ABC、品名省略加…），完整名稱給 hover。
+   * #40 invBulletWall — 子彈預警牆 (Tier-3 Fix 2026-12-22)
+   * 文字一律中性色，僅右側狀態膠囊帶紅／黃；SKU 名欄加寬、完整名放 hover (title)；只列最急 8 筆。
    * ========================================================================= */
   function invBulletWall(cv, d, opt) {
     var o = opt || {};
-    /* §6.7（2026-11-16 S11）：OK 條改主題單色階（依剩餘天數深→亮），紅／琥珀只留語意（左條＋門檻線＋淡填）；最急列光暈＋埠點 */
-    var TX = g.A23Tex, K = TX.kit(TX.theme("#38bdf8")), V = K.V;
+    function cssVar(name, fb) {
+      try {
+        if (typeof g.getComputedStyle === "function" && g.document && g.document.documentElement) {
+          var v = g.getComputedStyle(g.document.documentElement).getPropertyValue(name);
+          if (v && v.trim()) return v.trim();
+        }
+      } catch (e) {}
+      return fb;
+    }
+    var cssBg = cssVar("--bg", BG), cssCard = cssVar("--card", BG), cssLine = cssVar("--line", "#1e293b");
+    var cssInk = cssVar("--ink", FG), cssDim = cssVar("--dim", DIM);
+    var cssAcc = cssVar("--acc", PAL[1]), cssOk = cssVar("--ok", PAL[0]), cssWarn = cssVar("--warn", PAL[6]);
+    var cssCrit = PAL[3];
+    var TX = g.A23Tex, K = TX.kit(TX.theme(cssAcc)), V = K.V;
+    var neutralSub = K.mix(cssDim, cssInk, 0.45);
     var inv = resolveInvData(d);
     var allSkus = (inv.skus && inv.skus.length) ? inv.skus : [];
     var pool = allSkus.slice(0, 20);
@@ -542,7 +660,7 @@
         var r = hitRows[i];
         if (y >= r.y && y <= r.y + r.h) return r.tip;
       }
-      return "INV 04 · 子彈補貨預警牆（可用量 = 現有 + 在途 − 已分配，模擬資料）";
+      return "INV 04 · 子彈補貨預警牆（可用量 = 現有 + 在途 − 已分配，最急 8 筆，模擬資料）｜條內實線 = 安全庫存 SS、虛線 = 再訂購點 ROP｜條尾虛線框 = 在途量｜只有右側膠囊用紅／黃標示狀態";
     });
 
     function stateAt(sku, idx, t) {
@@ -557,9 +675,42 @@
 
     return driver(nFrames, function (t) {
       var s = fit(cv), c = s.c, w = s.w, h = s.h;
+      var dispW = (cv.clientWidth && cv.clientWidth > 0) ? cv.clientWidth : (cv.getBoundingClientRect ? cv.getBoundingClientRect().width : w);
+      var dispScale = (dispW > 0 && w > 0) ? Math.min(1, dispW / w) : 1;
+      var effScale = Math.max(0.45, dispScale);
+      var cardMode = dispScale < 0.85 || w < 520;
       var compact = w < 420 || h < 260;
-      var F = function (sz) { return fsz(w, compact, sz); };
-      var rowsToShow = Math.max(12, o.rows || 12);
+      var bodyF = Math.max(11, Math.ceil(11 / effScale), fsz(w, compact, 11));
+      var kpiF = Math.max(14, Math.ceil(14 / effScale), bodyF + 2);
+      var FONT_UI = "'Microsoft JhengHei',system-ui,sans-serif";
+      var _audItems = [], _audHdr = [];
+      function meas(str, sz, wt) {
+        c.font = (wt ? wt + " " : "") + sz + "px " + FONT_UI;
+        return c.measureText(String(str)).width;
+      }
+      function drawT(str, x, y, sz, col, align, wt, isHdr, isKpi) {
+        text(c, str, x, y, sz, col, align, wt);
+        var mw = meas(str, sz, wt);
+        var bx = align === "right" ? x - mw : (align === "center" ? x - mw / 2 : x);
+        var rec = { text: String(str), x: +bx.toFixed(1), y: +y.toFixed(1), w: +mw.toFixed(1), px: sz, effPx: +(sz * dispScale).toFixed(2), isKpi: !!isKpi, isHeader: !!isHdr };
+        _audItems.push(rec);
+        if (isHdr) _audHdr.push(rec);
+      }
+      function drawLocalSimBadge(rx, cy) {
+        var bTxt = "模擬資料";
+        var bw = Math.ceil(meas(bTxt, bodyF, "700")) + 12;
+        var bh = bodyF + 6;
+        var bx = rx - bw, by = Math.max(2, cy - bh / 2);
+        c.fillStyle = K.rgba(cssWarn, 0.2);
+        c.strokeStyle = cssWarn;
+        c.lineWidth = 1;
+        c.fillRect(bx, by, bw, bh);
+        c.strokeRect(bx, by, bw, bh);
+        drawT(bTxt, bx + bw / 2, by + bh / 2 + 0.5, bodyF, cssWarn, "center", "700", true, false);
+        return bw;
+      }
+
+      var rowsToShow = Math.min(8, o.rows || 8);
 
       var k0 = Math.max(0, Math.min(nFrames - 1, Math.floor(t)));
       var k1 = Math.min(nFrames - 1, k0 + 1);
@@ -571,20 +722,76 @@
       list0.forEach(function (it, r) { rank0[it.sku.id] = r; map0[it.sku.id] = it; });
       list1.forEach(function (it, r) { rank1[it.sku.id] = r; map1[it.sku.id] = it; });
 
+      var critN = list0.slice(0, rowsToShow).filter(function (it) { return it.status === 2; }).length;
+      var warnN = list0.slice(0, rowsToShow).filter(function (it) { return it.status === 1; }).length;
       var dayLabel = "D+" + (t * 2.5).toFixed(1) + "d";
-      c.font = "700 " + F(13) + "px 'Microsoft JhengHei',system-ui,sans-serif";
-      var headTitle = fitText(c, (o.title || "INV 04 · 子彈補貨預警牆") + " (" + dayLabel + ")", w - (w >= 560 || !compact ? 86 : 64));
-      text(c, headTitle, 10, 14, F(13), FG, "left", "700");
 
-      var legY = compact ? 28 : 32;
-      c.font = F(11) + "px 'Microsoft JhengHei',system-ui,sans-serif";
-      var legTxt = fitText(c, "■ 紅<SS(浮頂)  ■ 黃<ROP  ░ 淡尾端=在途量(未到貨)  │ 紅線=SS  黃線=ROP  右界=Max", w - 20);
-      text(c, legTxt, 10, legY, F(11), DIM, "left");
+      var pad = cardMode ? 8 : 16;
+      var availW = w - pad * 2;
+      var simBW = Math.ceil(meas("模擬資料", bodyF, "700")) + 12;
+      var statStr = "急缺 " + critN + " · 預警 " + warnN;
+      var fullTitle = (o.title || "INV 04 · 補貨預警牆 TOP 8") + " (" + dayLabel + ")";
+      var shortTitle = "補貨預警牆";
+      var statW = meas(statStr, kpiF, "700");
+      var fullTW = meas(fullTitle, kpiF, "700");
+      var shortTW = meas(shortTitle, kpiF, "700");
 
-      var MT = compact ? 38 : 46, MB = compact ? 6 : 10;
-      var ML = compact ? 88 : (w >= 560 ? 186 : 148);
-      var MR = compact ? 74 : (w >= 560 ? 124 : 100);
-      var barW = Math.max(50, w - ML - MR);
+      var hdrY1 = pad + Math.round(kpiF * 0.5);
+      var simPlaced = false, dayInTitle = false;
+      var subY = hdrY1 + Math.round((kpiF + bodyF) * 0.5) + 6;
+      if (!cardMode && fullTW + 8 + statW + 8 + simBW <= availW) {
+        dayInTitle = true;
+        drawT(fullTitle, pad, hdrY1, kpiF, cssInk, "left", "700", true, false);
+        drawLocalSimBadge(w - pad, hdrY1);
+        drawT(statStr, w - pad - simBW - 8, hdrY1, kpiF, cssInk, "right", "700", true, true);
+        simPlaced = true;
+      } else if (shortTW + 8 + statW + 8 + simBW <= availW) {
+        drawT(shortTitle, pad, hdrY1, kpiF, cssInk, "left", "700", true, false);
+        drawLocalSimBadge(w - pad, hdrY1);
+        drawT(statStr, w - pad - simBW - 8, hdrY1, kpiF, cssInk, "right", "700", true, true);
+        simPlaced = true;
+      } else if (shortTW + 8 + statW <= availW) {
+        drawT(shortTitle, pad, hdrY1, kpiF, cssInk, "left", "700", true, false);
+        drawT(statStr, w - pad, hdrY1, kpiF, cssInk, "right", "700", true, true);
+      } else {
+        drawT(shortTitle, pad, hdrY1, kpiF, cssInk, "left", "700", true, false);
+        var hdrY2 = hdrY1 + kpiF + 4;
+        drawT(statStr, w - pad, hdrY2, kpiF, cssInk, "right", "700", true, true);
+        subY = hdrY2 + Math.round((kpiF + bodyF) * 0.5) + 6;
+      }
+
+      /* 副標題：不用省略號；放不下改短句，完整說明放 hover */
+      var fullSub = "文字中性色 · 僅右側狀態膠囊標示紅/黃 · │ 門檻線=SS/ROP · ░ 尾端=在途量 · 游標懸停看完整品名";
+      var shortSub = "只有右側膠囊帶紅黃";
+      /* 標題放不下天數時，天數改放副標題開頭；再放不下就只留天數 */
+      if (!dayInTitle) {
+        fullSub = dayLabel + " · " + fullSub;
+        var daySub = dayLabel + " · " + shortSub;
+        var subRoom = availW - (simPlaced ? 0 : simBW + 8);
+        shortSub = meas(daySub, bodyF, "") <= subRoom ? daySub : dayLabel;
+      }
+      var fullSubW = meas(fullSub, bodyF, "");
+      var shortSubW = meas(shortSub, bodyF, "");
+      if (simPlaced && fullSubW <= availW) {
+        drawT(fullSub, pad, subY, bodyF, neutralSub, "left", "", true, false);
+      } else if (!simPlaced && shortSubW + 8 + simBW <= availW) {
+        drawT(shortSub, pad, subY, bodyF, neutralSub, "left", "", true, false);
+        drawLocalSimBadge(w - pad, subY);
+        simPlaced = true;
+      } else if (shortSubW <= availW) {
+        drawT(shortSub, pad, subY, bodyF, neutralSub, "left", "", true, false);
+      }
+
+      var MT = Math.ceil((subY + bodyF * 0.5 + 8) / 8) * 8;
+      var MB = cardMode ? 8 : 16;
+      var capLabels = cardMode ? ["● 急缺", "▲ 預警", "✓ 正常"] : ["● 緊急採購", "▲ 補貨預警", "✓ 庫存正常"];
+      var maxCapW = 0;
+      capLabels.forEach(function (lb) { maxCapW = Math.max(maxCapW, meas(lb, bodyF, "700")); });
+      var MR = cardMode ? Math.max(88, Math.ceil((maxCapW + 20) / 8) * 8) : (w >= 560 ? 136 : 112);
+      var maxSkuW = 0;
+      pool.slice(0, rowsToShow).forEach(function (sk) { maxSkuW = Math.max(maxSkuW, meas(sk.id, bodyF, "600")); });
+      var ML = cardMode ? Math.max(88, Math.ceil((maxSkuW + 16) / 8) * 8) : (w >= 560 ? 232 : 168);
+      var barW = Math.max(56, w - ML - MR - pad);
       var rowH = (h - MT - MB) / rowsToShow;
       hitRows = [];
 
@@ -595,9 +802,8 @@
         var av = lerp(a.avail, b.avail, u);
         var dl = lerp(a.daysLeft, b.daysLeft, u);
         return { sku: sk, pos: pos, avail: av, daysLeft: dl, delta: r1 - r0 };
-      }).filter(function (it) { return it.pos < rowsToShow + 0.4; });
+      }).filter(function (it) { return it.pos < rowsToShow + 0.35; });
 
-      // 往下降的列先畫，往上升的列最後畫在最上層
       merged.sort(function (a, b) {
         var pa = a.delta > 0 ? 0 : (a.delta === 0 ? 1 : 2);
         var pb = b.delta > 0 ? 0 : (b.delta === 0 ? 1 : 2);
@@ -609,32 +815,31 @@
         var y = MT + it.pos * rowH;
         if (y + rowH > h - 2 || y < MT - rowH * 0.5) return;
 
-        var xShift = it.delta < 0 ? Math.sin(Math.PI * u) * 10 : 0;
+        var xShift = it.delta < 0 ? Math.sin(Math.PI * u) * 8 : 0;
         c.save();
         c.translate(xShift, 0);
-        if (it.delta > 0) {
-          c.globalAlpha = 1 - 0.42 * Math.sin(Math.PI * u);
-        }
-        // 不透明底色，防止下層文字透出
-        c.fillStyle = BG;
-        c.fillRect(2, y, w - 4, rowH);
+        if (it.delta > 0) c.globalAlpha = 1 - 0.38 * Math.sin(Math.PI * u);
 
-        var bh = Math.max(6, rowH - (compact ? 3 : 5));
+        c.fillStyle = cssCard;
+        c.fillRect(0, y, w, rowH);
+
+        var bh = Math.max(18, rowH - (cardMode ? 6 : 8));
         var by = y + (rowH - bh) / 2;
         var maxV = sk.max;
 
         var isCrit = it.avail < sk.ss;
         var isWarn = !isCrit && (it.avail < sk.rop);
-        var barCol = isCrit ? "#f43f5e" : (isWarn ? "#fbbf24" : K.mix(V.deep, V.acc2, K.clamp(it.daysLeft / 40, 0.15, 1)));
+        var barCol = K.mix(V.deep, cssAcc, K.clamp(it.daysLeft / 36, 0.25, 0.92));
 
-        // 1. 底槽（Max 上限背景）
+        // 1. 底槽（中性深底）
         c.fillStyle = V.track;
-        c.strokeStyle = V.line;
+        c.strokeStyle = cssLine;
         c.lineWidth = 1;
-        c.fillRect(ML, by, barW, bh);
-        c.strokeRect(ML, by, barW, bh);
+        K.roundRect(c, ML, by, barW, bh, 4);
+        c.fill();
+        c.stroke();
 
-        // 2. 可用量條 = 現有淨可用實心段 + 尾端在途量淡色延伸段
+        // 2. 可用量條（中性青階，不搶右側紅黃狀態膠囊）
         var onOrderQty = Math.max(0, sk.on_order || 0);
         var onOrderPart = Math.min(it.avail, onOrderQty);
         var solidPart = Math.max(0, it.avail - onOrderPart);
@@ -643,130 +848,155 @@
         var extW = Math.max(0, totalW - solidW);
 
         if (solidW > 0.5) {
-          c.fillStyle = (isCrit || isWarn) ? K.mix(V.pane, barCol, isCrit ? 0.5 : 0.42) : barCol;
-          c.fillRect(ML, by + 1, solidW, Math.max(3, bh - 2));
-          if (isCrit || isWarn) { c.fillStyle = barCol; c.fillRect(ML, by + 1, 2, Math.max(3, bh - 2)); }
-          K.specEdge(c, ML + 1, by + 1, Math.max(0, solidW - 2), 0.12);
+          c.fillStyle = K.mix(V.pane, barCol, 0.62);
+          K.roundRect(c, ML + 1, by + 1, Math.max(2, solidW - 1), Math.max(4, bh - 2), 3);
+          c.fill();
+          K.specEdge(c, ML + 2, by + 1, Math.max(0, solidW - 4), 0.14);
         }
         if (extW > 0.5) {
           var extX = ML + solidW;
-          c.fillStyle = barCol;
-          c.globalAlpha = 0.26;
-          c.fillRect(extX, by + 1, extW, Math.max(3, bh - 2));
-          c.globalAlpha = 0.72;
-          c.strokeStyle = barCol;
+          c.fillStyle = K.rgba(cssAcc, 0.22);
+          c.fillRect(extX, by + 1, extW, Math.max(4, bh - 2));
+          c.strokeStyle = neutralSub;
           c.lineWidth = 1;
           c.setLineDash([3, 2]);
           c.strokeRect(extX + 0.5, by + 1.5, Math.max(1, extW - 1), Math.max(2, bh - 3));
           c.setLineDash([]);
-          c.globalAlpha = 1;
         }
 
-        // 3. SS 紅線
+        // 3. SS / ROP 中性門檻刻度線
         var xSS = ML + Math.min(barW, (sk.ss / maxV) * barW);
-        c.strokeStyle = "#f43f5e";
-        c.lineWidth = 2;
-        c.beginPath();
-        c.moveTo(xSS, by - 1);
-        c.lineTo(xSS, by + bh + 1);
-        c.stroke();
+        c.strokeStyle = cssInk;
+        c.lineWidth = 1.6;
+        K.ln(c, xSS, by - 2, xSS, by + bh + 2);
 
-        // 4. ROP 警戒黃線
         var xROP = ML + Math.min(barW, (sk.rop / maxV) * barW);
-        c.strokeStyle = "#fbbf24";
-        c.lineWidth = 1.8;
-        c.beginPath();
-        c.moveTo(xROP, by - 1);
-        c.lineTo(xROP, by + bh + 1);
-        c.stroke();
+        c.strokeStyle = neutralSub;
+        c.lineWidth = 1.4;
+        c.setLineDash([3, 2]);
+        K.ln(c, xROP, by - 2, xROP, by + bh + 2);
+        c.setLineDash([]);
 
-        // 5. Max 上限右端標記線
-        c.strokeStyle = V.acc2;
-        c.lineWidth = 1.5;
-        c.beginPath();
-        c.moveTo(ML + barW, by - 1);
-        c.lineTo(ML + barW, by + bh + 1);
-        c.stroke();
-
-        // 左欄：>=11px 時不硬切，兩行或寬欄省略加「…」
-        var lblCol = isCrit ? "#fb7185" : (isWarn ? "#fbbf24" : FG);
-        var abcCol = sk.abc === "A" ? V.acc3 : (sk.abc === "B" ? V.acc2 : V.dim);
-        var lblFont = Math.max(F(11), K.infoFont(w));
-        if (!compact && rowH >= 26) {
-          // 兩行排版：上行 料號 + ABC 徽章，下行 品名（自動加…）
-          var cyTop = by + bh * 0.28;
-          var cyBot = by + bh * 0.76;
-          text(c, sk.id, 10, cyTop, lblFont, lblCol, "left", "700");
-          var badgeX = 76;
+        // 4. 左欄：文字一律中性色，寬欄顯示料號＋短名（完整名放 hover title）
+        var lblFont = bodyF;
+        if (!cardMode && rowH >= 36) {
+          var cyTop = by + bh * 0.30;
+          var cyBot = by + bh * 0.74;
+          drawT(sk.id, pad, cyTop, lblFont, cssInk, "left", "700", false, false);
+          var badgeX = pad + Math.max(68, Math.ceil(meas(sk.id, lblFont, "700")) + 8);
           c.fillStyle = V.pane;
-          c.strokeStyle = abcCol;
+          c.strokeStyle = neutralSub;
           c.lineWidth = 1;
-          c.fillRect(badgeX, cyTop - 7, 22, 14);
-          c.strokeRect(badgeX, cyTop - 7, 22, 14);
-          text(c, sk.abc, badgeX + 11, cyTop + 0.5, lblFont, abcCol, "center", "700");
+          K.roundRect(c, badgeX, cyTop - 7, 22, 14, 3);
+          c.fill();
+          c.stroke();
+          drawT(sk.abc, badgeX + 11, cyTop + 0.5, lblFont, neutralSub, "center", "700", false, false);
 
-          c.font = lblFont + "px 'Microsoft JhengHei',system-ui,sans-serif";
-          var partFitted = fitText(c, sk.short_name, ML - 18);
-          text(c, partFitted, 10, cyBot, lblFont, V.txt, "left");
+          c.font = lblFont + "px " + FONT_UI;
+          var partFitted = fitText(c, sk.short_name, ML - pad - 12);
+          drawT(partFitted, pad, cyBot, lblFont, neutralSub, "left", "", false, false);
         } else {
-          var onePrefix = sk.id + " [" + sk.abc + "] ";
-          c.font = (isCrit ? "700 " : "") + lblFont + "px 'Microsoft JhengHei',system-ui,sans-serif";
-          var oneLine = compact
-            ? fitText(c, sk.id + "(" + sk.abc + ")", ML - 8)
-            : (onePrefix + fitText(c, sk.short_name, Math.max(16, ML - 14 - c.measureText(onePrefix).width)));
-          text(c, oneLine, ML - 6, by + bh / 2, lblFont, lblCol, "right", isCrit ? "700" : "");
+          drawT(sk.id, ML - 8, by + bh / 2, lblFont, cssInk, "right", "600", false, false);
         }
 
-        // 條內數值與斷料日（保證對比度）
-        var inTxt = Math.round(it.avail) + "/" + sk.rop + " (" + it.daysLeft.toFixed(1) + "d)";
-        if (onOrderQty > 0 && !compact && barW >= 240) {
-          inTxt += " · 途+" + onOrderQty;
+        // 5. 條內數值（全中性色；關鍵斷料天數 >=14 CSS px；底襯遮蔽 SS/ROP 門檻線）
+        var daysTxt = it.daysLeft.toFixed(1) + "d";
+        var qtyTxt = Math.round(it.avail) + "/" + sk.rop + (onOrderQty > 0 && !cardMode && barW >= 240 ? (" · 途+" + onOrderQty) : "");
+        var daysW = meas(daysTxt, kpiF, "700");
+        var showQty = !cardMode && barW > daysW + 64;
+        var fittedQty = "";
+        var qtyW = 0;
+        if (showQty) {
+          c.font = lblFont + "px " + FONT_UI;
+          fittedQty = fitText(c, qtyTxt, barW - daysW - 22);
+          qtyW = c.measureText(fittedQty).width;
         }
-        var inFont = F(11);
-        c.font = "700 " + inFont + "px 'Microsoft JhengHei',system-ui,sans-serif";
-        inTxt = fitText(c, inTxt, barW - 10);
-        var inTxtW = c.measureText(inTxt).width;
-        text(c, inTxt, ML + 6, by + bh / 2, inFont, (!isCrit && !isWarn && solidW > inTxtW + 10 && it.daysLeft > 26) ? V.bg : V.ink, "left", "700");
+        var txtEnd = showQty && fittedQty ? (ML + 16 + daysW + qtyW) : (ML + 8 + daysW);
+        var bgX = ML + 5;
+        var bgW = Math.max(0, Math.min(ML + barW - 1, txtEnd + 3) - bgX);
+        var bgH = Math.min(bh - 2, kpiF + 4);
+        if (bgW > 0 && bgH > 0) {
+          c.save();
+          c.globalAlpha *= 0.85;
+          c.fillStyle = cssCard;
+          K.roundRect(c, bgX, by + (bh - bgH) / 2, bgW, bgH, 3);
+          c.fill();
+          c.restore();
+        }
+        drawT(daysTxt, ML + 8, by + bh / 2, kpiF, cssInk, "left", "700", false, true);
+        if (showQty && fittedQty) {
+          drawT(fittedQty, ML + 16 + daysW, by + bh / 2, lblFont, neutralSub, "left", "", false, false);
+        }
 
-        // 列尾行動標籤
+        // 6. 右側狀態膠囊（全卡唯一帶紅／黃之處）
         var hasTransfer = sk.other_wh_avail > 0;
-        var actText = hasTransfer ? ("調撥優先(+" + sk.other_wh_avail + ")") : "緊急採購";
-        if (compact) actText = hasTransfer ? "調撥優先" : "採購";
-        var actCol = hasTransfer ? V.acc2 : (isCrit ? "#f43f5e" : "#f59e0b");
+        var capCol = isCrit ? cssCrit : (isWarn ? cssWarn : cssOk);
+        var capGlyph = isCrit ? "● " : (isWarn ? "▲ " : "✓ ");
+        var actText = isCrit
+          ? (hasTransfer ? (capGlyph + "調撥+" + sk.other_wh_avail) : (capGlyph + "緊急採購"))
+          : (isWarn ? (capGlyph + "補貨預警") : (capGlyph + "庫存正常"));
+        if (cardMode) actText = isCrit ? "● 急缺" : (isWarn ? "▲ 預警" : "✓ 正常");
 
-        var tagX = ML + barW + 6;
-        var tagW = MR - 10;
-        c.fillStyle = hasTransfer ? K.rgba(V.acc, 0.12) : K.rgba(actCol, 0.1);
-        c.strokeStyle = actCol;
-        c.lineWidth = 1;
-        c.fillRect(tagX, by, tagW, bh);
-        c.strokeRect(tagX, by, tagW, bh);
-        c.font = "700 " + F(11) + "px 'Microsoft JhengHei',system-ui,sans-serif";
-        text(c, fitText(c, actText, tagW - 6), tagX + tagW / 2, by + bh / 2, F(11), actCol, "center", "700");
+        var tagX = ML + barW + 8;
+        var tagW = MR - 8;
+        var capH = Math.min(bh, Math.max(24, bodyF + 6));
+        var capY = by + (bh - capH) / 2;
+        var capR = Math.round(capH / 2);
+        c.fillStyle = K.rgba(capCol, isCrit ? 0.24 : (isWarn ? 0.22 : 0.14));
+        c.strokeStyle = capCol;
+        c.lineWidth = 1.4;
+        K.roundRect(c, tagX, capY, tagW, capH, capR);
+        c.fill();
+        c.stroke();
+        c.font = "700 " + bodyF + "px " + FONT_UI;
+        var capDrawn = cardMode ? actText : fitText(c, actText, tagW - 12);
+        drawT(capDrawn, tagX + tagW / 2, capY + capH / 2 + 0.5, bodyF, cssInk, "center", "700", false, false);
 
         K.kvPort(c, ML, by + bh / 2, isCrit);
-        if (it.pos < 0.5 && it.delta === 0) K.activeHalo(c, ML, by, barW, bh, compact ? 5 : 9);
+        if (it.pos < 0.5 && it.delta === 0) K.activeHalo(c, ML, by, barW, bh, cardMode ? 5 : 8);
         hitRows.push({
-          y: by, h: bh,
-          tip: sk.name + " [" + sk.abc + "/" + sk.xyz + "/" + sk.fmr + "]｜現有:" + sk.on_hand + " + 在途:" + sk.on_order + " − 分配:" + sk.allocated + " = 可用:" + Math.round(it.avail) + " (ROP:" + sk.rop + ", SS:" + sk.ss + ")｜預計斷料:" + it.daysLeft.toFixed(1) + "天｜" + (hasTransfer ? ("他倉餘量+" + sk.other_wh_avail + " → 調撥優先") : "緊急採購")
+          y: y, h: rowH,
+          tip: sk.id + " · " + sk.name + " [" + sk.abc + "/" + sk.xyz + "/" + sk.fmr + "]｜現有:" + sk.on_hand + " + 在途:" + sk.on_order + " − 分配:" + sk.allocated + " = 可用:" + Math.round(it.avail) + " (ROP:" + sk.rop + ", SS:" + sk.ss + ")｜預計斷料:" + it.daysLeft.toFixed(1) + "天｜" + (hasTransfer ? ("他倉餘量+" + sk.other_wh_avail + " → 調撥優先") : "緊急採購") + "｜模擬資料"
         });
         c.restore();
       });
 
-      drawSimBadge(c, w, 14, compact);
+      var hdrOverlaps = [];
+      for (var hi = 0; hi < _audHdr.length; hi++) {
+        for (var hj = hi + 1; hj < _audHdr.length; hj++) {
+          var ha = _audHdr[hi], hb = _audHdr[hj];
+          if (Math.abs(ha.y - hb.y) < Math.max(ha.px, hb.px) * 0.85 && ha.x < hb.x + hb.w && hb.x < ha.x + ha.w) {
+            hdrOverlaps.push([ha.text, hb.text]);
+          }
+        }
+      }
+      var minEff = _audItems.reduce(function (m, it) { return Math.min(m, it.effPx); }, Infinity);
+      var kpiList = _audItems.filter(function (it) { return it.isKpi; });
+      var minKpiEff = kpiList.reduce(function (m, it) { return Math.min(m, it.effPx); }, Infinity);
+      cv.__a23TextAudit = { id: 40, scale: +dispScale.toFixed(4), clientW: +dispW.toFixed(1), logicW: w, minEffPx: isFinite(minEff) ? minEff : 0, minKpiEffPx: isFinite(minKpiEff) ? minKpiEff : 0, headerOverlaps: hdrOverlaps, headerItems: _audHdr, itemCount: _audItems.length };
+      if (cv.dataset) cv.dataset.a23Audit = JSON.stringify(cv.__a23TextAudit);
+
       return dayLabel;
     }, o);
   }
 
   /* =========================================================================
-   * #41 invWarehouseHeat — 儲位熱力＋揀貨動線 (S2 質感強化版)
-   * - 格子漸層＋內陰影；F 類微光、R 類壓暗拉開對比
-   * - 走道流向底紋＋出貨口脈衝光暈
-   * - 粒子放大並加確定性拖尾
-   * - 錯放格紅色閃框＋指向黃金儲位虛線建議箭頭
+   * #41 invWarehouseHeat — 儲位熱力＋揀貨動線 (Tier-3 Fix 2026-12-22)
+   * 格子單一青色深淺；格內代碼移至 hover；動線改細線加箭頭取代點串；補圖例。
    * ========================================================================= */
   function invWarehouseHeat(cv, d, opt) {
     var o = opt || {};
+    function cssVar(name, fb) {
+      try {
+        if (typeof g.getComputedStyle === "function" && g.document && g.document.documentElement) {
+          var v = g.getComputedStyle(g.document.documentElement).getPropertyValue(name);
+          if (v && v.trim()) return v.trim();
+        }
+      } catch (e) {}
+      return fb;
+    }
+    var cssBg = cssVar("--bg", BG), cssCard = cssVar("--card", BG), cssLine = cssVar("--line", "#1e293b");
+    var cssInk = cssVar("--ink", FG), cssDim = cssVar("--dim", DIM), cssAcc = cssVar("--acc", PAL[1]);
     var inv = resolveInvData(d);
     var skus = (inv.skus && inv.skus.length) ? inv.skus : [];
     var cells = [];
@@ -785,47 +1015,13 @@
         var freq = match ? match.pick_freq : 0;
         var misplaced = match ? (fmr === "F" && r >= 5) : false;
         cells.push({
-          row: r,
-          col: cl,
-          wh: whTarget,
-          empty: !match,
+          row: r, col: cl, wh: whTarget, empty: !match,
           sku: match ? match.id : null,
           fullName: match ? match.name : "空儲位",
-          fmr: fmr,
-          freq: freq,
-          misplaced: misplaced,
-          golden: r <= 2
+          fmr: fmr, freq: freq, misplaced: misplaced, golden: r <= 2
         });
       }
     }
-
-    // 預先為每顆錯放格配對一個黃金儲位目標（優先同倉 R1/R2 非 F 類儲位，確保確定性）
-    var goldenTargets = {};
-    cells.forEach(function (cell, idx) {
-      if (!cell.misplaced) return;
-      var cand = cells.filter(function (gCell) {
-        return gCell.wh === cell.wh && gCell.row <= 2 && gCell.fmr !== "F";
-      });
-      if (!cand.length) {
-        cand = cells.filter(function (gCell) { return gCell.wh === cell.wh && gCell.row <= 2; });
-      }
-      var pick = cand[idx % cand.length] || cells[0];
-      goldenTargets[cell.row + "-" + cell.col] = pick;
-    });
-
-    // 預先建立決定性揀貨粒子池
-    var particles = [];
-    cells.forEach(function (cell, ci) {
-      if (cell.empty) return;
-      var pCount = cell.fmr === "F" ? 4 : (cell.fmr === "M" ? 2 : 1);
-      for (var pi = 0; pi < pCount; pi++) {
-        particles.push({
-          cell: cell,
-          phase: ((ci * 17 + pi * 31) % 100) / 100,
-          speed: 0.035 + (cell.freq / 100) * 0.025
-        });
-      }
-    });
 
     var hitCells = [];
     bindHover(cv, function (x, y) {
@@ -833,297 +1029,322 @@
         var r = hitCells[i];
         if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return r.tip;
       }
-      return "INV 05 · 儲位 FMR 熱力＋揀貨動線（模擬資料）";
+      return "INV 05 · 儲位熱力＋揀貨動線（游標移至儲位格檢視料號與頻率，模擬資料）";
     });
 
-    /* §6.7（2026-11-16 S11）：F/M/R 改主題單色 6 階（亮→暗）、黃金區改主色框；紅只留錯放語意；調儲建議改曼哈頓沿走道 arcTo；格內兩行依格高決定（防互疊） */
-    var TX = g.A23Tex, K = TX.kit(TX.theme("#38bdf8")), V = K.V;
+    var TX = g.A23Tex, K = TX.kit(TX.theme(cssAcc)), V = K.V;
+    var neutralSub = K.mix(cssDim, cssInk, 0.45);
+    var fCount = cells.filter(function (x) { return x.fmr === "F"; }).length;
+
+    function drawArrowHead(c, x, y, ang, size, col) {
+      c.save();
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x - size * Math.cos(ang - 0.42), y - size * Math.sin(ang - 0.42));
+      c.lineTo(x - size * Math.cos(ang + 0.42), y - size * Math.sin(ang + 0.42));
+      c.closePath();
+      c.strokeStyle = cssBg;
+      c.lineWidth = 3;
+      c.lineJoin = "round";
+      c.stroke();
+      c.fillStyle = col;
+      c.fill();
+      c.restore();
+    }
+
     return driver(120, function (t) {
       var s = fit(cv), c = s.c, w = s.w, h = s.h;
+      var dispW = (cv.clientWidth && cv.clientWidth > 0) ? cv.clientWidth : (cv.getBoundingClientRect ? cv.getBoundingClientRect().width : w);
+      var dispScale = (dispW > 0 && w > 0) ? Math.min(1, dispW / w) : 1;
+      var effScale = Math.max(0.45, dispScale);
+      var cardMode = dispScale < 0.85 || w < 520;
       var compact = w < 420 || h < 260;
-      var F = function (sz) { return fsz(w, compact, sz); };
+      var bodyF = Math.max(11, Math.ceil(11 / effScale), K.infoFont(w), fsz(w, compact, 11));
+      var kpiF = Math.max(14, Math.ceil(14 / effScale), bodyF + 2);
+      var FONT_UI = "'Microsoft JhengHei',system-ui,sans-serif";
+      var _audItems = [], _audHdr = [];
+      function meas(str, sz, wt) {
+        c.font = (wt ? wt + " " : "") + sz + "px " + FONT_UI;
+        return c.measureText(String(str)).width;
+      }
+      function drawT(str, x, y, sz, col, align, wt, isHdr, isKpi) {
+        text(c, str, x, y, sz, col, align, wt);
+        var mw = meas(str, sz, wt);
+        var bx = align === "right" ? x - mw : (align === "center" ? x - mw / 2 : x);
+        var rec = { text: String(str), x: +bx.toFixed(1), y: +y.toFixed(1), w: +mw.toFixed(1), px: sz, effPx: +(sz * dispScale).toFixed(2), isKpi: !!isKpi, isHeader: !!isHdr };
+        _audItems.push(rec);
+        if (isHdr) _audHdr.push(rec);
+      }
+      function drawLocalSimBadge(rx, cy) {
+        var bTxt = "模擬資料";
+        var bw = Math.ceil(meas(bTxt, bodyF, "700")) + 12;
+        var bh = bodyF + 6;
+        var bx = rx - bw, by = Math.max(2, cy - bh / 2);
+        var warnCol = cssVar("--warn", PAL[6]);
+        c.fillStyle = K.rgba(warnCol, 0.2);
+        c.strokeStyle = warnCol;
+        c.lineWidth = 1;
+        c.fillRect(bx, by, bw, bh);
+        c.strokeRect(bx, by, bw, bh);
+        drawT(bTxt, bx + bw / 2, by + bh / 2 + 0.5, bodyF, warnCol, "center", "700", true, false);
+        return bw;
+      }
 
-      c.font = "700 " + F(13) + "px 'Microsoft JhengHei',system-ui,sans-serif";
-      var headTitle = fitText(c, o.title || "INV 05 · 儲位 FMR 熱力＋揀貨動線", w - (w >= 560 || !compact ? 86 : 64));
-      text(c, headTitle, 10, 14, F(13), FG, "left", "700");
+      var pad = cardMode ? 8 : 16;
+      var availW = w - pad * 2;
+      var simBW = Math.ceil(meas("模擬資料", bodyF, "700")) + 12;
+      var fullTitle = o.title || "INV 05 · 儲位 FMR 熱力＋揀貨動線";
+      var shortTitle = "儲位熱力＋動線";
+      var statStr = cardMode ? ("高頻F " + fCount + "格") : ("高頻 F " + fCount + " 格");
+      var fullTW = meas(fullTitle, kpiF, "700");
+      var shortTW = meas(shortTitle, kpiF, "700");
+      var statW = meas(statStr, kpiF, "700");
 
-      var legY = compact ? 28 : 32;
-      c.font = F(11) + "px 'Microsoft JhengHei',system-ui,sans-serif";
-      var legStr = fitText(c, "F(高頻微光) / M(中頻) / R(低頻壓暗) · 金框=黃金儲位 · 紅閃箭頭=錯放調儲建議", w - 20);
-      text(c, legStr, 10, legY, F(11), DIM, "left");
+      var hdrY1 = pad + Math.round(kpiF * 0.5);
+      var legY = hdrY1 + Math.round((kpiF + bodyF) * 0.5) + 8;
+      var simPlaced = false;
+      if (!cardMode && fullTW + 8 + statW + 8 + simBW <= availW) {
+        drawT(fullTitle, pad, hdrY1, kpiF, cssInk, "left", "700", true, false);
+        drawLocalSimBadge(w - pad, hdrY1);
+        drawT(statStr, w - pad - simBW - 8, hdrY1, kpiF, V.acc3, "right", "700", true, true);
+        simPlaced = true;
+      } else if (shortTW + 8 + statW + 8 + simBW <= availW) {
+        drawT(shortTitle, pad, hdrY1, kpiF, cssInk, "left", "700", true, false);
+        drawLocalSimBadge(w - pad, hdrY1);
+        drawT(statStr, w - pad - simBW - 8, hdrY1, kpiF, V.acc3, "right", "700", true, true);
+        simPlaced = true;
+      } else if (shortTW + 8 + statW <= availW) {
+        drawT(shortTitle, pad, hdrY1, kpiF, cssInk, "left", "700", true, false);
+        drawT(statStr, w - pad, hdrY1, kpiF, V.acc3, "right", "700", true, true);
+      } else {
+        drawT(shortTitle, pad, hdrY1, kpiF, cssInk, "left", "700", true, false);
+        var hdrY2 = hdrY1 + kpiF + 4;
+        drawT(statStr, w - pad, hdrY2, kpiF, V.acc3, "right", "700", true, true);
+        legY = hdrY2 + Math.round((kpiF + bodyF) * 0.5) + 8;
+      }
 
-      var ML = compact ? 32 : 52, MR = compact ? 12 : 20;
-      var MT = compact ? 42 : 52, MB = compact ? 28 : 38;
+      // 圖例列（8px 網格間距、單一青色色階＋動線箭頭圖示）
+      var lx = pad;
+      var legItems = cardMode
+        ? [
+            { label: "高頻F", col: V.acc2, border: V.acc3 },
+            { label: "中頻M", col: K.mix(V.deep, cssAcc, 0.48), border: V.acc },
+            { label: "低頻R", col: K.mix(cssCard, V.deep, 0.55), border: V.line2 },
+            { label: "空", col: cssBg, border: cssLine }
+          ]
+        : [
+            { label: "高頻 F", col: V.acc2, border: V.acc3 },
+            { label: "中頻 M", col: K.mix(V.deep, cssAcc, 0.48), border: V.acc },
+            { label: "低頻 R", col: K.mix(cssCard, V.deep, 0.55), border: V.line2 },
+            { label: "空儲位", col: cssBg, border: cssLine }
+          ];
+      legItems.forEach(function (it) {
+        var iw = 16 + meas(it.label, bodyF, "") + 8;
+        if (lx + iw > w - pad) return;
+        c.fillStyle = it.col;
+        c.strokeStyle = it.border;
+        c.lineWidth = 1;
+        K.roundRect(c, lx, legY - 5, 12, 10, 2);
+        c.fill();
+        c.stroke();
+        drawT(it.label, lx + 16, legY + 0.5, bodyF, neutralSub, "left", "", true, false);
+        lx += iw;
+      });
+      if (!simPlaced && lx + 8 + simBW <= w - pad) {
+        drawLocalSimBadge(w - pad, legY);
+        simPlaced = true;
+      }
+      if (!cardMode && lx < w - 180) {
+        var arrowW = 24 + meas("揀貨動線", bodyF, "") + 8;
+        if (lx + arrowW <= w - pad) {
+          c.strokeStyle = V.acc3;
+          c.lineWidth = 1.6;
+          K.ln(c, lx, legY, lx + 18, legY);
+          drawArrowHead(c, lx + 20, legY, 0, 6, V.acc3);
+          drawT("揀貨動線", lx + 24, legY + 0.5, bodyF, neutralSub, "left", "", true, false);
+          lx += arrowW;
+        }
+        var goldTxt = "黃金區 R1–R2 (懸停看料號)";
+        if (lx + 16 + meas(goldTxt, bodyF, "") <= w - pad) {
+          c.strokeStyle = V.acc3;
+          c.lineWidth = 1.2;
+          c.setLineDash([4, 2]);
+          c.strokeRect(lx, legY - 5, 12, 10);
+          c.setLineDash([]);
+          drawT(goldTxt, lx + 16, legY + 0.5, bodyF, neutralSub, "left", "", true, false);
+        }
+      }
+
+      var rLblW = Math.ceil(meas("R6", bodyF, "700"));
+      var ML = Math.max(cardMode ? 32 : 48, Math.ceil((rLblW + 12) / 8) * 8);
+      var MR = cardMode ? 8 : 16;
+      var MT = Math.ceil((legY + bodyF * 0.5 + 8) / 8) * 8;
+      var dockH = Math.max(24, bodyF + 8);
+      var MB = dockH + 16;
       var W = w - ML - MR, H = h - MT - MB;
 
       var aisleX = ML + W * 0.5;
-      var aisleW = Math.max(18, W * 0.095);
-      var dockW = Math.min(180, W * 0.42), dockH = compact ? 18 : 24;
-      var dockX = aisleX - dockW / 2, dockY = h - dockH - 5;
+      var aisleW = Math.max(24, Math.round(W * 0.095 / 8) * 8);
+      var dockTxt = cardMode ? "▼ 出貨口" : "▼ 出貨口 SHIPPING DOCK";
+      var dockTxtW = meas(dockTxt, bodyF, "700");
+      var dockW = Math.min(W * 0.72, Math.max(cardMode ? 120 : 208, dockTxtW + 24));
+      var dockX = aisleX - dockW / 2, dockY = h - dockH - 8;
 
       function cellRect(r, cl) {
         var invR = 6 - r;
-        var rowBandH = (H - 14) / 6;
-        var aisleGap = (invR >= 2 ? 6 : 0) + (invR >= 4 ? 6 : 0);
+        var rowBandH = (H - 16) / 6;
+        var aisleGap = (invR >= 2 ? 8 : 0) + (invR >= 4 ? 8 : 0);
         var cy = MT + invR * rowBandH + aisleGap;
-        var ch = rowBandH - (compact ? 4 : 7);
-
+        var ch = Math.max(10, rowBandH - 8);
         var halfW = (W - aisleW) / 2;
-        var cw = (halfW / 4) - (compact ? 3 : 5);
-        var cx;
-        if (cl <= 4) {
-          cx = ML + (cl - 1) * (halfW / 4) + 1;
-        } else {
-          cx = aisleX + aisleW / 2 + (cl - 5) * (halfW / 4) + 2;
-        }
+        var cw = Math.max(10, (halfW / 4) - 8);
+        var cx = cl <= 4
+          ? (ML + (cl - 1) * (halfW / 4) + 4)
+          : (aisleX + aisleW / 2 + (cl - 5) * (halfW / 4) + 4);
         return { x: cx, y: cy, w: cw, h: ch, cx: cx + cw / 2, cy: cy + ch / 2 };
       }
 
-      // 1. 中央主走道＋流向底紋（確定性隨 t 下流動）
+      // 1. 中央主走道底槽
       c.fillStyle = V.pane;
       c.fillRect(aisleX - aisleW / 2, MT, aisleW, dockY - MT);
-      c.save();
-      c.beginPath();
-      c.rect(aisleX - aisleW / 2, MT, aisleW, dockY - MT);
-      c.clip();
-      var chevSpacing = 18;
-      var chevOffset = (t * 2.4) % chevSpacing;
-      c.strokeStyle = "rgba(56,189,248,0.28)";
-      c.lineWidth = 1.5;
-      for (var cyy = MT - chevSpacing + chevOffset; cyy < dockY + chevSpacing; cyy += chevSpacing) {
-        c.beginPath();
-        c.moveTo(aisleX - aisleW * 0.3, cyy - 4);
-        c.lineTo(aisleX, cyy + 3);
-        c.lineTo(aisleX + aisleW * 0.3, cyy - 4);
-        c.stroke();
-      }
-      c.restore();
+      c.strokeStyle = cssLine;
+      c.lineWidth = 1;
+      c.strokeRect(aisleX - aisleW / 2 + 0.5, MT + 0.5, aisleW - 1, dockY - MT - 1);
 
-      // 支走道底色與流向虛線
-      [cellRect(4, 1), cellRect(2, 1)].forEach(function (refR) {
-        var hy = refR.y - 4;
-        c.strokeStyle = "rgba(56,189,248,0.18)";
-        c.lineWidth = 1;
-        c.setLineDash([4, 4]);
-        c.lineDashOffset = -(t * 1.6);
-        c.beginPath();
-        c.moveTo(ML, hy);
-        c.lineTo(aisleX - aisleW / 2, hy);
-        c.moveTo(ML + W, hy);
-        c.lineTo(aisleX + aisleW / 2, hy);
-        c.stroke();
-        c.setLineDash([]);
-        c.lineDashOffset = 0;
-      });
-
-      // 2. 出貨口脈衝光暈
-      var dockPulse = 0.5 + 0.5 * Math.sin(t * 0.45);
-      var gradAura = c.createRadialGradient(aisleX, dockY + dockH * 0.3, 4, aisleX, dockY + dockH * 0.3, dockW * (0.65 + 0.12 * dockPulse));
-      gradAura.addColorStop(0, "rgba(16,185,129," + (0.38 + 0.24 * dockPulse).toFixed(3) + ")");
-      gradAura.addColorStop(0.6, "rgba(16,185,129," + (0.12 + 0.08 * dockPulse).toFixed(3) + ")");
-      gradAura.addColorStop(1, "rgba(16,185,129,0)");
-      c.fillStyle = gradAura;
-      c.fillRect(aisleX - dockW * 0.9, dockY - dockH * 1.4, dockW * 1.8, dockH * 3.0);
-
-      // 3. 繪製儲位格（漸層＋內陰影；F 微光、R 壓暗）
-      var pulse = 0.5 + 0.5 * Math.sin(t * 0.38);
+      // 2. 繪製單一青色色相深淺熱力格（格內不塞文字，代碼全移 hover）
       hitCells = [];
       cells.forEach(function (cell) {
         var rc = cellRect(cell.row, cell.col);
+        var subC = cell.col <= 4 ? cell.col : (cell.col - 4);
         if (cell.empty) {
-          c.fillStyle = "rgba(15,23,42,0.45)";
-          c.fillRect(rc.x, rc.y, rc.w, rc.h);
-          c.strokeStyle = "#1e293b";
+          c.fillStyle = cssBg;
+          K.roundRect(c, rc.x, rc.y, rc.w, rc.h, 3);
+          c.fill();
+          c.strokeStyle = cssLine;
           c.lineWidth = 1;
-          c.strokeRect(rc.x, rc.y, rc.w, rc.h);
-          var subC = cell.col <= 4 ? cell.col : (cell.col - 4);
+          c.stroke();
           hitCells.push({
             x: rc.x, y: rc.y, w: rc.w, h: rc.h,
-            tip: cell.wh + "-R" + cell.row + "-C" + subC + "｜空儲位"
+            tip: cell.wh + "-R" + cell.row + "-C" + subC + "｜空儲位｜模擬資料"
           });
           return;
         }
         var grad = c.createLinearGradient(rc.x, rc.y, rc.x, rc.y + rc.h);
         if (cell.fmr === "F") {
           grad.addColorStop(0, V.acc3);
-          grad.addColorStop(0.55, V.acc2);
-          grad.addColorStop(1, V.acc);
+          grad.addColorStop(1, cssAcc);
         } else if (cell.fmr === "M") {
-          grad.addColorStop(0, K.mix(V.deep, V.acc, 0.55));
+          grad.addColorStop(0, K.mix(V.deep, cssAcc, 0.58));
           grad.addColorStop(1, V.deep);
         } else {
-          grad.addColorStop(0, V.card);
-          grad.addColorStop(1, V.pane);
+          grad.addColorStop(0, K.mix(cssCard, V.deep, 0.62));
+          grad.addColorStop(1, cssCard);
         }
 
-        c.save();
-        if (cell.fmr === "F") {
-          c.shadowBlur = 10;
-          c.shadowColor = K.rgba(V.acc2, 0.42);
-        }
         c.fillStyle = grad;
-        c.globalAlpha = cell.fmr === "F" ? 0.95 : (cell.fmr === "M" ? 0.85 : 0.72);
-        c.fillRect(rc.x, rc.y, rc.w, rc.h);
-        c.restore();
-
-        // 內高光與內陰影（層次感）
-        c.strokeStyle = cell.fmr === "F" ? "rgba(255,255,255,0.38)" : (cell.fmr === "M" ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.06)");
-        c.lineWidth = 1;
-        c.beginPath();
-        c.moveTo(rc.x + 1, rc.y + 1);
-        c.lineTo(rc.x + rc.w - 1, rc.y + 1);
+        K.roundRect(c, rc.x, rc.y, rc.w, rc.h, 3);
+        c.fill();
+        K.specEdge(c, rc.x + 2, rc.y + 1, Math.max(0, rc.w - 4), cell.fmr === "F" ? 0.24 : 0.08);
+        c.strokeStyle = cell.fmr === "F" ? V.acc3 : (cell.fmr === "M" ? V.acc : V.line2);
+        c.lineWidth = cell.misplaced ? 1.8 : 1;
+        if (cell.misplaced) c.setLineDash([4, 2]);
+        K.roundRect(c, rc.x + 0.5, rc.y + 0.5, rc.w - 1, rc.h - 1, 3);
         c.stroke();
+        c.setLineDash([]);
 
-        c.strokeStyle = "rgba(0,0,0,0.45)";
-        c.beginPath();
-        c.moveTo(rc.x + 1, rc.y + rc.h - 1);
-        c.lineTo(rc.x + rc.w - 1, rc.y + rc.h - 1);
-        c.stroke();
-
-        c.strokeStyle = cell.fmr === "R" ? V.line : V.line2;
-        c.strokeRect(rc.x, rc.y, rc.w, rc.h);
-
-        // 格內文字（非 compact 時兩行：上行料號末三碼，下行 F·頻率；compact 維持單字母）
-        var txtCol = cell.fmr === "F" ? V.bg : (cell.fmr === "M" ? V.ink : V.dim);
-        var fc = compact ? F(11) : Math.max(K.infoFont(w), F(11));
-        if (compact || rc.h < fc * 2.2 + 4) {
-          text(c, compact ? cell.fmr : (cell.sku ? cell.sku.slice(-3) : cell.fmr), rc.cx, rc.cy, fc, txtCol, "center", "700");
-        } else {
-          var skuTail = cell.sku ? cell.sku.slice(-3) : "";
-          text(c, skuTail, rc.cx, rc.cy - fc * 0.55, fc, txtCol, "center", "700");
-          text(c, cell.fmr + "·" + cell.freq, rc.cx, rc.cy + fc * 0.6, fc, txtCol, "center", "600");
-        }
-
-        // 錯放格：紅色閃框
         if (cell.misplaced) {
-          c.save();
-          c.shadowBlur = 8 + 4 * pulse;
-          c.shadowColor = "rgba(244,63,94,0.8)";
-          c.strokeStyle = mix("#ef4444", "#fca5a5", pulse);
-          c.lineWidth = compact ? 2 : 2.6;
-          c.strokeRect(rc.x - 1, rc.y - 1, rc.w + 2, rc.h + 2);
-          c.restore();
-
-          c.fillStyle = pulse > 0.45 ? "#ef4444" : "#b91c1c";
-          if (compact) {
-            /* S12：320 寬列距不足 → 徽章改格內右上角標（不再壓上一列） */
-            var tagS = Math.max(8, Math.min(11, rc.h * 0.45));
-            c.fillRect(rc.x + rc.w - tagS, rc.y, tagS, tagS);
-            text(c, "錯", rc.x + rc.w - tagS / 2, rc.y + tagS / 2 + 0.5, Math.max(6, tagS - 3), "#ffffff", "center", "700");
-          } else {
-            var badgeH = 15, badgeW = Math.min(rc.w, 42);
-            c.fillRect(rc.cx - badgeW / 2, rc.y - badgeH + 3, badgeW, badgeH);
-            text(c, "錯放", rc.cx, rc.y - badgeH / 2 + 3.5, F(11), "#ffffff", "center", "700");
-          }
+          K.kvPort(c, rc.x + rc.w - 6, rc.y + 6, true);
         }
 
         hitCells.push({
           x: rc.x, y: rc.y, w: rc.w, h: rc.h,
-          tip: cell.wh + "-R" + cell.row + "-C" + cell.col + "｜" + cell.fullName + "｜" + cell.fmr + "類 頻率:" + cell.freq + (cell.misplaced ? "｜⚠ 遠區錯放，建議移至黃金儲位" : (cell.golden ? "｜★ 黃金儲位" : ""))
+          tip: cell.wh + "-R" + cell.row + "-C" + subC + "｜" + (cell.sku || "") + " " + cell.fullName + "｜" + cell.fmr + "類 頻率:" + cell.freq + (cell.misplaced ? "｜⚠ 遠區錯放，建議移至黃金儲位 R1–R2" : (cell.golden ? "｜★ 黃金儲位" : "")) + "｜模擬資料"
         });
       });
 
-      // 4. 黃金儲位區外框
+      // 3. 黃金儲位區外框
       var gTopLeft = cellRect(2, 1), gBotRight = cellRect(1, 8);
       var gx = gTopLeft.x - 4, gy = gTopLeft.y - 4;
       var gw = (gBotRight.x + gBotRight.w) - gTopLeft.x + 8;
       var gh = (gBotRight.y + gBotRight.h) - gTopLeft.y + 8;
       c.strokeStyle = V.acc3;
-      c.lineWidth = 1.5;
+      c.lineWidth = 1.4;
       c.setLineDash([5, 3]);
       c.strokeRect(gx, gy, gw, gh);
       c.setLineDash([]);
-      c.font = "700 " + F(11) + "px 'Microsoft JhengHei',system-ui,sans-serif";
-      var gLab = "★ 黃金儲位區 (R1–R2)", gLw = c.measureText(gLab).width + 10, gLh = F(11) + 4;
-      c.fillStyle = V.pane; K.roundRect(c, gx + 4, gy - gLh / 2, gLw, gLh, 3); c.fill();
-      c.strokeStyle = V.acc3; c.lineWidth = 1; K.roundRect(c, gx + 4.5, gy - gLh / 2 + 0.5, gLw - 1, gLh - 1, 3); c.stroke();
-      text(c, gLab, gx + 9, gy + 0.5, F(11), V.acc3, "left", "700");
+      var gLab = cardMode ? "★ 黃金區" : "★ 黃金儲位區 R1–R2";
+      var gLw = meas(gLab, bodyF, "700") + 12, gLh = bodyF + 6;
+      c.fillStyle = V.pane;
+      K.roundRect(c, gx + 8, gy - gLh / 2, gLw, gLh, 3);
+      c.fill();
+      c.strokeStyle = V.acc3;
+      c.lineWidth = 1;
+      c.stroke();
+      drawT(gLab, gx + 14, gy + 0.5, bodyF, V.acc3, "left", "700", false, false);
 
       // 左側列標示
-      for (var r = 1; r <= 6; r++) {
-        var rRect = cellRect(r, 1);
-        text(c, "R" + r, ML - 8, rRect.cy, F(11), r <= 2 ? V.acc3 : DIM, "right", r <= 2 ? "700" : "");
+      for (var rr = 1; rr <= 6; rr++) {
+        var rRect = cellRect(rr, 1);
+        drawT("R" + rr, ML - 6, rRect.cy, bodyF, rr <= 2 ? V.acc3 : neutralSub, "right", rr <= 2 ? "700" : "600", false, false);
       }
 
-      // 5. 錯放格指向黃金儲位之虛線建議箭頭
-      cells.forEach(function (cell) {
-        if (!cell.misplaced) return;
-        var tgt = goldenTargets[cell.row + "-" + cell.col];
-        if (!tgt) return;
-        var srcR = cellRect(cell.row, cell.col);
-        var dstR = cellRect(tgt.row, tgt.col);
-        var ctrlX = (srcR.cx < aisleX) ? (aisleX - aisleW * 0.25) : (aisleX + aisleW * 0.25);
-        var ctrlY = (srcR.cy + dstR.cy) * 0.5;
-
-        c.save();
-        c.strokeStyle = "rgba(244,63,94,0.88)";
-        c.lineWidth = 1.8;
-        c.setLineDash([5, 4]);
-        c.lineDashOffset = -(t * 2.2);
-        var sgn = dstR.cx > ctrlX ? 1 : -1, tipX = dstR.cx - sgn * dstR.w * 0.28, tipY = dstR.cy;
-        var route = [[srcR.cx + (srcR.cx < ctrlX ? 1 : -1) * srcR.w * 0.28, srcR.cy], [ctrlX, srcR.cy], [ctrlX, dstR.cy], [tipX, tipY]];
-        K.orthPath(c, route, 6);
-        c.setLineDash([]);
-        c.lineDashOffset = 0;
-        K.kvPort(c, route[0][0], route[0][1], true);
-        var ang = sgn > 0 ? 0 : Math.PI;
-        c.fillStyle = "#fb7185";
-        c.beginPath();
-        c.moveTo(tipX, tipY);
-        c.lineTo(tipX - 8 * Math.cos(ang - 0.45), tipY - 8 * Math.sin(ang - 0.45));
-        c.lineTo(tipX - 8 * Math.cos(ang + 0.45), tipY - 8 * Math.sin(ang + 0.45));
-        c.closePath();
-        c.fill();
-        c.restore();
-      });
-
-      // 6. 揀貨粒子（放大＋確定性拖尾，嚴禁狀態累加）
-      function posAt(pt, rc, uVal) {
-        if (uVal < 0.45) {
-          return [lerp(rc.cx, aisleX + (pt.cell.col <= 4 ? -4 : 4), uVal / 0.45), rc.cy];
-        }
-        return [aisleX + (pt.cell.col <= 4 ? -4 : 4), lerp(rc.cy, dockY, (uVal - 0.45) / 0.55)];
-      }
-      particles.forEach(function (pt) {
-        var rc = cellRect(pt.cell.row, pt.cell.col);
-        var u = (t * pt.speed + pt.phase) % 1;
-        var pCol = pt.cell.fmr === "F" ? V.acc3 : (pt.cell.fmr === "M" ? V.acc2 : V.dim);
-        var baseR = pt.cell.fmr === "F" ? (compact ? 2.8 : 4.2) : (pt.cell.fmr === "M" ? (compact ? 2.2 : 3.2) : (compact ? 1.8 : 2.4));
-
-        // 4 段拖尾（不跨回頭邊界）
-        for (var k = 4; k >= 1; k--) {
-          var uTrail = u - k * 0.015;
-          if (uTrail < 0) continue;
-          var tp = posAt(pt, rc, uTrail);
-          c.fillStyle = pCol;
-          c.globalAlpha = (5 - k) * 0.14;
-          c.beginPath();
-          c.arc(tp[0], tp[1], Math.max(1, baseR * (1 - k * 0.16)), 0, 6.2832);
-          c.fill();
-        }
-        c.globalAlpha = 1;
-
-        var hp = posAt(pt, rc, u);
-        c.fillStyle = pCol;
-        c.beginPath();
-        c.arc(hp[0], hp[1], baseR, 0, 6.2832);
-        c.fill();
-        c.fillStyle = "#ffffff";
-        c.beginPath();
-        c.arc(hp[0], hp[1], Math.max(1, baseR * 0.42), 0, 6.2832);
-        c.fill();
-      });
-
-      // 7. 底部出貨口 (Shipping Dock)
+      // 4. 揀貨動線：單一細線＋方向箭頭（取代點串粒子）
+      var r5L = cellRect(5, 2), r3R = cellRect(3, 7), r2L = cellRect(2, 3), r1R = cellRect(1, 6);
+      var routePts = [
+        [r5L.cx, r5L.cy],
+        [aisleX - 4, r5L.cy],
+        [aisleX - 4, r3R.cy],
+        [r3R.cx, r3R.cy],
+        [aisleX + 4, r3R.cy],
+        [aisleX + 4, r2L.cy],
+        [r2L.cx, r2L.cy],
+        [aisleX, r2L.cy],
+        [aisleX, r1R.cy],
+        [r1R.cx, r1R.cy],
+        [aisleX, r1R.cy],
+        [aisleX, dockY - 4]
+      ];
       c.save();
-      c.shadowBlur = 10 + 8 * dockPulse;
-      c.shadowColor = "rgba(16,185,129,0.7)";
-      c.fillStyle = K.mix(V.acc, V.acc3, dockPulse);
-      c.fillRect(dockX, dockY, dockW, dockH);
+      c.lineJoin = "round";
+      c.lineCap = "round";
+      c.strokeStyle = cssBg;
+      c.lineWidth = 5;
+      K.orthPath(c, routePts, 6);
+      c.strokeStyle = V.acc3;
+      c.lineWidth = 1.6;
+      K.orthPath(c, routePts, 6);
       c.restore();
-      text(c, "▼ 出貨口 (SHIPPING DOCK)", aisleX, dockY + dockH / 2 + 0.5, F(11), V.bg, "center", "700");
 
-      drawSimBadge(c, w, 14, compact);
+      // 沿動線補清晰方向箭頭（起點、轉折、主走道終點）
+      drawArrowHead(c, aisleX - 6, r5L.cy, 0, 7, V.acc3);
+      drawArrowHead(c, aisleX + 4, (r3R.cy + r2L.cy) * 0.5, Math.PI / 2, 7, V.acc3);
+      drawArrowHead(c, aisleX, dockY - 3, Math.PI / 2, 8, V.acc3);
+      K.kvPort(c, routePts[0][0], routePts[0][1], true);
+      K.hotPacket(c, routePts, (t % 120) / 120, V.acc3, compact ? 2.2 : 3.0);
+
+      // 5. 底部出貨口（單一青色）
+      var dockPulse = 0.5 + 0.5 * Math.sin(t * 0.35);
+      c.fillStyle = K.mix(cssAcc, V.acc3, dockPulse * 0.45);
+      K.roundRect(c, dockX, dockY, dockW, dockH, 4);
+      c.fill();
+      K.activeHalo(c, dockX, dockY, dockW, dockH, 6);
+      drawT(dockTxt, aisleX, dockY + dockH / 2 + 0.5, bodyF, cssBg, "center", "700", false, false);
+
+      var hdrOverlaps = [];
+      for (var hi = 0; hi < _audHdr.length; hi++) {
+        for (var hj = hi + 1; hj < _audHdr.length; hj++) {
+          var ha = _audHdr[hi], hb = _audHdr[hj];
+          if (Math.abs(ha.y - hb.y) < Math.max(ha.px, hb.px) * 0.85 && ha.x < hb.x + hb.w && hb.x < ha.x + ha.w) {
+            hdrOverlaps.push([ha.text, hb.text]);
+          }
+        }
+      }
+      var minEff = _audItems.reduce(function (m, it) { return Math.min(m, it.effPx); }, Infinity);
+      var kpiList = _audItems.filter(function (it) { return it.isKpi; });
+      var minKpiEff = kpiList.reduce(function (m, it) { return Math.min(m, it.effPx); }, Infinity);
+      cv.__a23TextAudit = { id: 41, scale: +dispScale.toFixed(4), clientW: +dispW.toFixed(1), logicW: w, minEffPx: isFinite(minEff) ? minEff : 0, minKpiEffPx: isFinite(minKpiEff) ? minKpiEff : 0, headerOverlaps: hdrOverlaps, headerItems: _audHdr, itemCount: _audItems.length };
+      if (cv.dataset) cv.dataset.a23Audit = JSON.stringify(cv.__a23TextAudit);
+
       return "T+" + Math.round(t) + "f";
     }, { fps: o.fps || 18, onTick: o.onTick, loop: o.loop });
   }

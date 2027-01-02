@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>用法 4｜Cosmos 合成資料工作台：決定性 render(t) ＋ partId 遮罩 ＋ 2D BBox（AtlasModel IPO 2×2）</title>
+<style>
+:root {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  --bg: #edf1f7; --panel: #ffffff; --ink: #17202b; --muted: #4b5666; --line: #cfd7e3;
+  --ok: #0b7a55; --warn: #8a5a00; --alert: #b3173a; --none: #526070;
+  --track: #dfe5ee; --accent: #3b49df; --accent-soft: #eef0ff;
+  --stage: #0b0e14; --stage-ink: #e6edf3;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 14px/1.5 system-ui, "Noto Sans TC", sans-serif;
+  accent-color: var(--accent);
+}
+main { max-width: 1280px; margin: 0 auto; padding: var(--space-5) var(--space-4); }
+.page-hdr { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.page-hdr-main { min-width: 0; flex: 1 1 320px; }
+h1 { font-size: 20px; margin: 0 0 var(--space-1); }
+.lead { margin: 0 0 var(--space-2); color: var(--muted); overflow-wrap: anywhere; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.meta-chip {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1) var(--space-2); border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--line);
+  font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.meta-chip strong { color: var(--ink); font-weight: 600; }
+.back-btn {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1) var(--space-3); border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--line);
+  color: var(--accent); text-decoration: none; font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.back-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.back-btn:focus-visible, .btn:focus-visible, .film-btn:focus-visible, select:focus-visible, input[type=range]:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.board { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: var(--space-4); }
+.ipo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+@media (min-width: 1024px) {
+  .ipo { grid-template-columns: 288px minmax(0, 1fr); }
+  .ipo-input { position: sticky; top: var(--space-4); }
+}
+.ipo-input, .ipo-output { min-width: 0; }
+.ipo-tag { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; margin: 0 0 var(--space-3); }
+.field { margin-bottom: var(--space-3); }
+.field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: var(--space-1); }
+.sel {
+  width: 100%; padding: var(--space-2); border-radius: 6px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600;
+}
+.btn-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.btn {
+  padding: var(--space-1) var(--space-2); border-radius: 6px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: var(--space-1);
+}
+.btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--panel); }
+.controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-bottom: var(--space-4); }
+.controls label { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
+.controls .hint { display: block; font-size: 12px; color: var(--muted); margin-top: var(--space-1); }
+.controls input[type=range] {
+  width: 100%; margin: var(--space-1) 0 0; cursor: pointer;
+  --slider-track-size: 8px; --slider-thumb-size: 16px; --slider-track-color: var(--track);
+  --slider-fill-color: var(--accent); --slider-progress: 50%;
+}
+@supports not (accent-color: auto) {
+  .controls input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; }
+  .controls input[type=range]::-webkit-slider-runnable-track {
+    width: 100%; height: var(--slider-track-size); border-radius: 4px;
+    background: linear-gradient(to right, var(--slider-fill-color) var(--slider-progress), var(--slider-track-color) var(--slider-progress));
+  }
+  .controls input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; height: var(--slider-thumb-size); width: var(--slider-thumb-size);
+    border-radius: 50%; background: var(--slider-fill-color); margin-top: -4px;
+  }
+}
+.proc-box { border-top: 1px solid var(--line); padding-top: var(--space-3); margin-top: var(--space-3); }
+.proc-box h2 { font-size: 13px; margin: 0 0 var(--space-2); color: var(--ink); }
+.proc-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-1); font-size: 12px; }
+.views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: var(--space-4); }
+.view { min-width: 0; }
+.view-hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
+.view h2 { font-size: 14px; margin: 0 0 var(--space-2); }
+.view-hdr h2 { margin: 0; }
+.row { display: grid; grid-template-columns: minmax(0, 108px) 1fr auto; gap: var(--space-2); align-items: center; margin-bottom: var(--space-2); font-size: 12px; }
+.track { background: var(--track); height: 12px; border-radius: 4px; overflow: hidden; }
+.fill { height: 100%; }
+.st-ok { color: var(--ok); } .st-warn { color: var(--warn); } .st-alert { color: var(--alert); } .st-none { color: var(--none); }
+.bg-ok { background: var(--ok); } .bg-warn { background: var(--warn); } .bg-alert { background: var(--alert); } .bg-none { background: var(--none); }
+svg, canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; background: var(--bg); border-radius: 4px; border: 1px solid var(--line); }
+.studio-stage {
+  background: var(--stage); color: var(--stage-ink); border-radius: 6px; padding: var(--space-2);
+  color-scheme: dark;
+}
+.dual-canvas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(156px, 100%), 1fr)); gap: var(--space-2); }
+.dual-pane { min-width: 0; position: relative; }
+.dual-pane figcaption { font-size: 12px; color: #c2ccd8; margin-top: var(--space-1); }
+.rgb-wrap, .stage-wrap { position: relative; }
+.hud-overlay { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; border: 0; pointer-events: none; }
+.bbox-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  background: transparent; border: 0; pointer-events: none;
+}
+.filmstrip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.film-btn {
+  padding: var(--space-1); border-radius: 4px; border: 1px solid #303a4a;
+  background: #141a24; color: var(--stage-ink); cursor: pointer; text-align: left; font: inherit; font-size: 12px;
+}
+.film-btn[aria-pressed="true"] { border-color: #7c8cff; background: #1d2638; }
+.film-btn canvas { border: 0; border-radius: 2px; }
+.film-btn span { display: block; margin-top: var(--space-1); font-variant-numeric: tabular-nums; }
+.part-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-2); }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--line); }
+.json-pre {
+  margin-top: var(--space-2); padding: var(--space-2); border-radius: 6px;
+  background: var(--stage); color: var(--stage-ink); color-scheme: dark;
+  font-size: 12px; line-height: 1.4; max-height: 164px; overflow: auto;
+  font-family: ui-monospace, Consolas, monospace;
+}
+.legend { list-style: none; padding: 0; margin: var(--space-3) 0 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; display: grid; gap: var(--space-1); }
+.note { margin: var(--space-4) 0 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) { .fill { transition: width 250ms ease; } }
+</style>
+<style id="publish-a23">a[href="#vault-only"]{display:none!important}#islandNav:not(:has(a:not([href="#vault-only"]))),#islandNav .isn-row1:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd-sep:not(:has(~ a:not([href="#vault-only"]))){display:none!important}</style>
+</head>
+<body>
+<main>
+  <header class="page-hdr">
+    <div class="page-hdr-main">
+      <h1>用法 4｜Cosmos 合成資料工作台：決定性 render(t) ＋ partId 遮罩 ＋ 2D BBox</h1>
+      <p class="lead">於 20m×12m 模組廠房（<code>Q181623</code>）整合 6 台實抽 SimReady 資產（輸送機 <code>Q17097276</code>、O3dyn 棧板車 <code>Q505996</code>、歐規棧板 <code>pallet_a01</code>、緩衝貨架 <code>Q2637814</code>、月台安全閘門 <code>Q2252307</code>、防溢推車 <code>Q106106</code>），同步產出決定性 RGB＋2D BBox＋<code>partId</code> 遮罩與俯視相機視錐（FOV）遮蔽熱區平面圖。</p>
+      <div class="meta-bar" aria-label="合成工作台資產中繼資料">
+        <span class="meta-chip">Scene Assets: <strong>4 SimReady USD</strong></span>
+        <span class="meta-chip">Q-Codes: <strong>Q17097276 · Q505996 · Q2252307 · Q106106</strong></span>
+        <span class="meta-chip">Frame @ 24fps: <strong id="chipFrame">528</strong></span>
+        <span class="meta-chip">標註格式: <strong>COCO BBox + partId Mask</strong></span>
+      </div>
+    </div>
+    <a class="back-btn" href="#vault-only">← 返回 S7 SimReady 矩陣</a>
+  </header>
+
+  <section class="board" aria-label="Cosmos 合成資料工作台">
+    <div class="ipo">
+      <aside class="ipo-input" aria-label="時間軸與長尾劇本控制">
+        <p class="ipo-tag">INPUT ＋ 決定性 render(t)</p>
+        <div class="field">
+          <label for="sScenario">長尾異常劇本（多資產遮蔽場景）</label>
+          <select id="sScenario" class="sel">
+            <option value="amr_intrusion">棧板闖入＋閘門防撞（O3dyn 遮蔽輸送帶）</option>
+            <option value="oil_slip">油污打滑＋防溢推車進場遮蔽</option>
+            <option value="carton_jam">光電口雙箱重疊卡料阻塞</option>
+            <option value="normal">標準多目標產線基線（對照組）</option>
+          </select>
+        </div>
+        <div class="btn-row" role="group" aria-label="視圖與標註疊加">
+          <button type="button" class="btn view-btn" data-view="split" aria-pressed="true">雙窗對照</button>
+          <button type="button" class="btn view-btn" data-view="rgb" aria-pressed="false">僅 RGB</button>
+          <button type="button" class="btn view-btn" data-view="mask" aria-pressed="false">僅遮罩</button>
+          <button type="button" class="btn" id="btnBbox" aria-pressed="true">2D BBox 框</button>
+        </div>
+        <div class="btn-row" role="group" aria-label="合成攝影機機位切換">
+          <button type="button" class="btn cam-pose-btn" data-cam="dock" aria-pressed="true">CAM-1 月台斜角</button>
+          <button type="button" class="btn cam-pose-btn" data-cam="side" aria-pressed="false">CAM-2 產線正側</button>
+          <button type="button" class="btn cam-pose-btn" data-cam="top" aria-pressed="false">CAM-3 高處俯視</button>
+        </div>
+        <div class="controls">
+          <div>
+            <label for="sTime">決定性時間軸 t：<output id="oTime" for="sTime"></output> s</label>
+            <input id="sTime" type="range" min="0" max="40" step="0.5" value="22">
+            <span class="hint">同一 (t, scenario) 每次重播像素、BBox 與 JSON 100% 一致</span>
+          </div>
+          <div>
+            <label for="sSeverity">長尾遮蔽／異常強度：<output id="oSeverity" for="sSeverity"></output>%</label>
+            <input id="sSeverity" type="range" min="20" max="100" step="5" value="85">
+            <span class="hint">調整載具侵入距離、閘門下墜角與遮蔽率</span>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btnPlay">播放時間軸</button>
+          <button type="button" class="btn" id="btnExport">匯出遮罩 PNG + COCO JSON</button>
+        </div>
+        <div class="proc-box">
+          <h2>中介層合成品質判定（Process）</h2>
+          <ul class="proc-list" id="procSummary" role="list" aria-live="polite"></ul>
+        </div>
+        <pre class="json-pre" id="jsonPreview" aria-label="即時 COCO/Cosmos 標註 JSON 預覽"></pre>
+      </aside>
+
+      <div class="ipo-output">
+        <p class="ipo-tag">OUTPUT（2×2 平行轉接 · 同源 AtlasModel）</p>
+        <div class="views">
+          <div class="view">
+            <h2>① 多物件遮蔽與長尾品質（toChartSeries）</h2>
+            <div id="chart"></div>
+          </div>
+          <div class="view">
+            <h2>② Cosmos 合成管線階段（toStations）</h2>
+            <svg id="pipelineMap" viewBox="0 0 360 240" role="img" aria-label="多資產 USD 至 Cosmos 標註資料集之五階段橫向管線"></svg>
+          </div>
+          <div class="view">
+            <div class="view-hdr">
+              <h2>③ RGB+BBox × partId 遮罩＋Filmstrip（toSceneBindings）</h2>
+            </div>
+            <div class="studio-stage">
+              <div class="dual-canvas">
+                <figure class="dual-pane" id="paneRgb" style="margin:0">
+                  <div class="rgb-wrap">
+                    <canvas id="cvRgb" width="360" height="270" aria-label="RGB 多資產合成影格"></canvas>
+                    <svg id="bboxOverlay" class="bbox-svg" viewBox="0 0 360 270" aria-hidden="true"></svg>
+                  </div>
+                  <figcaption>RGB ＋ 3D→2D 投影 BBox</figcaption>
+                </figure>
+                <figure class="dual-pane" id="paneMask" style="margin:0">
+                  <canvas id="cvMask" width="360" height="270" aria-label="partId 語意分割遮罩"></canvas>
+                  <figcaption>partId 語意遮罩（9 類別）</figcaption>
+                </figure>
+              </div>
+              <div class="filmstrip" id="filmstrip" aria-label="決定性 4 影格時間條（點擊跳轉 t）">
+                <button type="button" class="film-btn" data-idx="0"><canvas width="120" height="90"></canvas><span>t-6s</span></button>
+                <button type="button" class="film-btn" data-idx="1"><canvas width="120" height="90"></canvas><span>t-3s</span></button>
+                <button type="button" class="film-btn" data-idx="2" aria-pressed="true"><canvas width="120" height="90"></canvas><span>t</span></button>
+                <button type="button" class="film-btn" data-idx="3"><canvas width="120" height="90"></canvas><span>t+3s</span></button>
+              </div>
+            </div>
+            <div class="part-chips" id="partChips" role="group" aria-label="partId 隔離篩選"></div>
+          </div>
+          <div class="view">
+            <h2>④ SLP 俯視相機視錐 (FOV) 與遮蔽熱區平面圖（toChoropleth）</h2>
+            <div class="stage-wrap">
+              <canvas id="zoneMap" width="360" height="270" role="img" aria-label="20m×12m 廠房俯視攝影機視錐、AGV 侵入軌跡與空間遮蔽熱區平面圖"></canvas>
+              <svg id="planOverlay" class="hud-overlay" viewBox="0 0 360 270" aria-hidden="true"></svg>
+            </div>
+            <ul class="legend" id="zoneList" role="list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="legend" id="legend">狀態三重編碼：● 正常　▲ 警告　■ 告警　○ 無門檻；點擊上方 Filmstrip 任一影格可決定性跳轉至該時間點。</p>
+  </section>
+  <p class="note">支援決定性 URL 參數 ?t=22&amp;scenario=amr_intrusion&amp;view=split&amp;bbox=1&amp;sev=85。RGB 畫面內 2D BBox 由 Three.js 攝影機矩陣即時投影各 SimReady 物件 3D 包圍盒產生。</p>
+</main>
+
+<script src="./atlas_model.js"></script>
+<script src="./atlas_geo.js"></script>
+<script src="./bay_floorplan.js"></script>
+<script src="../charts/a23_charts.js"></script>
+<script src="../../../../A06_PWA/factory3d/vendor/three.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var M = window.AtlasModel;
+  var GLYPH = { ok: "● 正常", warn: "▲ 警告", alert: "■ 告警", none: "○ 無門檻" };
+  var RANK = { none: 0, ok: 1, warn: 2, alert: 3 };
+  var DASH = { ok: "", none: "1 6", warn: "10 5", alert: "4 4" };
+
+  var MASK_PALETTE = {
+    conveyor: 0x00c2a8,
+    carton: 0xff4da6,
+    o3dyn: 0x3b82f6,
+    gate: 0xffd400,
+    spill_kit: 0xff4d4d,
+    photo_eye: 0xc84dff,
+    tower: 0x7dff4d
+  };
+  var PART_NAMES = {
+    conveyor: "輸送機 Q17097276", carton: "紙箱目標", o3dyn: "O3dyn棧板 Q505996",
+    gate: "安全閘門 Q2252307", spill_kit: "防溢推車 Q106106", photo_eye: "光電感測", tower: "三色燈"
+  };
+
+  // SLP 20m×12m 合成採樣 6 分區（消除非空間假資料桶，真實表達攝影機 FOV 與多資產遮蔽交集）
+  var COSMOS_ZONES = [
+    { key: "c-dock",  cat: "warehouse", short: "B1進料口", name: "B1 月台進料口 (pallet Q505996)",   rect_m: [0.0, 3.4, 3.8, 8.2] },
+    { key: "c-gate",  cat: "ehs",       short: "S1閘門區", name: "S1 月台防撞閘門區 (Q2252307)",     rect_m: [4.0, 3.4, 6.8, 8.2] },
+    { key: "c-conv",  cat: "process",   short: "P1輸送帶", name: "P1 輸送帶目標區 (Q17097276)",      rect_m: [7.0, 3.4, 15.4, 8.2] },
+    { key: "c-rack",  cat: "warehouse", short: "B3積料口", name: "B3 光電積料貨架區 (Q2637814)",     rect_m: [15.6, 3.4, 20.0, 8.2] },
+    { key: "c-spill", cat: "ehs",       short: "S2防溢區", name: "S2 防溢除油應變區 (Q106106)",      rect_m: [7.0, 0.0, 20.0, 3.0] },
+    { key: "c-aisle", cat: "warehouse", short: "B2 AGV道", name: "B2 O3dyn 侵入動線帶 (Q505996)",    rect_m: [0.0, 8.6, 20.0, 12.0] }
+  ];
+  var CAM_POSES = {
+    dock: { pos: [-2.6, 2.15, 3.25], look: [0.05, 0.58, -0.2], fovPlan: { cam: [1.4, 11.2], p1: [5.0, 2.6], p2: [16.8, 7.6], label: "CAM-1 月台斜角" } },
+    side: { pos: [0.1, 1.95, 3.55],  look: [0.0, 0.55, -0.35], fovPlan: { cam: [10.4, 11.3], p1: [3.6, 3.2], p2: [17.2, 3.2], label: "CAM-2 產線正側" } },
+    top:  { pos: [0.2, 4.35, 1.65],  look: [0.0, 0.45, -0.15], fovPlan: { cam: [10.4, 8.8], p1: [3.2, 2.4], p2: [17.6, 2.4], label: "CAM-3 高處俯視" } }
+  };
+  var activeCamPose = "dock";
+
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var playing = false, viewMode = "split", showBbox = true, isolatePart = null, lastTs = performance.now();
+
+  function stClass(s) { return "st-" + s; }
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue("--" + v).trim(); }
+
+  function normRisk(val, warn, alert, higherIsWorse, floorVal) {
+    if (higherIsWorse) {
+      if (val >= alert) return Math.min(100, Math.round(75 + ((val - alert) / Math.max(1e-6, alert * 0.4)) * 25));
+      if (val >= warn) return Math.round(45 + ((val - warn) / Math.max(1e-6, alert - warn)) * 29);
+      var f = floorVal !== undefined ? floorVal : 0;
+      return Math.max(10, Math.round(10 + (Math.max(0, val - f) / Math.max(1e-6, warn - f)) * 34));
+    }
+    return 15;
+  }
+
+  function evalAtTime(t, scenario, sev) {
+    var sN = sev / 100;
+    var v0 = 0.50;
+    var steps = Math.max(1, Math.round(t * 16));
+    var dt = t / steps;
+    var dist = 0, mu = 0.451, intrusion = 0, spillProgress = 0, jamFactor = 0, gateAngle = 0.15;
+
+    for (var i = 0; i < steps; i++) {
+      var ti = (i + 0.5) * dt;
+      var curMu = 0.451;
+      if (scenario === "amr_intrusion") {
+        if (ti >= 10) intrusion = Math.min(1, ((ti - 10) / 10) * sN);
+        gateAngle = 0.15 + intrusion * 0.95;
+      } else if (scenario === "oil_slip") {
+        if (ti >= 16) {
+          curMu = Math.max(0.10, 0.451 - 0.32 * sN * Math.min(1, (ti - 16) / 8));
+          spillProgress = Math.min(1, ((ti - 18) / 8) * sN);
+        }
+      } else if (scenario === "carton_jam") {
+        if (ti >= 12) jamFactor = Math.min(1, ((ti - 12) / 8) * sN);
+      }
+      var slipStep = curMu >= 0.25 ? 0 : (1 - curMu / 0.25);
+      dist += v0 * (1 - slipStep) * (1 - jamFactor * 0.85) * dt;
+      mu = curMu;
+    }
+
+    var slipPct = Math.round((mu >= 0.25 ? 0 : (1 - mu / 0.25)) * 100);
+    var occPct = scenario === "amr_intrusion" ? Math.round(intrusion * 68)
+      : (scenario === "oil_slip" ? Math.round(spillProgress * 48)
+      : (scenario === "carton_jam" ? Math.round(jamFactor * 88) : 8));
+    var anomPct = Math.min(100, Math.max(slipPct, occPct, Math.round(intrusion * 85)));
+    return {
+      t: t, frame: Math.round(t * 24), mu: mu, dist: dist,
+      slipPct: slipPct, occPct: occPct, anomPct: anomPct,
+      intrusion: intrusion, spillProgress: spillProgress, jamFactor: jamFactor, gateAngle: gateAngle
+    };
+  }
+
+  function buildModel(st, scenario) {
+    var rScene = 15;
+    var rMotion = normRisk(st.anomPct, 25, 60, true, 0);
+    var rMask = normRisk(st.occPct, 20, 50, true, 0);
+    var rBbox = normRisk(Math.max(st.occPct, st.slipPct), 22, 55, true, 0);
+    var rCosmos = Math.max(rMotion, rMask, rBbox);
+    return {
+      schema: "atlas_model/1",
+      meta: { frame: st.frame, scenario: scenario },
+      metrics: [
+        { key: "anom_pct", unit: "%", label: "異常長尾強度", warn: 25, alert: 60, higher_is_worse: true },
+        { key: "occ_pct", unit: "%", label: "多目標遮蔽率", warn: 20, alert: 50, higher_is_worse: true },
+        { key: "slip_pct", unit: "%", label: "輸送打滑率", warn: 12, alert: 42, higher_is_worse: true },
+        { key: "risk_idx", unit: "分", label: "長尾抽樣權重", warn: 45, alert: 75, higher_is_worse: true }
+      ],
+      entities: [
+        { id: "p-usd",    kind: "station", name: "① 多資產載入", geo: { lon: 1, lat: 2 }, attrs: { road: "pipe" }, partId: "conveyor",  values: { risk_idx: rScene } },
+        { id: "p-render", kind: "station", name: "② render(t)",  geo: { lon: 2, lat: 2 }, attrs: { road: "pipe" }, partId: "o3dyn",     values: { anom_pct: st.anomPct, risk_idx: rMotion } },
+        { id: "p-mask",   kind: "station", name: "③ partId 遮罩", geo: { lon: 3, lat: 2 }, attrs: { road: "pipe" }, partId: "gate",      values: { occ_pct: st.occPct, risk_idx: rMask } },
+        { id: "p-bbox",   kind: "station", name: "④ 2D BBox 投影", geo: { lon: 4, lat: 2 }, attrs: { road: "pipe" }, partId: "spill_kit", values: { slip_pct: st.slipPct, risk_idx: rBbox } },
+        { id: "p-cosmos", kind: "station", name: "⑤ Cosmos 匯出", geo: { lon: 5, lat: 2 }, attrs: { road: "pipe" }, partId: "tower",     values: { risk_idx: rCosmos } }
+      ],
+      bucketRisks: [
+        scenario === "normal" ? 28 : 16,
+        scenario === "amr_intrusion" ? rMotion : 24,
+        scenario === "oil_slip" ? rBbox : 22,
+        scenario === "carton_jam" ? rMask : 18
+      ]
+    };
+  }
+
+  // ---- Three.js Multi-Asset Dock Scene
+  var renderer, scene, camera, meshes = [], cartons = [], o3dynGrp, gatePivot, spillGrp, lamps = {}, trackedActors = [];
+  var offCanvas = document.createElement("canvas"); offCanvas.width = 360; offCanvas.height = 270;
+  var maskMaterials = {}, blackMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+
+  function init3d() {
+    renderer = new THREE.WebGLRenderer({ canvas: offCanvas, antialias: false, preserveDrawingBuffer: true });
+    renderer.setSize(360, 270, false);
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(42, 360 / 270, 0.1, 50);
+    camera.position.set(2.5, 2.5, 4.6); camera.lookAt(0.0, 0.65, 0.2);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 0.95));
+    var sun = new THREE.DirectionalLight(0xffffff, 0.8); sun.position.set(3, 5, 2); scene.add(sun);
+
+    Object.keys(MASK_PALETTE).forEach(function (k) { maskMaterials[k] = new THREE.MeshBasicMaterial({ color: MASK_PALETTE[k] }); });
+
+    function addM(parent, partId, geo, col, x, y, z, rx, rz) {
+      var base = new THREE.MeshStandardMaterial({ color: col, roughness: 0.52, metalness: 0.22 });
+      var m = new THREE.Mesh(geo, base);
+      m.position.set(x, y, z);
+      if (rx) m.rotation.x = rx;
+      if (rz) m.rotation.z = rz;
+      m.userData = { partId: partId, base: base };
+      parent.add(m);
+      meshes.push(m);
+      return m;
+    }
+
+    // Floor + dock safety stripes
+    addM(scene, null, new THREE.BoxGeometry(7.0, 0.04, 4.4), 0x262f3d, 0, -0.02, 0.2);
+    addM(scene, null, new THREE.BoxGeometry(4.2, 0.01, 0.06), 0xf59e0b, 0, 0.01, 1.35);
+
+    // 1) Conveyor Q17097276
+    var convMesh = addM(scene, "conveyor", new THREE.BoxGeometry(3.4, 0.14, 0.72), 0x64748b, -0.1, 0.56, -0.45);
+    [[-1.6, -0.75], [-1.6, -0.15], [1.4, -0.75], [1.4, -0.15]].forEach(function (xz) {
+      addM(scene, "conveyor", new THREE.BoxGeometry(0.06, 0.54, 0.06), 0x475569, xz[0], 0.27, xz[1]);
+    });
+    for (var c = 0; c < 4; c++) {
+      cartons.push(addM(scene, "carton", new THREE.BoxGeometry(0.32, 0.24, 0.34), 0xc89b62, -1.4 + c * 0.8, 0.75, -0.45));
+    }
+    addM(scene, "photo_eye", new THREE.BoxGeometry(0.16, 0.90, 0.16), 0x7c3aed, 0.95, 0.45, -0.95);
+    addM(scene, "tower", new THREE.CylinderGeometry(0.04, 0.04, 1.15, 10), 0x94a3b8, 1.85, 0.58, -0.75);
+    [["ok", 1.04], ["warn", 1.18], ["alert", 1.32]].forEach(function (pr) {
+      lamps[pr[0]] = addM(scene, "tower", new THREE.CylinderGeometry(0.09, 0.09, 0.12, 12), 0x64748b, 1.85, pr[1], -0.75);
+    });
+
+    // 2) O3dyn Pallet Carrier Q505996
+    o3dynGrp = new THREE.Group(); o3dynGrp.position.set(-1.6, 0, 0.85);
+    addM(o3dynGrp, "o3dyn", new THREE.BoxGeometry(1.15, 0.28, 0.78), 0x1d4ed8, 0, 0.16, 0);
+    addM(o3dynGrp, "o3dyn", new THREE.BoxGeometry(0.86, 0.36, 0.62), 0xd97706, 0, 0.48, 0);
+    scene.add(o3dynGrp);
+
+    // 3) Safety Dock Barrier Gate Q2252307
+    addM(scene, "gate", new THREE.BoxGeometry(0.28, 0.95, 0.28), 0x475569, -1.55, 0.48, 0.22);
+    gatePivot = new THREE.Group(); gatePivot.position.set(-1.50, 0.84, 0.22);
+    addM(gatePivot, "gate", new THREE.BoxGeometry(2.4, 0.11, 0.09), 0xfacc15, 1.2, 0, 0);
+    scene.add(gatePivot);
+
+    // 4) Wheeled Spill Kit Cabinet Q106106
+    spillGrp = new THREE.Group(); spillGrp.position.set(1.85, 0, 0.75);
+    addM(spillGrp, "spill_kit", new THREE.BoxGeometry(0.66, 0.95, 0.56), 0xdc2626, 0, 0.56, 0);
+    addM(spillGrp, "spill_kit", new THREE.BoxGeometry(0.54, 0.08, 0.46), 0xf8fafc, 0, 1.06, 0);
+    scene.add(spillGrp);
+
+    trackedActors = [
+      { id: "conveyor", label: "conveyor Q17097276", col: "#00c2a8", obj: convMesh, half: [1.7, 0.35, 0.36] },
+      { id: "o3dyn",    label: "o3dyn Q505996",       col: "#60a5fa", obj: o3dynGrp, half: [0.58, 0.34, 0.39], dy: 0.34 },
+      { id: "gate",     label: "gate Q2252307",       col: "#facc15", obj: gatePivot, half: [1.2, 0.12, 0.1], dx: 1.2 },
+      { id: "spill",    label: "spillKit Q106106",    col: "#f87171", obj: spillGrp, half: [0.33, 0.55, 0.28], dy: 0.55 }
+    ];
+  }
+
+  function projectBBoxes() {
+    var boxes = [];
+    camera.updateMatrixWorld();
+    trackedActors.forEach(function (act) {
+      if (isolatePart && isolatePart !== act.id && !(act.id === "spill" && isolatePart === "spill_kit")) return;
+      var cx = act.obj.position.x + (act.dx || 0), cy = act.obj.position.y + (act.dy || 0), cz = act.obj.position.z;
+      var hx = act.half[0], hy = act.half[1], hz = act.half[2];
+      var minX = 999, minY = 999, maxX = -999, maxY = -999;
+      for (var sx = -1; sx <= 1; sx += 2) {
+        for (var sy = -1; sy <= 1; sy += 2) {
+          for (var sz = -1; sz <= 1; sz += 2) {
+            var v = new THREE.Vector3(cx + sx * hx, cy + sy * hy, cz + sz * hz).project(camera);
+            var px = (v.x * 0.5 + 0.5) * 360, py = (-v.y * 0.5 + 0.5) * 270;
+            minX = Math.min(minX, px); minY = Math.min(minY, py);
+            maxX = Math.max(maxX, px); maxY = Math.max(maxY, py);
+          }
+        }
+      }
+      minX = Math.max(2, minX); minY = Math.max(2, minY);
+      maxX = Math.min(358, maxX); maxY = Math.min(268, maxY);
+      if (maxX - minX > 8 && maxY - minY > 8) {
+        boxes.push({ id: act.id, label: act.label, col: act.col, x: Math.round(minX), y: Math.round(minY), w: Math.round(maxX - minX), h: Math.round(maxY - minY) });
+      }
+    });
+    return boxes;
+  }
+
+  function applyCamPose() {
+    var cp = CAM_POSES[activeCamPose] || CAM_POSES.dock;
+    if (camera) { camera.position.set(cp.pos[0], cp.pos[1], cp.pos[2]); camera.lookAt(cp.look[0], cp.look[1], cp.look[2]); }
+    document.querySelectorAll(".cam-pose-btn").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.cam === activeCamPose ? "true" : "false");
+    });
+  }
+
+  function poseScene(st, scenario) {
+    applyCamPose();
+    cartons.forEach(function (c, i) {
+      var x = -1.5 + ((st.dist + i * 0.78) % 3.0);
+      if (scenario === "carton_jam" && st.jamFactor > 0.1 && x > 0.55) x = 0.65 - (i % 3) * 0.16 * st.jamFactor;
+      c.position.x = x;
+    });
+    o3dynGrp.position.x = scenario === "amr_intrusion" ? (-1.6 + st.intrusion * 1.95) : (-1.75 + ((st.t * 0.08) % 0.6));
+    o3dynGrp.position.z = scenario === "amr_intrusion" ? (0.95 - st.intrusion * 0.85) : 1.05;
+    gatePivot.rotation.z = scenario === "amr_intrusion" ? st.gateAngle : 0.15;
+    spillGrp.position.x = scenario === "oil_slip" ? (1.85 - st.spillProgress * 1.35) : 1.95;
+    spillGrp.position.z = scenario === "oil_slip" ? (0.85 - st.spillProgress * 0.55) : 0.90;
+  }
+
+  function renderFrameToCanvases(st, model, scenario, rgbCanvas, maskCanvas, withBbox) {
+    poseScene(st, scenario);
+    var towerB = M.toSceneBindings(model).filter(function (b) { return b.partId === "tower"; })[0];
+    var tst = towerB ? towerB.status : "ok";
+    Object.keys(lamps).forEach(function (k) {
+      lamps[k].userData.base.color.setHex(k === tst ? M.STATUS_HEX[k] : 0x64748b);
+    });
+
+    scene.background = new THREE.Color(0x131822);
+    meshes.forEach(function (m) {
+      var pid = m.userData.partId;
+      m.material = m.userData.base;
+      m.visible = !isolatePart || !pid || pid === isolatePart;
+    });
+    renderer.render(scene, camera);
+    var ctxR = rgbCanvas.getContext("2d");
+    ctxR.clearRect(0, 0, rgbCanvas.width, rgbCanvas.height);
+    ctxR.drawImage(offCanvas, 0, 0, rgbCanvas.width, rgbCanvas.height);
+
+    var bboxes = withBbox ? projectBBoxes() : [];
+
+    scene.background = new THREE.Color(0x000000);
+    meshes.forEach(function (m) {
+      var pid = m.userData.partId;
+      m.material = pid ? (maskMaterials[pid] || blackMat) : blackMat;
+      m.visible = !isolatePart || !pid || pid === isolatePart;
+    });
+    renderer.render(scene, camera);
+    var ctxM = maskCanvas.getContext("2d");
+    ctxM.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+    ctxM.drawImage(offCanvas, 0, 0, maskCanvas.width, maskCanvas.height);
+    return bboxes;
+  }
+
+  function renderBboxSvg(bboxes) {
+    var svg = $("bboxOverlay"), NS = "http://www.w3.org/2000/svg";
+    svg.textContent = "";
+    if (!showBbox) return;
+    bboxes.forEach(function (b) {
+      var rect = document.createElementNS(NS, "rect");
+      rect.setAttribute("x", b.x); rect.setAttribute("y", b.y);
+      rect.setAttribute("width", b.w); rect.setAttribute("height", b.h);
+      rect.setAttribute("fill", "none"); rect.setAttribute("stroke", b.col); rect.setAttribute("stroke-width", "1.8");
+      svg.appendChild(rect);
+      var lbl = document.createElementNS(NS, "text");
+      lbl.setAttribute("x", b.x + 2); lbl.setAttribute("y", Math.max(12, b.y - 3));
+      lbl.setAttribute("fill", b.col); lbl.setAttribute("font-size", "10"); lbl.setAttribute("font-weight", "700");
+      lbl.textContent = b.label;
+      svg.appendChild(lbl);
+    });
+  }
+
+  function renderFilmstrip(tCenter, scenario, sev, model) {
+    var offsets = [-6, -3, 0, 3];
+    var btns = $("filmstrip").querySelectorAll(".film-btn");
+    var tmpMask = document.createElement("canvas"); tmpMask.width = 120; tmpMask.height = 90;
+    offsets.forEach(function (off, idx) {
+      var ti = Math.max(0, Math.min(40, tCenter + off));
+      var stF = evalAtTime(ti, scenario, sev);
+      var cv = btns[idx].querySelector("canvas");
+      renderFrameToCanvases(stF, model, scenario, cv, tmpMask, false);
+      btns[idx].dataset.t = ti.toFixed(1);
+      btns[idx].querySelector("span").textContent = (off === 0 ? "▶ t=" : "t=") + ti.toFixed(1) + "s";
+      btns[idx].setAttribute("aria-pressed", off === 0 ? "true" : "false");
+    });
+  }
+
+  function renderChart(model) {
+    var box = $("chart"); box.textContent = "";
+    ["anom_pct", "occ_pct", "slip_pct", "risk_idx"].forEach(function (key) {
+      var s = M.toChartSeries(model, key);
+      var d = model.metrics.filter(function (m) { return m.key === key; })[0];
+      if (!s.ids.length || !d) return;
+      var max = Math.max.apply(null, s.values.concat([d.warn || 0, d.alert || 0, 1])) * 1.15;
+      var h = document.createElement("div");
+      h.style.cssText = "font-weight:600;margin:8px 0 4px;font-size:12px";
+      h.textContent = s.label + "（" + s.unit + "）";
+      box.appendChild(h);
+      s.ids.forEach(function (id, i) {
+        var valObj = {}; valObj[key] = s.values[i];
+        var st = M.entityStatus(model, { values: valObj });
+        var pct = Math.min(100, Math.max(4, (s.values[i] / max) * 100));
+        var r = document.createElement("div"); r.className = "row"; r.dataset.entity = id; r.dataset.status = st;
+        r.innerHTML = '<span></span><span class="track"><span class="fill bg-' + st + '" style="display:block;width:' + pct.toFixed(1) + '%"></span></span><span class="' + stClass(st) + '"></span>';
+        r.children[0].textContent = s.labels[i];
+        r.children[2].textContent = s.values[i] + " " + GLYPH[st];
+        box.appendChild(r);
+      });
+    });
+  }
+
+  // 管線封包與瓶頸掃描圖（正交圓角導線 ＋ 箭頭 ＋ 動態資料封包粒子 ＋ 瓶頸脈衝）
+  function renderPipelineSvg(model) {
+    var svg = $("pipelineMap"), st = M.toStations(model), NS = "http://www.w3.org/2000/svg";
+    svg.textContent = "";
+    svg.style.background = "#0b0e14";
+    var COL = { ok: "#34d399", warn: "#fbbf24", alert: "#fb7185", none: "#94a3b8" };
+    function ent(id) { return model.entities.filter(function (e) { return e.id === id; })[0]; }
+    function mk(tag, attrs, text, parent) {
+      var n = document.createElementNS(NS, tag);
+      Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+      if (text) n.textContent = text;
+      (parent || svg).appendChild(n);
+      return n;
+    }
+    var defs = mk("defs", {});
+    var filt = mk("filter", { id: "pipeGlow", x: "-40%", y: "-40%", width: "180%", height: "180%" }, null, defs);
+    mk("feGaussianBlur", { stdDeviation: "2.2", result: "b" }, null, filt);
+    var merge = mk("feMerge", {}, null, filt);
+    mk("feMergeNode", { "in": "b" }, null, merge);
+    mk("feMergeNode", { "in": "SourceGraphic" }, null, merge);
+    Object.keys(COL).forEach(function (k) {
+      var m = mk("marker", { id: "pArr-" + k, viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "5", markerHeight: "5", orient: "auto" }, null, defs);
+      mk("path", { d: "M 0 1.5 L 8.5 5 L 0 8.5 z", fill: COL[k] }, null, m);
+    });
+
+    var boxes = [[14, 24], [194, 24], [194, 102], [14, 102], [104, 174]];
+    var routes = [
+      "M 166,48 L 191,48",
+      "M 270,72 L 270,99",
+      "M 194,126 L 169,126",
+      "M 84,150 L 84,190 Q 84,198 92,198 L 101,198"
+    ];
+    for (var i = 0; i < routes.length; i++) {
+      var s1 = M.entityStatus(model, ent(st[i].id)), s2 = M.entityStatus(model, ent(st[i + 1].id));
+      var worst = RANK[s1] >= RANK[s2] ? s1 : s2, col = COL[worst] || COL.none;
+      var ln = mk("path", {
+        d: routes[i], stroke: col, "stroke-width": 2.4, "stroke-linecap": "round",
+        fill: "none", opacity: "0.8", "marker-end": "url(#pArr-" + worst + ")"
+      });
+      if (DASH[worst]) ln.setAttribute("stroke-dasharray", DASH[worst]);
+
+      var pCount = worst === "ok" ? 2 : 3;
+      var dur = worst === "alert" ? 0.85 : (worst === "warn" ? 1.25 : 1.75);
+      for (var pi = 0; pi < pCount; pi++) {
+        var dot = mk("circle", { r: worst === "ok" ? 2.8 : 3.4, fill: col, filter: "url(#pipeGlow)" });
+        mk("animateMotion", {
+          dur: dur + "s", repeatCount: "indefinite",
+          begin: (-dur * (pi / pCount + i * 0.18)).toFixed(2) + "s", path: routes[i]
+        }, null, dot);
+      }
+    }
+    st.forEach(function (s, idx) {
+      var status = M.entityStatus(model, ent(s.id)), b = boxes[idx], col = COL[status] || COL.none;
+      var rectAttrs = { x: b[0], y: b[1], width: 152, height: 48, rx: 7, fill: "#141a24", stroke: col, "stroke-width": status === "alert" ? 2.2 : 1.8, "data-entity": s.id, "data-status": status };
+      if (status === "warn" || status === "alert") rectAttrs.filter = "url(#pipeGlow)";
+      mk("rect", rectAttrs);
+      if (status === "warn" || status === "alert") {
+        var ring = mk("circle", { cx: b[0] + 136, cy: b[1] + 14, r: 4, fill: "none", stroke: col, "stroke-width": 1.4 });
+        mk("animate", { attributeName: "r", from: "4", to: "11", dur: status === "alert" ? "1.1s" : "1.6s", repeatCount: "indefinite" }, null, ring);
+        mk("animate", { attributeName: "opacity", from: "0.75", to: "0", dur: status === "alert" ? "1.1s" : "1.6s", repeatCount: "indefinite" }, null, ring);
+        mk("circle", { cx: b[0] + 136, cy: b[1] + 14, r: 3.5, fill: col });
+      }
+      mk("text", { x: b[0] + 10, y: b[1] + 20, "font-size": 12, "font-weight": 700, fill: "#e6edf3" }, s.name);
+      mk("text", { x: b[0] + 10, y: b[1] + 38, "font-size": 11, fill: col }, GLYPH[status]);
+    });
+    if (reducedMotion && svg.pauseAnimations) svg.pauseAnimations();
+  }
+
+  function renderZones(model, st, scenario) {
+    var FP = window.BayFloorplan;
+    if (!FP) return;
+    var rDock = scenario === "amr_intrusion" ? Math.min(100, Math.round(28 + st.intrusion * 52)) : 20;
+    var rGate = scenario === "amr_intrusion" ? Math.min(100, Math.round(25 + st.intrusion * 75)) : 22;
+    var rConv = Math.max(20, Math.min(100, Math.round(18 + st.occPct * 0.85 + st.slipPct * 0.45)));
+    var rRack = scenario === "carton_jam" ? Math.min(100, Math.round(26 + st.jamFactor * 72)) : 18;
+    var rSpill = scenario === "oil_slip" ? Math.min(100, Math.round(24 + st.spillProgress * 74)) : 16;
+    var rAisle = scenario === "amr_intrusion" ? Math.min(100, Math.round(30 + st.intrusion * 64)) : 22;
+    var risks = [rDock, rGate, rConv, rRack, rSpill, rAisle];
+
+    var amrX = scenario === "amr_intrusion" ? (2.2 + st.intrusion * 5.8) : (1.6 + ((st.t * 0.25) % 4.0));
+    var amrZ = scenario === "amr_intrusion" ? (9.6 - st.intrusion * 3.4) : 9.8;
+    var spX = scenario === "oil_slip" ? (15.4 - st.spillProgress * 4.2) : 16.2;
+    var spZ = scenario === "oil_slip" ? (1.4 + st.spillProgress * 3.2) : 1.3;
+    var cp = CAM_POSES[activeCamPose] || CAM_POSES.dock;
+
+    var zModel = FP.render({
+      canvas: $("zoneMap"), svg: $("planOverlay"), model: model, zones: COSMOS_ZONES, risks: risks,
+      frameLabel: "空間遮蔽率與 Cosmos 長尾抽樣密度",
+      isa95: "COSMOS-SYNTH / BAY-CONV-A",
+      equipments: [
+        { rect_m: [1.0, 5.2, 2.2, 6.0], stroke: "#94a3b8" },
+        { rect_m: [5.0, 4.1, 5.3, 7.3], stroke: "#facc15" },
+        { rect_m: [7.4, 4.9, 15.0, 6.6], stroke: "#00c2a8" },
+        { rect_m: [16.4, 4.2, 18.6, 7.2], stroke: "#94a3b8" },
+        { rect_m: [amrX, amrZ, amrX + 1.4, amrZ + 0.9], stroke: "#60a5fa", fill: "rgba(59, 130, 246, 0.45)" },
+        { rect_m: [spX, spZ, spX + 0.9, spZ + 0.9], stroke: "#fb7185", fill: "rgba(244, 63, 94, 0.45)" }
+      ],
+      flows: [[1.4, 5.7, 4.6, 5.7], [7.6, 5.7, 14.8, 5.7], [2.0, 10.4, 17.5, 10.4]],
+      fov: cp.fovPlan,
+      loto: {
+        active: scenario === "oil_slip" && st.spillProgress > 0.25,
+        rect_m: [7.0, 3.2, 15.4, 8.4],
+        lock_from: [spX + 0.4, spZ + 0.4],
+        lock_to: [11.0, 5.6],
+        label: "除油遮蔽區 Q106106"
+      }
+    });
+    if (!zModel) return;
+    var mult = st.occPct >= 50 ? "×3.0 Hard-Case 加權抽樣" : (st.occPct >= 20 ? "×1.8 邊界擴增抽樣" : "×1.0 基線抽樣");
+    $("zoneList").innerHTML = zModel.entities.map(function (e) {
+      var s = M.entityStatus(zModel, e);
+      return '<li class="' + stClass(s) + '">' + e.name + "：遮蔽抽樣權重 " + e.values.risk_idx + " 分 " + GLYPH[s] + "</li>";
+    }).join("") +
+    '<li class="st-ok">Cosmos 合成策略：機位 ' + cp.fovPlan.label + "｜遮蔽率 " + st.occPct + "% → " + mult + "</li>";
+  }
+
+  function buildPartChips() {
+    var box = $("partChips"); box.textContent = "";
+    Object.keys(MASK_PALETTE).forEach(function (pid) {
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "btn"; btn.dataset.part = pid;
+      btn.setAttribute("aria-pressed", isolatePart === pid ? "true" : "false");
+      var hex = "#" + MASK_PALETTE[pid].toString(16).padStart(6, "0");
+      btn.innerHTML = '<span class="swatch" style="background:' + hex + '"></span>' + (PART_NAMES[pid] || pid);
+      btn.addEventListener("click", function () { isolatePart = isolatePart === pid ? null : pid; buildPartChips(); update(); });
+      box.appendChild(btn);
+    });
+  }
+
+  function applyViewMode() {
+    $("paneRgb").hidden = viewMode === "mask";
+    $("paneMask").hidden = viewMode === "rgb";
+    document.querySelectorAll(".view-btn").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.view === viewMode ? "true" : "false");
+    });
+  }
+
+  function syncSliders() {
+    ["sTime", "sSeverity"].forEach(function (id) {
+      var el = $(id), pct = ((+el.value - +el.min) / (+el.max - +el.min)) * 100;
+      el.style.setProperty("--attr-min", el.min);
+      el.style.setProperty("--attr-max", el.max);
+      el.style.setProperty("--control-value", el.value);
+      el.style.setProperty("--slider-progress", pct.toFixed(1) + "%");
+    });
+  }
+
+  var lastManifest = {};
+  function update() {
+    var t = parseFloat($("sTime").value);
+    var sev = parseInt($("sSeverity").value, 10);
+    var scenario = $("sScenario").value;
+    $("oTime").textContent = t.toFixed(1);
+    $("oSeverity").textContent = sev;
+    syncSliders();
+
+    var st = evalAtTime(t, scenario, sev);
+    var model = buildModel(st, scenario);
+    $("chipFrame").textContent = st.frame;
+
+    $("procSummary").innerHTML = model.entities.map(function (e) {
+      var s = M.entityStatus(model, e);
+      return '<li class="' + stClass(s) + '">' + e.name + "：" + GLYPH[s] + "</li>";
+    }).join("");
+
+    renderChart(model);
+    renderPipelineSvg(model);
+    renderFilmstrip(t, scenario, sev, model);
+    var bboxes = renderFrameToCanvases(st, model, scenario, $("cvRgb"), $("cvMask"), true);
+    renderBboxSvg(bboxes);
+    renderZones(model, st, scenario);
+
+    lastManifest = {
+      schema: "cosmos_synthetic_mask/v2",
+      isa95_bay: "AREA-WH02/BAY-CONV-A", cam_pose: activeCamPose,
+      scenario: scenario, t_sec: t, frame: st.frame,
+      occlusion_pct: st.occPct, slip_pct: st.slipPct,
+      qcodes: ["Q17097276", "Q505996", "Q2252307", "Q106106"],
+      bboxes_2d: bboxes.map(function (b) { return { cls: b.label, xywh: [b.x, b.y, b.w, b.h] }; })
+    };
+    $("jsonPreview").textContent = JSON.stringify(lastManifest, null, 2);
+    document.body.dataset.summary = "t=" + t.toFixed(1) + ",frame=" + st.frame + ",scenario=" + scenario + ",bbox=" + bboxes.length + "," + model.entities.map(function (e) { return e.id + ":" + M.entityStatus(model, e); }).join(",");
+  }
+
+  function exportFrame() {
+    var stamp = "t" + lastManifest.t_sec.toFixed(1) + "_" + lastManifest.scenario;
+    $("cvMask").toBlob(function (blob) {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "cosmos_mask_" + stamp + ".png"; a.click();
+    });
+    var b = new Blob([JSON.stringify(lastManifest, null, 2)], { type: "application/json" });
+    var a2 = document.createElement("a"); a2.href = URL.createObjectURL(b); a2.download = "cosmos_coco_" + stamp + ".json"; a2.click();
+  }
+
+  function tick(now) {
+    var dt = Math.min(0.05, Math.max(0, (now - lastTs) / 1000));
+    lastTs = now;
+    if (playing) {
+      var cur = parseFloat($("sTime").value) + dt * 2;
+      if (cur > 40) cur = 0;
+      $("sTime").value = (Math.round(cur * 2) / 2).toFixed(1);
+      update();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function applyQueryParams() {
+    var q = new URLSearchParams(window.location.search);
+    if (q.has("scenario") && $("sScenario").querySelector('option[value="' + q.get("scenario") + '"]')) $("sScenario").value = q.get("scenario");
+    if (q.has("t")) $("sTime").value = Math.min(40, Math.max(0, parseFloat(q.get("t")) || 22));
+    if (q.has("sev")) $("sSeverity").value = Math.min(100, Math.max(20, parseInt(q.get("sev"), 10) || 85));
+    if (q.has("cam") && CAM_POSES[q.get("cam")]) activeCamPose = q.get("cam");
+    if (q.has("view") && ["split", "rgb", "mask"].indexOf(q.get("view")) >= 0) viewMode = q.get("view");
+    if (q.get("mask") === "1") viewMode = "mask";
+    if (q.get("bbox") === "0") showBbox = false;
+    $("btnBbox").setAttribute("aria-pressed", showBbox ? "true" : "false");
+  }
+
+  init3d();
+  applyQueryParams();
+  applyViewMode();
+  buildPartChips();
+  $("sScenario").addEventListener("change", update);
+  $("sTime").addEventListener("input", function () { playing = false; $("btnPlay").textContent = "播放時間軸"; update(); });
+  $("sSeverity").addEventListener("input", update);
+  document.querySelectorAll(".view-btn").forEach(function (b) { b.addEventListener("click", function () { viewMode = b.dataset.view; applyViewMode(); }); });
+  document.querySelectorAll(".cam-pose-btn").forEach(function (b) { b.addEventListener("click", function () { activeCamPose = b.dataset.cam; update(); }); });
+  $("btnBbox").addEventListener("click", function () { showBbox = !showBbox; $("btnBbox").setAttribute("aria-pressed", showBbox ? "true" : "false"); update(); });
+  $("filmstrip").querySelectorAll(".film-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (btn.dataset.t !== undefined) { $("sTime").value = btn.dataset.t; playing = false; $("btnPlay").textContent = "播放時間軸"; update(); }
+    });
+  });
+  $("btnPlay").textContent = "播放時間軸";
+  $("btnPlay").addEventListener("click", function () { playing = !playing; $("btnPlay").textContent = playing ? "暫停時間軸" : "播放時間軸"; });
+  $("btnExport").addEventListener("click", exportFrame);
+  update();
+  document.body.dataset.ready = "1";
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

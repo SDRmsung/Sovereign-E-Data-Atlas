@@ -112,7 +112,32 @@
     78: function (cv, x) { return C.hudLockOn(cv, {}, X({ fps: 1.5 }, x)); },
     79: function (cv, x) { return C.hudRadialMenu(cv, {}, X({ fps: 1.5 }, x)); },
     80: function (cv, x) { return C.hudCompass(cv, {}, X({ fps: 1.5 }, x)); },
-    81: function (cv, x) { return C.hudFeedback(cv, {}, X({ fps: 1.5 }, x)); }
+    81: function (cv, x) { return C.hudFeedback(cv, {}, X({ fps: 1.5 }, x)); },
+    82: function (cv, x) { return C.hoverParticleDissolve(cv, {}, X({ fps: 12 }, x)); },
+    83: function (cv, x) { return C.twoBrainGate(cv, {}, X({ fps: 1.5 }, x)); },
+    84: function (cv, x) { return C.guardrailEquity(cv, {}, X({ fps: 1.5 }, x)); },
+    85: function (cv, x) { return C.debateVerdict(cv, {}, X({ fps: 1.5 }, x)); },
+    86: function (cv, x) { return C.alphaHalfLife(cv, {}, X({ fps: 1.5 }, x)); },
+    87: function (cv, x) { return C.monteCarloFan(cv, {}, X({ fps: 1.5 }, x)); },
+    88: function (cv, x) { return C.attentionTriage(cv, {}, X({ fps: 1.5 }, x)); },
+    89: function (cv, x) { return C.timeWindowGate(cv, {}, X({ fps: 1.5 }, x)); },
+    90: function (cv, x) { return C.swarmBurstGlow(cv, {}, X({ fps: 1.5 }, x)); },
+    91: function (cv, x) { return C.agentTreeTerm(cv, {}, X({ fps: 1.5 }, x)); },
+    92: function (cv, x) { return C.signalShellHub(cv, {}, X({ fps: 1.5 }, x)); },
+    93: function (cv, x) { return C.alluvial(cv, {}, X({ fps: 12 }, x)); },
+    94: function (cv, x) { return C.tAccount(cv, {}, X({ fps: 12 }, x)); },
+    95: function (cv, x) { return C.stackedBar100(cv, {}, X({ fps: 12 }, x)); },
+    96: function (cv, x) { return C.flowMatrix(cv, {}, X({ fps: 12 }, x)); },
+    97: function (cv, x) { return C.circularFlow(cv, {}, X({ fps: 12 }, x)); },
+    98: function (cv, x) { return C.stockFlow(cv, {}, X({ fps: 12 }, x)); },
+    99: function (cv, x) { return C.starSensorHub(cv, {}, X({ fps: 12 }, x)); },
+    100: function (cv, x) { return C.secAgentOverview(cv, {}, X({ fps: 12 }, x)); },
+    101: function (cv, x) { return C.secAgentInspector(cv, {}, X({ fps: 12 }, x)); },
+    102: function (cv, x) { return C.secRiskPropagation(cv, {}, X({ fps: 12 }, x)); },
+    103: function (cv, x) { return C.secPermMatrix(cv, {}, X({ fps: 12 }, x)); },
+    104: function (cv, x) { return C.isochroneCompare(cv, {}, X({ fps: 12 }, x)); },
+    105: function (cv, x) { return C.verticalSection(cv, {}, X({ fps: 12 }, x)); },
+    106: function (cv, x) { return C.transitSchematicMap(cv, {}, X({ fps: 12 }, x)); }
   };
 
   /* Part C: 沿用既有 5 型接庫存模擬資料（獨立具名入口，不佔 #1–#42 編號，供 S3 戰情頁呼叫） */
@@ -151,10 +176,16 @@
     orbBundle: 60, landingCurve: 61, constellationMap: 62, agentSquad: 63,
     stageCards: 64, pcbBus: 65, nleTimeline: 66, costDrop: 67,
     verdictStack: 68, checkTree: 69, operatorMap: 70, glassMonolith: 71, lawCone: 72, stateChain: 73, depthLadder: 74,
-    hudVitals: 75, hudLoadout: 76, hudSkillTree: 77, hudLockOn: 78, hudRadialMenu: 79, hudCompass: 80, hudFeedback: 81
+    hudVitals: 75, hudLoadout: 76, hudSkillTree: 77, hudLockOn: 78, hudRadialMenu: 79, hudCompass: 80, hudFeedback: 81,
+    hoverParticleDissolve: 82,
+    twoBrainGate: 83, guardrailEquity: 84, debateVerdict: 85,
+    alphaHalfLife: 86, monteCarloFan: 87, attentionTriage: 88, timeWindowGate: 89, swarmBurstGlow: 90, agentTreeTerm: 91, signalShellHub: 92,
+    alluvial: 93, tAccount: 94, stackedBar100: 95, flowMatrix: 96, circularFlow: 97, stockFlow: 98, starSensorHub: 99,
+    secAgentOverview: 100, secAgentInspector: 101, secRiskPropagation: 102, secPermMatrix: 103,
+    isochroneCompare: 104, verticalSection: 105, transitSchematicMap: 106
   };
 
-  var CONT = { 12: 1, 14: 1, 20: 1, 21: 1, 22: 1, 30: 1, 31: 1, 32: 1, 33: 1, 34: 1, 35: 1, 36: 1, 38: 1, 41: 1, 42: 1, 43: 1, 44: 1, 45: 1, 46: 1, 47: 1, 48: 1, 49: 1, 50: 1, 51: 1, 52: 1, 53: 1, 54: 1, 55: 1, 56: 1, 57: 1, 58: 1, 59: 1, 60: 1, 61: 1, 62: 1, 63: 1, 64: 1, 65: 1, 66: 1, 67: 1, 68: 1, 69: 1, 70: 1, 71: 1, 72: 1, 73: 1, 74: 1, 75: 1, 76: 1, 77: 1, 78: 1, 79: 1, 80: 1, 81: 1 };
+  var CONT = { 12: 1, 14: 1, 20: 1, 21: 1, 22: 1, 30: 1, 31: 1, 32: 1, 33: 1, 34: 1, 35: 1, 36: 1, 38: 1, 41: 1, 42: 1, 43: 1, 44: 1, 45: 1, 46: 1, 47: 1, 48: 1, 49: 1, 50: 1, 51: 1, 52: 1, 53: 1, 54: 1, 55: 1, 56: 1, 57: 1, 58: 1, 59: 1, 60: 1, 61: 1, 62: 1, 63: 1, 64: 1, 65: 1, 66: 1, 67: 1, 68: 1, 69: 1, 70: 1, 71: 1, 72: 1, 73: 1, 74: 1, 75: 1, 76: 1, 77: 1, 78: 1, 79: 1, 80: 1, 81: 1, 82: 1, 83: 1, 84: 1, 85: 1, 86: 1, 87: 1, 88: 1, 89: 1, 90: 1, 91: 1, 92: 1, 93: 1, 94: 1, 95: 1, 96: 1, 97: 1, 98: 1, 99: 1, 100: 1, 101: 1, 102: 1, 103: 1, 104: 1, 105: 1, 106: 1 };
 
   var T = {
     1: "Bar Chart Race", 2: "Animated Line", 3: "Area / Streamgraph", 4: "Pie / Donut", 5: "Histogram",
@@ -170,7 +201,7 @@
     43: "STL 01 · 3D 腦皮層環面邊捆綁網路", 44: "STL 02 · 雙層 DAG 膠囊狀態管線",
     45: "STL 03 · Before/After 啞鈴游標圖", 46: "STL 04 · Marimekko 多列狀態條碼",
     47: "QNT 01 · Tail Probability Ridge", 48: "QNT 02 · Probability Lattice (Galton)",
-    49: "SWM 01 · Swarm Burst Map", 50: "SWM 02 · Run Log + Stages",
+    49: "SWM 01 · Swarm Tree Map", 50: "SWM 02 · Run Log + Stages",
     51: "SWM 03 · Unit Gap Board", 52: "SWM 04 · Module Multiples",
     53: "LOP 01 · Point Cloud Sphere", 54: "LOP 02 · Loop Scrubber + Heat",
     55: "LOP 03 · Signal → Decision → Diff", 56: "LOP 04 · Guardrail Funnel",
@@ -184,7 +215,32 @@
     72: "QNT 06 · LLN Convergence Cone", 73: "QNT 07 · Direction State Chain", 74: "QNT 08 · Candle + Depth Ladder",
     75: "HUD 01 · Vitals Strip & Cooldown", 76: "HUD 02 · Loadout & Stat Delta", 77: "HUD 03 · Skill Unlock DAG",
     78: "HUD 04 · Spatial Lock-On Reticle", 79: "HUD 05 · Radial Command Wheel", 80: "HUD 06 · Compass & Edge Tracker",
-    81: "HUD 07 · Streak & Toast Cascade"
+    81: "HUD 07 · Streak & Toast Cascade",
+    82: "MNL 02 · Hover Particle Dissolve",
+    83: "QNT 09 · Two-Brain Gate & Signal Matrix",
+    84: "QNT 10 · Guardrail vs Solo Equity",
+    85: "QNT 11 · Adversarial Debate & Verdict",
+    86: "QNT 12 · Alpha Half-Life Decay",
+    87: "QNT 13 · Monte Carlo Expectancy Fan",
+    88: "QNT 14 · Cockpit Attention Triage",
+    89: "QNT 15 · Time-Window Gate Heatmap",
+    90: "SWM 03 · Swarm Tree Glow",
+    91: "SWM 04 · S1×S2 Agent Tree Terminal",
+    92: "SWM 05 · Signal Shell Hub",
+    93: "Alluvial Diagram",
+    94: "T-Account Balance",
+    95: "100% Stacked Bar",
+    96: "From-Whom-To-Whom Matrix",
+    97: "Circular Flow Diagram",
+    98: "Stock-and-Flow Diagram",
+    99: "SWM 06 · Star Sensor Hub",
+    100: "SEC 01 · Agent Risk Overview",
+    101: "SEC 02 · Agent Inspector",
+    102: "SEC 03 · Risk Propagation",
+    103: "SEC 04 · Permission Exposure Matrix",
+    104: "SPA 01 · Isochrone Reach Map",
+    105: "SPA 02 · Vertical Elevation Section",
+    106: "SPA 03 · Multi-Layer Transit Schematic"
   };
 
   var SH = {
@@ -194,11 +250,11 @@
     29: "z=f(x,y)×時間", 30: "Fibonacci 網格＋星團", 31: "760節點×7星團×浮窗", 32: "核心G→7倉貝茲粒子樹",
     33: "雙Agent Context×4記憶槽", 34: "手機聲波頻譜→結構化筆記", 35: "02:00排程雷達×規則收斂", 36: "Waffle矩陣×12燈號×PR樹",
     37: "DIO+DSO−DPO=CCC×月", 38: "SKU金額排序＋80/15/5累積線", 39: "價值ABC×波動XYZ九宮格",
-    40: "可用量×SS紅線×ROP×調撥優先", 41: "2D儲位FMR熱力×揀貨粒子流", 42: "安全庫存×缺貨率取捨曲線",
+    40: "可用量×SS／ROP門檻線×調撥優先", 41: "2D儲位FMR熱力×揀貨動線", 42: "安全庫存×缺貨率取捨曲線",
     43: "3D C-Torus 邊捆綁×極區熱點", 44: "雙層膠囊節點×脈衝流向",
     45: "基準空心圓→優化實心圓×Δ%", 46: "多列不等寬層級資源配置條",
     47: "偽3D混合高斯山脊×尾部漸層", 48: "12列Galton落球×盈虧直方",
-    49: "720放射刺芒×8衛星框×跑馬燈", 50: "直立6階Stepper×逐字終端串流",
+    49: "神經樹狀分支×8六角節點×說明面板×跑馬燈", 50: "直立6階Stepper×逐字終端串流（mode:fills＝成交明細表）",
     51: "單位格Waffle×6.7x環×價差表", 52: "5格小倍數×三態衝突矩陣",
     53: "~3k點雲球×軌道環×引線註解", 54: "五階刷軸×一維熱帶×頻譜",
     55: "收件匣×決策日誌×差異行", 56: "8格KPI×熔斷橫幅×步驟漏斗",
@@ -213,7 +269,32 @@
     75: "分段槽條×延遲殘影×4冷卻扇形遮罩", 76: "2×2配置槽×正交匯流排×綠增紅減Δ條",
     77: "4層9節點狀態機×解鎖脈衝×前置依賴", 78: "四角鎖定準星×旋轉環×空間引線浮卡",
     79: "6扇區放射輪盤×彈出選取×快捷鍵中心", 80: "1D捲動方位羅盤×視窗邊緣越界箭頭",
-    81: "連擊衰減環×階段顯影條×分級通知堆疊"
+    81: "連擊衰減環×階段顯影條×分級通知堆疊",
+    82: "GPU粒子池×NoiseMask×懸停消散",
+    83: "4源匯流×雙腦OBJECT閘×5列對齊帶",
+    84: "護欄實線vs裸奔虛線×避損×標記",
+    85: "攻防對話氣泡×SAVED避損判決帳本",
+    86: "Taker指數衰減×t½錨點×散點殘差",
+    87: "56路徑扇形分位帶×右緣盈虧直方",
+    88: "6格太空艙壓暗83%×聚光破防焦點",
+    89: "6市場×24時淨邊際格×流動閘SKIP×最佳時段框",
+    90: "神經樹狀分支加粗輝光×8六角節點×說明面板（#49 同構）",
+    91: "階段條×Carbon 三關口×S1 機率分流×S2 三泳道×時間軸×日誌×用量",
+    92: "雙瓣點雲體×8 輸入埠×8 輸出埠×束狀光纖×流動光點",
+    93: "時間版桑基×跨期資產配置轉移",
+    94: "資產＝負債＋權益 等高對稱帳",
+    95: "總量恆100% 區塊結構對比",
+    96: "來源(行)×運用(列) 守恆流量矩陣",
+    97: "四部門 順時針貨幣×逆時針實物循環",
+    98: "存量水位池×流入流出閥門動態",
+    99: "360°星狀感測匯流×點雲球中樞×曲線束×站點讀值走勢",
+    100: "4格KPI帶×授權點陣群集×受限資料樞紐×單一代理聚焦",
+    101: "單一代理風險分數環×依賴拓撲×發現事項×處置動作",
+    102: "4階段風險流量帶（寬度＝授權項數）×實測實心/推演虛線×阻斷路徑",
+    103: "代理×資料 讀/寫/管理三級矩陣×欄位曝光量×過度授權虛線▲",
+    104: "雙樞紐15/30分等時圈×景點形狀雙編碼×時間掃描波",
+    105: "雙段地形/車站樓層橫切×電梯井光柱×升降封包",
+    106: "常顯軌道骨幹×景點/住宿/餐飲三圖層分層點亮"
   };
 
   var S02 = "s02 YouBike 2.0 雙北站點即時資料 → 行政區 24h 聚合（每小時一幀）";
@@ -234,8 +315,8 @@
     37: "模擬資料（seed=20261116，12 個月）：DIO + DSO − DPO = CCC 現金循環方程式條。",
     38: "模擬資料（seed=20261116，120 SKU）：依年消耗金額降冪之柏拉圖長條＋累積百分比折線，含 80%/95% 截斷線與 A/B/C 分色。",
     39: "模擬資料（seed=20261116，120 SKU × 12 月）：ABC 價值 × XYZ 需求變異九宮格熱力矩陣＋散點軌跡與補貨策略標註。",
-    40: "模擬資料（seed=20261116，120 SKU × 4 倉）：子彈補貨預警牆（可用量 = 現有+在途−已分配、SS 紅線、ROP 警戒線、跨倉調撥優先）。",
-    41: "模擬資料（seed=20261116，4 倉儲位平面）：2D 倉庫 FMR 儲位熱力圖＋揀貨粒子拖尾＋黃金儲位框線＋錯放調儲建議箭頭。",
+    40: "模擬資料（seed=20261116，120 SKU × 4 倉）：子彈補貨預警牆（可用量 = 現有+在途−已分配、SS 白色實線、ROP 虛線、右側狀態膠囊標示緊急／預警／調撥）。",
+    41: "模擬資料（seed=20261116，4 倉儲位平面）：2D 倉庫 FMR 儲位熱力圖＋揀貨動線細線與方向箭頭＋黃金儲位虛線框＋遠區錯放格虛線框。",
     42: "模擬資料（seed=20261116，服務水準 90%–99.9%）：庫存持有成本 vs 缺貨風險雙軸取捨曲線與即時資金釋放試算游標。",
     43: "Stanford Discovery 戰情室逆向還原（模擬資料）：3D C 型環面流形網路、曲線光絲邊捆綁與底部琥珀極區熱點。",
     44: "Stanford Discovery 戰情室逆向還原（模擬資料）：雙層有向膠囊節點執行管線（system_query → act_verify）。",
@@ -273,7 +354,32 @@
     78: "Game UI Database 借鏡：空間目標四角鎖定準星＋動態引線遙測浮卡（模擬資料）",
     79: "Game UI Database 借鏡：6 扇區放射環形快選輪盤＋熱鍵控制中樞（模擬資料）",
     80: "Game UI Database 借鏡：1D 捲動方位羅盤＋視窗邊緣越界告警指標（模擬資料）",
-    81: "Game UI Database 借鏡：門禁連擊衰減環＋階段顯影條＋分級通知推入堆疊（模擬資料）"
+    81: "Game UI Database 借鏡：門禁連擊衰減環＋階段顯影條＋分級通知推入堆疊（模擬資料）",
+    82: "MengTo/Skills 核心機制重現（ACL 隔離 WebGL GLSL Shader）：24×16 網格頂點擾動＋3-Octave FBM 噪聲遮罩像素級消散＋512 環形 GPU 粒子池",
+    83: "Two-Brain Desk 借鏡：4 路外部訊號源匯入審判腦 FABLE 交叉質詢（OBJECT/PASS 閘＋Conviction 閾值）扇出執行腦 GROK 與 4 工具＋底部 5 列訊號對齊矩陣（模擬資料）",
+    84: "Two-Brain Desk 借鏡：風控腦護欄淨值實線 vs Solo 裸奔虛線反事實對照＋沿線 × KILLED 避損標記＋右側歸因帳本（模擬資料）",
+    85: "Two-Brain Desk 借鏡：EXECUTOR 提案 ↔ JUDGE 質詢雙 Agent 即時辯論氣泡串＋右側 WIN/STOP/KILLED (saved $) 判決帳本（模擬資料）",
+    86: "OMNIQUANT AI 借鏡：Taker 指數衰減半衰期曲線 vs Passive 逆選擇損失虛線＋64 筆散點成交殘差＋t½=4.45s 錨點與 1s/3s 剩餘優勢遙測（模擬資料）",
+    87: "OMNIQUANT AI 借鏡：56 條蒙地卡羅模擬路徑扇形分位帶（P10/P50/P90）＋LIVE PATH 實時追蹤＋右側緊貼綠盈紅虧邊際直方圖（模擬資料）",
+    88: "OMNIQUANT AI × Threads 痛點治理：6 格太空艙資訊過載（全亮競爭）自動切換為注意力聚光燈（壓暗 5 格正常雜訊至 18%，僅鎖定唯一破防焦點並拉出行動處方）",
+    89: "OMNIQUANT AI × Threads（HjP0dMop3）借鏡：時間即部位——6 市場×24 小時淨邊際熱度格（價差捕獲−手續費/滑價），流動性低於門檻自動 SKIP 壓暗，best window 說明框＋Top5 排名＋Always-on vs Gated 成交量對照（模擬資料）",
+    90: "群集調度戰情（OmniQuant 借鏡，模擬資料）：#49 樹狀分支圖的加粗輝光版——分支外暈 12px＋點亮段發光＋樹突加粗，提高首幀覆蓋率（R7 ≥15%）；原 #49 保留細線版",
+    91: "S1×S2 決策戰情（Antigravity /swarm 借鏡，模擬資料）：JEV/LAYA 型別化機率分流（≥門檻 S1 自理，否則升 S2 LLM），S2 三泳道執行，Carbon 於計畫前／任務後／合併前三關口驗證；含 session timeline、tail -f 日誌與用量欄。data 可注入，供決策環與 050-Agents 共用。",
+    92: "訊號殼體樞紐（OmniQuant 14/17 EXECUTION TOPOLOGY 借鏡，模擬資料）：雙瓣點雲體居中，左 8 輸入埠、右 8 輸出埠（具名＋數值小卡），束狀光纖＋流動光點串起；data 可注入 ins／outs。",
+    93: "模擬資料（seed=20261207，2022–2026 五期）：桑基圖的時間版（Alluvial Diagram），追蹤同一筆機構投資組合跨年度於各資產類別間的流向轉移與總量守恆。",
+    94: "模擬資料（seed=20261207，Q1–Q4 資產負債表）：雙邊對稱圖 / T 型帳（T-Account），左側資產與右側負債＋權益維持嚴格等高對稱（Assets = Liabilities + Equity）。",
+    95: "模擬資料（seed=20261207，5 組投資組合×3 情境）：100% 堆疊長條圖，每柱總量鎖定為 100%，比較資產配置與預算占比結構演變。",
+    96: "模擬資料（seed=20261207，IMF Flow of Funds 框架）：資金流量矩陣（From-Whom-To-Whom Matrix），行＝資金來源、列＝資金使用，邊際行總和等於列總和。",
+    97: "模擬資料（seed=20261207，國民所得帳 & BoP 框架）：循環流向圖（Circular Flow Diagram），家戶、企業、政府、國外四部門圍成一圈，貨幣順時針、商品服務逆時針雙向循環。",
+    98: "模擬資料（seed=20261207，系統動態學模型）：存量-流量圖（Stock-and-Flow Diagram），存量槽搭配流入／流出閥門與回饋弧，動態演繹 dS/dt = Inflow − Outflow。",
+    99: "星狀感測匯流（示意資料）：各感測站以曲線束匯入中央點雲球，正常＝●綠實線、警告＝▲黃虛線、危急＝◆紅虛線，異常站粒子較快；右欄列各站讀值與走勢；支援 data.hub 與 data.stations 注入。",
+    100: "代理安全總覽戰情卡（示意資料・SME 規模，借鏡 Sentra 佈局）：KPI（代理／授權項／高風險／受限資產）由資料計算；每點＝1 項授權，依角色群聚成點陣並匯入受限資料樞紐，聚焦單一代理；支援 data 注入覆寫。",
+    101: "單一代理詳情與處置卡（示意資料，借鏡 Sentra 右欄）：風險分數環、依賴拓撲（含 PM-03 阻擋標籤）、風險排序發現事項與撤權／核准／查稽核動作條；支援 data 注入覆寫。",
+    102: "風險傳播路徑圖（示意資料，借鏡 Sentra 左下欄）：4 階段流量帶（初始風險→受影響資產→守衛→衝擊），寬度＝授權項數，實心＝實測、虛線＝推演；被阻擋的路徑其後只留淡色虛線；支援 data 注入覆寫。",
+    103: "權限曝光矩陣（示意資料，對齊 permission_matrix.json PM-01..07）：代理 × 資料（受限／機密／內部）讀／寫／管理三級熱力格，過度授權虛線框▲與閒置 90d 琥珀框；支援 data 注入覆寫。",
+    104: "等時圈可達範圍對照（示意資料，西雅圖三日遊 A 市中心 vs B Seattle Center）：15/30 分鐘輻射多邊形、必去/天氣/備案形狀雙編碼與探測波紋；支援 data.hubs 與 data.rings 注入覆寫。",
+    105: "高差縱剖面與電梯鏈（示意資料，Pike Place→海濱 30m 與 Westlake 地下↔3F）：樓層橫切板、電梯井光柱與動態升降車廂封包；支援 data.sections 注入覆寫。",
+    106: "多圖層軌道示意地圖（示意資料，Link 輕軌＋Monorail 常顯骨幹）：景點／住宿／餐飲三圖層分層輪播，支援 data.layers 與 data.pois 注入覆寫。"
   };
 
   var TITLE_ZH = {
@@ -294,7 +400,7 @@
     43: "STL 01 3D 環面邊捆綁網路", 44: "STL 02 雙層 DAG 狀態管線",
     45: "STL 03 前後對比啞鈴游標圖", 46: "STL 04 多列不等寬狀態條碼",
     47: "QNT 01 尾部機率山脊", 48: "QNT 02 機率晶格 Galton 板",
-    49: "SWM 01 群集放射爆發圖", 50: "SWM 02 終端串流與階段",
+    49: "SWM 01 群集樹狀分支圖", 50: "SWM 02 終端串流與階段",
     51: "SWM 03 單位格價差板", 52: "SWM 04 模組小倍數面板",
     53: "LOP 01 點雲球與軌道註解", 54: "LOP 02 閉環刷軸與請求熱帶",
     55: "LOP 03 訊號決策差異三欄", 56: "LOP 04 實驗熔斷與步驟漏斗",
@@ -308,7 +414,32 @@
     72: "QNT 06 大數法則收斂錐", 73: "QNT 07 狀態轉移鏈", 74: "QNT 08 K線＋掛單階梯",
     75: "HUD 01 多段資源條與冷卻遮罩", 76: "HUD 02 配置槽與屬性 Δ 對比", 77: "HUD 03 技能解鎖狀態機 DAG",
     78: "HUD 04 空間鎖定準星與浮卡", 79: "HUD 05 放射環形快選輪盤", 80: "HUD 06 線性羅盤與越界指標",
-    81: "HUD 07 連擊計數與通知堆疊"
+    81: "HUD 07 連擊計數與通知堆疊",
+    82: "MNL 02 懸停粒子消散",
+    83: "QNT 09 雙腦質詢與訊號帶",
+    84: "QNT 10 護欄對照損益曲線",
+    85: "QNT 11 雙腦辯證與裁決流",
+    86: "QNT 12 訊號半衰期衰減",
+    87: "QNT 13 蒙地卡羅期望扇形",
+    88: "QNT 14 戰情注意力聚光燈",
+    89: "QNT 15 時段閘門熱度格",
+    90: "SWM 03 群集樹狀輝光圖",
+    91: "SWM 04 S1×S2 代理樹終端",
+    92: "SWM 05 訊號殼體樞紐",
+    93: "沖積圖 (Alluvial)",
+    94: "雙邊對稱 T 型帳",
+    95: "100% 堆疊長條圖",
+    96: "資金流量矩陣",
+    97: "循環流向圖",
+    98: "存量-流量圖",
+    99: "SWM 06 星狀感測匯流拓撲",
+    100: "SEC 01 代理安全總覽與關係網",
+    101: "SEC 02 單一代理詳情與處置",
+    102: "SEC 03 風險傳播路徑",
+    103: "SEC 04 權限曝光矩陣",
+    104: "SPA 01 等時圈可達範圍對照",
+    105: "SPA 02 高差縱剖面電梯鏈",
+    106: "SPA 03 多圖層軌道示意地圖"
   };
 
   var VOCAB = {
@@ -322,7 +453,7 @@
       text: "文字", panel: "組合面板"
     },
     kit: {
-      CODEX: "外掛星系", YC: "第二大腦", INV: "庫存戰情", STL: "研究探索", QNT: "量化終端", SWM: "群集調度", LOP: "增長閉環", RDR: "引證閱讀", ORB: "決策星球", STU: "製片管線", MNL: "玻璃魔方", HUD: "戰術 HUD"
+      CODEX: "外掛星系", YC: "第二大腦", INV: "庫存戰情", STL: "研究探索", QNT: "量化終端", SWM: "群集調度", LOP: "增長閉環", RDR: "引證閱讀", ORB: "決策星球", STU: "製片管線", MNL: "玻璃魔方", HUD: "戰術 HUD", SEC: "代理安全", SPA: "空間動線"
     }
   };
 
@@ -346,7 +477,13 @@
     71: ["explore", "mag"],
     72: ["dist", "change"], 73: ["flow", "compare"], 74: ["change", "compare"],
     75: ["mag", "change"], 76: ["compare", "mag"], 77: ["hier", "flow"], 78: ["explore", "mag"],
-    79: ["explore", "compare"], 80: ["mag", "explore"], 81: ["change", "mag"]
+    79: ["explore", "compare"], 80: ["mag", "explore"], 81: ["change", "mag"], 82: ["explore", "mag"],
+    83: ["flow", "mag"], 84: ["change", "compare"], 85: ["flow", "compare"],
+    86: ["change", "compare"], 87: ["dist", "change"], 88: ["mag", "explore"], 89: ["rank", "change"], 90: ["flow", "mag"], 91: ["flow", "change"], 92: ["flow", "mag"],
+    93: ["flow", "change", "part"], 94: ["part", "compare"], 95: ["part", "compare", "change"],
+    96: ["flow", "compare", "part"], 97: ["flow", "explore"], 98: ["flow", "change", "mag"], 99: ["flow", "mag"],
+    100: ["mag", "flow", "explore"], 101: ["explore", "flow"], 102: ["flow", "change"], 103: ["compare", "mag"],
+    104: ["compare", "explore"], 105: ["flow", "explore"], 106: ["explore", "flow"]
   };
 
   var FORM = {
@@ -369,7 +506,13 @@
     71: ["3d", "panel"],
     72: ["lines", "areas"], 73: ["links", "matrix"], 74: ["bars", "panel"],
     75: ["bars", "radial"], 76: ["panel", "bars"], 77: ["links", "panel"], 78: ["radial", "panel"],
-    79: ["radial", "panel"], 80: ["bars", "maps"], 81: ["panel", "radial"]
+    79: ["radial", "panel"], 80: ["bars", "maps"], 81: ["panel", "radial"], 82: ["3d", "panel"],
+    83: ["links", "matrix"], 84: ["lines", "areas"], 85: ["text", "panel"],
+    86: ["lines", "circles"], 87: ["lines", "bars"], 88: ["panel", "matrix"], 89: ["matrix", "bars"], 90: ["radial", "bars"], 91: ["panel", "bars"], 92: ["radial", "lines"],
+    93: ["links", "areas"], 94: ["bars", "panel"], 95: ["bars"],
+    96: ["matrix"], 97: ["links", "radial"], 98: ["links", "panel"], 99: ["radial", "links"],
+    100: ["radial", "links", "panel"], 101: ["panel", "links"], 102: ["links", "panel"], 103: ["matrix"],
+    104: ["maps", "radial"], 105: ["panel", "links"], 106: ["maps", "panel"]
   };
 
   var NAME_ZH = {
@@ -383,7 +526,7 @@
     36: "矩陣燈號＋PR 樹", 37: "現金循環條", 38: "柏拉圖 ABC", 39: "ABC×XYZ 九宮格", 40: "補貨預警牆",
     41: "儲位熱力＋動線", 42: "What-If 取捨曲線", 43: "3D 環面網路", 44: "雙層 DAG 管線", 45: "前後啞鈴圖",
     46: "Marimekko 狀態條", 47: "尾部機率山脊", 48: "機率晶格 Galton 板",
-    49: "群集放射圖", 50: "終端串流＋階段", 51: "單位格價差板", 52: "模組小倍數",
+    49: "群集樹狀圖", 50: "終端串流＋階段", 51: "單位格價差板", 52: "模組小倍數",
     53: "點雲球註解", 54: "閉環刷軸熱帶", 55: "訊號決策差異", 56: "熔斷步驟漏斗",
     57: "答案出處指標", 58: "軌道延遲競速", 59: "模型成本板",
     60: "觀測決策束", 61: "落點曲線", 62: "圓形星座圖", 63: "六代理匯流排",
@@ -392,7 +535,13 @@
     71: "玻璃魔方首屏",
     72: "大數法則收斂錐", 73: "狀態轉移鏈", 74: "K線＋掛單階梯",
     75: "HUD 狀態條＋冷卻", 76: "配置槽＋屬性對比", 77: "技能解鎖狀態樹", 78: "空間鎖定準星浮卡",
-    79: "放射環形快選輪盤", 80: "線性羅盤越界指標", 81: "連擊微回饋通知流"
+    79: "放射環形快選輪盤", 80: "線性羅盤越界指標", 81: "連擊微回饋通知流", 82: "懸停粒子消散",
+    83: "雙腦質詢訊號帶", 84: "護欄對照損益線", 85: "雙腦辯證裁決流",
+    86: "訊號半衰期衰減", 87: "蒙地卡羅扇形雲", 88: "戰情注意力聚光", 89: "時段閘門熱度格", 90: "群集樹狀輝光", 91: "S1×S2 代理樹終端", 92: "訊號殼體樞紐",
+    93: "沖積圖", 94: "雙邊對稱圖 / T型帳", 95: "100% 堆疊長條圖",
+    96: "資金流量矩陣", 97: "循環流向圖", 98: "存量-流量圖", 99: "星狀感測匯流",
+    100: "代理安全總覽", 101: "單一代理詳情", 102: "風險傳播路徑", 103: "權限曝光矩陣",
+    104: "等時圈可達範圍", 105: "高差縱剖面電梯鏈", 106: "多圖層示意地圖"
   };
 
   var KIT = {
@@ -406,18 +555,21 @@
     57: "RDR", 58: "RDR", 59: "RDR",
     60: "ORB", 61: "ORB", 62: "ORB", 63: "ORB",
     64: "STU", 65: "STU", 66: "STU", 67: "STU",
-    71: "MNL",
+    71: "MNL", 82: "MNL",
     72: "QNT", 73: "QNT", 74: "QNT",
-    75: "HUD", 76: "HUD", 77: "HUD", 78: "HUD", 79: "HUD", 80: "HUD", 81: "HUD"
+    75: "HUD", 76: "HUD", 77: "HUD", 78: "HUD", 79: "HUD", 80: "HUD", 81: "HUD",
+    83: "QNT", 84: "QNT", 85: "QNT", 86: "QNT", 87: "QNT", 88: "QNT", 89: "QNT", 90: "SWM", 91: "SWM", 92: "SWM", 99: "SWM",
+    100: "SEC", 101: "SEC", 102: "SEC", 103: "SEC",
+    104: "SPA", 105: "SPA", 106: "SPA"
   };
 
   var KIT_SHAPE_ORDER = ["sphere", "network", "bars", "matrix", "panel"];
   var KIT_SHAPE_GROUPS = {
-    sphere: [30, 53, 58, 43, 49, 60, 62, 71, 78, 79],
-    network: [31, 70, 32, 69, 35, 73, 77],
-    bars: [37, 48, 54, 56, 52, 38, 42, 61, 47, 51, 72, 74, 75, 80],
-    matrix: [44, 66, 46, 39, 41, 36, 40, 59],
-    panel: [33, 34, 50, 68, 55, 57, 63, 64, 65, 67, 45, 76, 81]
+    sphere: [30, 53, 58, 43, 49, 90, 92, 60, 62, 71, 78, 79],
+    network: [31, 70, 32, 69, 35, 73, 77, 83, 99, 100, 102],
+    bars: [37, 48, 54, 56, 52, 38, 42, 61, 47, 51, 72, 74, 75, 80, 84, 86, 87],
+    matrix: [44, 66, 46, 39, 41, 36, 40, 59, 89, 103],
+    panel: [33, 34, 50, 68, 55, 57, 63, 64, 65, 67, 45, 76, 81, 82, 85, 88, 91, 101, 104, 105, 106]
   };
   var KIT_SHAPE = {};
   var KIT_ORDER = [];
@@ -428,9 +580,134 @@
     });
   });
 
+  var INTENT = {
+    1: {"layer":"執行","use":["時序動態"],"load":"中"},
+    2: {"layer":"執行","use":["排名對比"],"load":"中"},
+    3: {"layer":"執行","use":["部分"],"load":"中"},
+    4: {"layer":"執行","use":["類別佔比"],"load":"低"},
+    5: {"layer":"執行","use":["數值分佈"],"load":"低"},
+    6: {"layer":"執行","use":["起點＋增減項"],"load":"中"},
+    7: {"layer":"執行","use":["階段轉換量"],"load":"中"},
+    8: {"layer":"執行","use":["相關性"],"load":"中"},
+    9: {"layer":"執行","use":["相關性","數值分佈"],"load":"中"},
+    10: {"layer":"執行","use":["數值分佈","時序動態"],"load":"高"},
+    11: {"layer":"執行","use":["比較"],"load":"低"},
+    12: {"layer":"執行","use":["流動"],"load":"中"},
+    13: {"layer":"執行","use":["時序動態"],"load":"中"},
+    14: {"layer":"執行","use":["探索"],"load":"中"},
+    15: {"layer":"執行","use":["部分比例"],"load":"中"},
+    16: {"layer":"執行","use":["層次部分"],"load":"中"},
+    17: {"layer":"執行","use":["比較","相關性","探索"],"load":"高"},
+    18: {"layer":"執行","use":["分佈統計","比較"],"load":"中"},
+    19: {"layer":"執行","use":["比較"],"load":"高"},
+    20: {"layer":"執行","use":["流向"],"load":"中"},
+    21: {"layer":"執行","use":["軌跡"],"load":"中"},
+    22: {"layer":"執行","use":["全球流向"],"load":"高"},
+    23: {"layer":"執行","use":["點事件"],"load":"中"},
+    24: {"layer":"治理","use":["單值指標"],"load":"低"},
+    25: {"layer":"執行","use":["時序動態"],"load":"中"},
+    26: {"layer":"執行","use":["事件序列"],"load":"低"},
+    27: {"layer":"執行","use":["任務起訖"],"load":"低"},
+    28: {"layer":"執行","use":["變數×變數"],"load":"高"},
+    29: {"layer":"執行","use":["時序動態"],"load":"中"},
+    30: {"layer":"敘事","use":["探索"],"load":"高"},
+    31: {"layer":"敘事","use":["探索"],"load":"高"},
+    32: {"layer":"敘事","use":["知識流"],"load":"中"},
+    33: {"layer":"敘事","use":["記憶流"],"load":"中"},
+    34: {"layer":"指令","use":["聲波轉筆記"],"load":"低"},
+    35: {"layer":"治理","use":["排程規則"],"load":"中"},
+    36: {"layer":"治理","use":["燈號"],"load":"低"},
+    37: {"layer":"執行","use":["時序動態"],"load":"低"},
+    38: {"layer":"執行","use":["排名對比"],"load":"中"},
+    39: {"layer":"執行","use":["相關性","分佈"],"load":"高"},
+    40: {"layer":"執行","use":["比較"],"load":"低"},
+    41: {"layer":"敘事","use":["流動性"],"load":"中"},
+    42: {"layer":"執行","use":["比較","探索"],"load":"中"},
+    43: {"layer":"敘事","use":["探索"],"load":"高"},
+    44: {"layer":"執行","use":["流動性"],"load":"中"},
+    45: {"layer":"執行","use":["比較"],"load":"低"},
+    46: {"layer":"執行","use":["比較"],"load":"中"},
+    47: {"layer":"執行","use":["分佈"],"load":"高"},
+    48: {"layer":"執行","use":["流動性"],"load":"中"},
+    49: {"layer":"執行","use":["時序動態"],"load":"中"},
+    50: {"layer":"執行","use":["流程","探索"],"load":"高"},
+    51: {"layer":"執行","use":["排名對比"],"load":"中"},
+    52: {"layer":"執行","use":["比較","相關性"],"load":"中"},
+    53: {"layer":"敘事","use":["探索"],"load":"高"},
+    54: {"layer":"執行","use":["變換","流動"],"load":"中"},
+    55: {"layer":"執行","use":["流程","探索"],"load":"中"},
+    56: {"layer":"治理","use":["排名對比"],"load":"中"},
+    57: {"layer":"執行","use":["探索"],"load":"中"},
+    58: {"layer":"執行","use":["比較","變換"],"load":"高"},
+    59: {"layer":"治理","use":["成本"],"load":"中"},
+    60: {"layer":"敘事","use":["觀測","決策"],"load":"高"},
+    61: {"layer":"執行","use":["時序動態"],"load":"中"},
+    62: {"layer":"執行","use":["探索","相關性"],"load":"高"},
+    63: {"layer":"執行","use":["日誌","權重"],"load":"中"},
+    64: {"layer":"執行","use":["放大","流動"],"load":"中"},
+    65: {"layer":"執行","use":["流動","探索"],"load":"高"},
+    66: {"layer":"執行","use":["變動","流動"],"load":"中"},
+    67: {"layer":"執行","use":["比較","放大"],"load":"中"},
+    68: {"layer":"執行","use":["比較"],"load":"低"},
+    69: {"layer":"執行","use":["部分","流動"],"load":"中"},
+    70: {"layer":"執行","use":["部分","流動"],"load":"中"},
+    71: {"layer":"敘事","use":["首屏吸睛"],"load":"低"},
+    72: {"layer":"執行","use":["分布","變動"],"load":"中"},
+    73: {"layer":"執行","use":["時序動態"],"load":"中"},
+    74: {"layer":"執行","use":["排名對比","時序動態"],"load":"高"},
+    75: {"layer":"執行","use":["狀態對比"],"load":"中"},
+    76: {"layer":"執行","use":["屬性對比"],"load":"中"},
+    77: {"layer":"執行","use":["狀態轉移"],"load":"中"},
+    78: {"layer":"執行","use":["空間定位"],"load":"高"},
+    79: {"layer":"執行","use":["快捷選項"],"load":"中"},
+    80: {"layer":"執行","use":["越界警示"],"load":"中"},
+    81: {"layer":"執行","use":["連擊回饋"],"load":"中"},
+    82: {"layer":"敘事","use":["粒子效果"],"load":"高"},
+    83: {"layer":"治理","use":["交叉質詢","多源匯流"],"load":"高"},
+    84: {"layer":"治理","use":["避損歸因","反事實對照"],"load":"中"},
+    85: {"layer":"執行","use":["雙腦辯證","裁決帳本"],"load":"中"},
+    86: {"layer":"執行","use":["半衰期","訊號衰減"],"load":"中"},
+    87: {"layer":"執行","use":["蒙地卡羅","期望分佈"],"load":"中"},
+    88: {"layer":"治理","use":["注意力分流","降噪聚光"],"load":"低"},
+    89: {"layer":"治理","use":["時序動態","排名對比"],"load":"中"},
+    90: {"layer":"執行","use":["時序動態"],"load":"中"},
+    91: {"layer":"治理","use":["流動","時序動態"],"load":"高"},
+    92: {"layer":"執行","use":["流動","時序動態"],"load":"高"},
+    93: {"layer":"執行","use":["沖積圖","跨期流向","資產轉移"],"load":"中"},
+    94: {"layer":"執行","use":["T型帳","雙邊對稱","資產負債平衡"],"load":"低"},
+    95: {"layer":"執行","use":["100%堆疊長條","資產配置","佔比結構"],"load":"低"},
+    96: {"layer":"執行","use":["資金流量矩陣","From-Whom-To-Whom","Flow of Funds"],"load":"中"},
+    97: {"layer":"執行","use":["循環流向圖","四部門","國民所得"],"load":"中"},
+    98: {"layer":"執行","use":["存量流量圖","系統動態學","Stock-and-Flow"],"load":"中"},
+    99: {"layer":"執行","use":["星狀拓撲","粒子匯流","感測監控"],"load":"中"},
+    100: {"layer":"治理","use":["代理安全總覽","4格KPI","關係網路"],"load":"中"},
+    101: {"layer":"治理","use":["單一代理詳情","風險分數","處置動作"],"load":"中"},
+    102: {"layer":"治理","use":["風險傳播","阻斷路徑","影響評估"],"load":"中"},
+    103: {"layer":"治理","use":["權限曝光矩陣","過度授權","讀寫管理"],"load":"中"},
+    104: {"layer":"執行","use":["等時圈","可達範圍","旅遊選址"],"load":"中"},
+    105: {"layer":"執行","use":["縱剖面","高差動線","電梯轉乘"],"load":"低"},
+    106: {"layer":"執行","use":["示意地圖","多圖層","軌道旅遊"],"load":"中"}
+  };
+
+  /* 戰情組件外部 data 注入就緒狀態（2026-12-08 盤點＋標竿升級：44/64 true；false＝visual_ref 僅作版型參考） */
+  var DATA_READY = {
+    30: true, 31: true, 32: true, 33: true, 34: true, 35: true, 36: true,
+    37: true, 38: true, 39: true, 40: true, 41: true, 42: true, 43: true,
+    44: true, 45: false, 46: true, 47: false, 48: false, 49: true, 50: true,
+    51: true, 52: true, 53: true, 54: false, 55: true, 56: true, 57: true,
+    58: false, 59: true, 60: false, 61: true, 62: false, 63: false, 64: true,
+    65: false, 66: true, 67: true, 68: true, 69: true, 70: true, 71: false,
+    72: false, 73: true, 74: false, 75: true, 76: false, 77: true, 78: false,
+    79: false, 80: false, 81: true, 82: false, 83: true, 84: true, 85: true,
+    86: false, 87: true, 88: false, 89: false, 90: true, 91: true, 92: true,
+    99: true,
+    100: true, 101: true, 102: true, 103: true,
+    104: true, 105: true, 106: true
+  };
+
   global.A23_REGISTRY = {
     LIVE: LIVE, INV_REUSE: INV_REUSE, BY_KEY: BY_KEY, CONT: CONT, T: T, TITLE_ZH: TITLE_ZH, SH: SH, SRC: SRC,
-    VOCAB: VOCAB, PURPOSE: PURPOSE, FORM: FORM, NAME_ZH: NAME_ZH, KIT: KIT,
+    VOCAB: VOCAB, PURPOSE: PURPOSE, FORM: FORM, NAME_ZH: NAME_ZH, INTENT: INTENT, KIT: KIT, DATA_READY: DATA_READY,
     KIT_SHAPE_ORDER: KIT_SHAPE_ORDER, KIT_SHAPE: KIT_SHAPE, KIT_ORDER: KIT_ORDER,
     GEO: GEO, CODEX_30: CODEX_30, X: X, S02: S02, S06: S06
   };

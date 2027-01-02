@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Agent Vault — 雙機協作軌道圖解</title>
+  <style>
+    :root {
+      --bg: #F6EEDF;
+      --surface: #FFF9EF;
+      --surface-alt: #FAF2E3;
+      --ink: #2B2622;
+      --ink-muted: #5C5248;
+      --vault-purple: #7B5CC8;
+      --vault-purple-soft: #EFE9FB;
+      --flow-terracotta: #D9774A;
+      --flow-terracotta-soft: #FBECE4;
+      --honey-gold: #E8B04B;
+      --honey-gold-soft: #FCF3DF;
+      --line-warm: #CDBFA8;
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+
+      --shadow-paper:
+        0 2px 6px rgba(43, 38, 34, 0.05),
+        0 10px 24px rgba(43, 38, 34, 0.06);
+      --shadow-card:
+        0 1px 3px rgba(43, 38, 34, 0.06),
+        0 6px 16px rgba(43, 38, 34, 0.05);
+
+      --z-sticky: 10;
+      --z-modal: 100;
+
+      --font-sans: system-ui, -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    .page-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-6) var(--space-4) var(--space-8);
+      display: grid;
+      gap: var(--space-6);
+    }
+
+    /* ── 首屏主卡（軌道圖 + 步驟時間軸） ── */
+    .hero-paper {
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-paper);
+      padding: var(--space-6);
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    .hero-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .hero-title-group {
+      min-width: 0;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(1.375rem, 2.5vw, 1.875rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .hero-subtitle {
+      margin: var(--space-1) 0 0;
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 44px;
+      min-width: 44px;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 150ms ease, background-color 150ms ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+      transform: translateY(-1px);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--vault-purple);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--vault-purple);
+      color: var(--surface);
+      border-color: var(--vault-purple);
+    }
+
+    .btn-primary:hover {
+      background: #6949B8;
+    }
+
+    .kbd-hint {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 4px 4px;
+      border-radius: 6px;
+      background: rgba(255, 249, 239, 0.22);
+      border: 1px solid rgba(255, 249, 239, 0.45);
+    }
+
+    /* ── 軌道 SVG 容器 ── */
+    .orbit-stage {
+      position: relative;
+      width: 100%;
+      background: var(--bg);
+      border: 1.5px solid var(--line-warm);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .orbit-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .orbit-node {
+      transition: opacity 250ms ease, transform 250ms ease;
+    }
+
+    .orbit-path {
+      fill: none;
+      stroke: var(--line-warm);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      transition: opacity 250ms ease, stroke 250ms ease, stroke-width 250ms ease;
+    }
+
+    .orbit-path.is-active {
+      stroke: var(--flow-terracotta);
+      stroke-width: 3.5;
+      opacity: 1;
+    }
+
+    .orbit-path.is-dimmed {
+      opacity: 0.4;
+    }
+
+    .orbit-node.is-dimmed {
+      opacity: 0.4;
+    }
+
+    .vault-core-group {
+      transform-origin: 600px 400px;
+      animation: vaultBreathe 4.5s ease-in-out infinite;
+    }
+
+    @keyframes vaultBreathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .node-pulse-ring {
+      fill: none;
+      stroke: var(--honey-gold);
+      stroke-width: 3;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .node-pulse-ring.is-pulsing {
+      animation: ringExpand 650ms ease-out forwards;
+    }
+
+    @keyframes ringExpand {
+      0% { opacity: 0.9; transform: scale(0.95); }
+      100% { opacity: 0; transform: scale(1.22); }
+    }
+
+    /* ── 步驟 1–5 時間軸（how-it-works） ── */
+    .timeline-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-3);
+      padding-top: var(--space-2);
+    }
+
+    .step-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      text-align: left;
+      min-height: 44px;
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--line-warm);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+    }
+
+    .step-btn:hover {
+      border-color: var(--flow-terracotta);
+      transform: translateY(-1px);
+    }
+
+    .step-btn:focus-visible {
+      outline: 3px solid var(--vault-purple);
+      outline-offset: 2px;
+    }
+
+    .step-btn[aria-current="step"] {
+      background: var(--flow-terracotta-soft);
+      border-color: var(--flow-terracotta);
+      box-shadow: var(--shadow-card);
+    }
+
+    .step-badge {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--flow-terracotta);
+      color: var(--surface);
+      font-weight: 800;
+      font-size: 0.875rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-btn[aria-current="step"] .step-badge {
+      background: var(--vault-purple);
+    }
+
+    .step-text {
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 900px) {
+      .timeline-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ── 首屏下方三區（同款暖色紙卡） ── */
+    .demo-notice {
+      margin: 0;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-pill);
+      background: var(--honey-gold-soft);
+      border: 1px solid var(--honey-gold);
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-weight: 600;
+      justify-self: start;
+    }
+
+    .lower-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-6);
+    }
+
+    @media (max-width: 768px) {
+      .lower-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .paper-card {
+      background: var(--surface);
+      border: 1.5px solid var(--line-warm);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: var(--space-6);
+      display: grid;
+      gap: var(--space-4);
+      min-width: 0;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--vault-purple-soft);
+      color: var(--vault-purple);
+    }
+
+    .lane-list, .radar-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .lane-item, .radar-item {
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--line-warm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .lane-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .lane-meta {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--line-warm);
+    }
+
+    .status-chip[data-state="sync"] {
+      background: var(--vault-purple-soft);
+      border-color: var(--vault-purple);
+      color: var(--vault-purple);
+    }
+
+    .status-chip[data-state="warn"] {
+      background: var(--flow-terracotta-soft);
+      border-color: var(--flow-terracotta);
+      color: #A84A20;
+    }
+
+    /* ── agent-ledger 響應式表格（桌面表格 / ≤640px 卡片堆疊） ── */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-warm);
+    }
+
+    .ledger-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    .ledger-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: var(--surface-alt);
+    }
+
+    .ledger-table th,
+    .ledger-table td {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--line-warm);
+      overflow-wrap: anywhere;
+    }
+
+    .ledger-table th {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .ledger-table tbody th {
+      font-weight: 700;
+      background: var(--surface);
+    }
+
+    @container (width < 640px) {
+      .ledger-table,
+      .ledger-table thead,
+      .ledger-table tbody,
+      .ledger-table tr,
+      .ledger-table th,
+      .ledger-table td {
+        display: block;
+      }
+
+      .ledger-table thead {
+        display: none;
+      }
+
+      .ledger-table tbody tr {
+        margin-bottom: var(--space-3);
+        padding: var(--space-3);
+        border: 1px solid var(--line-warm);
+        border-radius: var(--radius-sm);
+        background: var(--bg);
+      }
+
+      .ledger-table tbody th {
+        background: transparent;
+        border-bottom: 1px solid var(--line-warm);
+        padding: var(--space-2) 0;
+        margin-bottom: var(--space-2);
+      }
+
+      .ledger-table tbody td {
+        border-bottom: none;
+        padding: var(--space-1) 0;
+      }
+
+      .ledger-table tbody td::before {
+        content: attr(data-label) "：";
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+    }
+
+    /* ── 原生 <dialog> Command Menu ── */
+    dialog#command-menu {
+      width: min(520px, calc(100vw - 32px));
+      padding: var(--space-6);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-paper);
+    }
+
+    dialog#command-menu:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog#command-menu::backdrop {
+      background: rgba(43, 38, 34, 0.35);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 800;
+    }
+
+    .cmd-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-2);
+    }
+
+    .cmd-item-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-warm);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cmd-item-btn:hover {
+      border-color: var(--vault-purple);
+      background: var(--vault-purple-soft);
+    }
+
+    /* ── prefers-reduced-motion 停用所有動畫 ── */
+    @media (prefers-reduced-motion: reduce) {
+      .vault-core-group,
+      .node-pulse-ring.is-pulsing {
+        animation: none !important;
+      }
+      .orbit-node,
+      .orbit-path,
+      .btn,
+      .step-btn {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <!-- ── 首屏核心：軌道視覺 + 步驟 1–5 時間軸 ── -->
+    <section class="hero-paper" aria-labelledby="hero-heading">
+      <header class="hero-header">
+        <div class="hero-title-group">
+          <h1 id="hero-heading" class="hero-title">用 Obsidian 當 AI 的知識庫</h1>
+          <p class="hero-subtitle">兩台 Mac、六個 AI Agent 衛星，共用同一個私有 Git Vault</p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" id="toggle-play-btn" class="btn" aria-pressed="false">
+            <span id="play-icon" aria-hidden="true">⏸</span>
+            <span id="play-label">暫停動態</span>
+          </button>
+          <button type="button" id="open-cmd-btn" class="btn btn-primary" command="show-modal" commandfor="command-menu">
+            <span>快速指令</span>
+            <span class="kbd-hint">Ctrl+K</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="orbit-stage">
+        <svg id="orbit-svg" class="orbit-svg" viewBox="0 0 1200 800" role="img" aria-label="Obsidian Vault 雙機協作軌道圖">
+          <defs>
+            <filter id="paper-shadow" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#2B2622" flood-opacity="0.10" />
+            </filter>
+            <filter id="firefly-glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- 軌道背景橢圓弧 -->
+          <ellipse cx="600" cy="400" rx="235" ry="155" fill="none" stroke="#CDBFA8" stroke-width="1.5" opacity="0.55" />
+          <ellipse cx="600" cy="400" rx="450" ry="270" fill="none" stroke="#CDBFA8" stroke-width="1.5" opacity="0.45" />
+
+          <!-- 連結曲線（無箭頭、無虚線） -->
+          <path id="path-macbook-vault" class="orbit-path" data-step="2" d="M 240 330 Q 410 260 520 355" />
+          <path id="path-macmini-vault" class="orbit-path" data-step="3" d="M 960 330 Q 790 260 680 355" />
+          <path id="path-rules-vault" class="orbit-path" data-step="4" d="M 600 220 Q 640 285 600 335" />
+          <path id="path-project-vault" class="orbit-path" data-step="5" d="M 600 580 Q 560 515 600 465" />
+          <path id="path-agents-left" class="orbit-path" data-step="4" d="M 190 500 Q 170 430 210 385" />
+          <path id="path-agents-right" class="orbit-path" data-step="5" d="M 1010 500 Q 1030 430 990 385" />
+
+          <!-- 中央 Vault -->
+          <g id="node-vault" class="orbit-node vault-core-group" data-step="1">
+            <circle cx="600" cy="400" r="74" fill="#EFE9FB" stroke="#7B5CC8" stroke-width="3" filter="url(#paper-shadow)" />
+            <circle class="node-pulse-ring" cx="600" cy="400" r="82" />
+            <text x="600" y="392" text-anchor="middle" font-size="20" font-weight="800" fill="#7B5CC8">Obsidian Vault</text>
+            <text x="600" y="418" text-anchor="middle" font-size="13" font-weight="600" fill="#5C5248">私有 Git Repo</text>
+          </g>
+
+          <!-- 內軌衛星：共用規則（上） -->
+          <g id="node-rules" class="orbit-node" data-step="4">
+            <rect x="515" y="162" width="170" height="58" rx="18" fill="#FFF9EF" stroke="#7B5CC8" stroke-width="2.5" filter="url(#paper-shadow)" />
+            <circle class="node-pulse-ring" cx="600" cy="191" r="46" />
+            <text x="600" y="188" text-anchor="middle" font-size="15" font-weight="800" fill="#2B2622">共用規則</text>
+            <text x="600" y="207" text-anchor="middle" font-size="12" fill="#5C5248">只寫「筆記」段落</text>
+          </g>
+
+          <!-- 內軌衛星：專案頁（下） -->
+          <g id="node-project" class="orbit-node" data-step="5">
+            <rect x="515" y="580" width="170" height="58" rx="18" fill="#FFF9EF" stroke="#7B5CC8" stroke-width="2.5" filter="url(#paper-shadow)" />
+            <circle class="node-pulse-ring" cx="600" cy="609" r="46" />
+            <text x="600" y="606" text-anchor="middle" font-size="15" font-weight="800" fill="#2B2622">專案頁</text>
+            <text x="600" y="625" text-anchor="middle" font-size="12" fill="#5C5248">開工前先讀取</text>
+          </g>
+
+          <!-- 外軌左：MacBook -->
+          <g id="node-macbook" class="orbit-node" data-step="2">
+            <rect x="95" y="295" width="185" height="90" rx="20" fill="#FFF9EF" stroke="#2B2622" stroke-width="2.5" filter="url(#paper-shadow)" />
+            <circle class="node-pulse-ring" cx="187" cy="340" r="60" />
+            <text x="187" y="328" text-anchor="middle" font-size="17" font-weight="800" fill="#2B2622">MacBook</text>
+            <rect x="118" y="342" width="138" height="26" rx="13" fill="#7B5CC8" />
+            <text x="187" y="360" text-anchor="middle" font-size="12" font-weight="700" fill="#FFF9EF">Obsidian Git 自動同步</text>
+          </g>
+
+          <!-- 外軌右：Mac mini -->
+          <g id="node-macmini" class="orbit-node" data-step="3">
+            <rect x="920" y="295" width="185" height="90" rx="20" fill="#FFF9EF" stroke="#2B2622" stroke-width="2.5" filter="url(#paper-shadow)" />
+            <circle class="node-pulse-ring" cx="1012" cy="340" r="60" />
+            <text x="1012" y="328" text-anchor="middle" font-size="17" font-weight="800" fill="#2B2622">Mac mini</text>
+            <text x="1012" y="352" text-anchor="middle" font-size="12" font-weight="600" fill="#5C5248">常開排程・rebase・衝突通知</text>
+          </g>
+
+          <!-- MacBook 下方 3 個 Agent 小衛星 -->
+          <g id="node-agents-left" class="orbit-node" data-step="4">
+            <rect x="85" y="495" width="210" height="145" rx="18" fill="#FFF9EF" stroke="#CDBFA8" stroke-width="2" />
+            <text x="190" y="520" text-anchor="middle" font-size="12" font-weight="700" fill="#5C5248">AI Agents（筆電端）</text>
+            <rect x="105" y="532" width="170" height="28" rx="10" fill="#F6EEDF" stroke="#2B2622" stroke-width="1.5" />
+            <text x="190" y="551" text-anchor="middle" font-size="13" font-weight="700" fill="#2B2622">Claude Code</text>
+            <rect x="105" y="568" width="170" height="28" rx="10" fill="#F6EEDF" stroke="#2B2622" stroke-width="1.5" />
+            <text x="190" y="587" text-anchor="middle" font-size="13" font-weight="700" fill="#2B2622">Codex</text>
+            <rect x="105" y="604" width="170" height="28" rx="10" fill="#F6EEDF" stroke="#2B2622" stroke-width="1.5" />
+            <text x="190" y="623" text-anchor="middle" font-size="13" font-weight="700" fill="#2B2622">Hermes</text>
+          </g>
+
+          <!-- Mac mini 下方 3 個 Agent 小衛星 -->
+          <g id="node-agents-right" class="orbit-node" data-step="5">
+            <rect x="905" y="495" width="210" height="145" rx="18" fill="#FFF9EF" stroke="#CDBFA8" stroke-width="2" />
+            <text x="1010" y="520" text-anchor="middle" font-size="12" font-weight="700" fill="#5C5248">AI Agents（主機端）</text>
+            <rect x="925" y="532" width="170" height="28" rx="10" fill="#F6EEDF" stroke="#2B2622" stroke-width="1.5" />
+            <text x="1010" y="551" text-anchor="middle" font-size="13" font-weight="700" fill="#2B2622">Claude Code</text>
+            <rect x="925" y="568" width="170" height="28" rx="10" fill="#F6EEDF" stroke="#2B2622" stroke-width="1.5" />
+            <text x="1010" y="587" text-anchor="middle" font-size="13" font-weight="700" fill="#2B2622">Codex</text>
+            <rect x="925" y="604" width="170" height="28" rx="10" fill="#F6EEDF" stroke="#2B2622" stroke-width="1.5" />
+            <text x="1010" y="623" text-anchor="middle" font-size="13" font-weight="700" fill="#2B2622">Hermes</text>
+          </g>
+
+          <!-- 螢火蟲光點層（由 JS requestAnimationFrame 驅動） -->
+          <g id="firefly-layer" aria-hidden="true"></g>
+        </svg>
+      </div>
+
+      <!-- 步驟 1–5 時間軸（how-it-works） -->
+      <nav id="how-it-works" class="timeline-bar" aria-label="運作步驟時間軸">
+        <button type="button" class="step-btn" data-step-btn="1" aria-current="step">
+          <span class="step-badge">1</span>
+          <span class="step-text">vault 放私有 Git repo</span>
+        </button>
+        <button type="button" class="step-btn" data-step-btn="2">
+          <span class="step-badge">2</span>
+          <span class="step-text">筆電 Obsidian Git 外掛自動 pull／push</span>
+        </button>
+        <button type="button" class="step-btn" data-step-btn="3">
+          <span class="step-badge">3</span>
+          <span class="step-text">常開那台每小時排程整理、先 rebase 再推、衝突通知</span>
+        </button>
+        <button type="button" class="step-btn" data-step-btn="4">
+          <span class="step-badge">4</span>
+          <span class="step-text">agent 只寫「筆記」段落、不自己 commit</span>
+        </button>
+        <button type="button" class="step-btn" data-step-btn="5">
+          <span class="step-badge">5</span>
+          <span class="step-text">agent 開工前先讀專案頁</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- ── 首屏下方：暖色紙卡三區 ── -->
+    <p class="demo-notice">以下數據為示意資料，非即時狀態</p>
+
+    <div class="lower-grid">
+      <section id="agent-lanes" class="paper-card" aria-labelledby="lanes-heading">
+        <h2 id="lanes-heading" class="section-heading">
+          <span>Agent 通道狀態</span>
+          <span class="tag-pill">Lanes</span>
+        </h2>
+        <ul class="lane-list">
+          <li class="lane-item">
+            <div>
+              <div class="lane-name">Claude Code（MacBook）</div>
+              <div class="lane-meta">寫入目標：專案頁 ## 筆記</div>
+            </div>
+            <span class="status-chip" data-state="sync">● 已同步</span>
+          </li>
+          <li class="lane-item">
+            <div>
+              <div class="lane-name">Codex（Mac mini）</div>
+              <div class="lane-meta">寫入目標：共用規則檢查</div>
+            </div>
+            <span class="status-chip" data-state="sync">● 待命</span>
+          </li>
+          <li class="lane-item">
+            <div>
+              <div class="lane-name">Hermes（Mac mini）</div>
+              <div class="lane-meta">每小時排程整理＋rebase</div>
+            </div>
+            <span class="status-chip" data-state="sync">● 排程中</span>
+          </li>
+        </ul>
+      </section>
+
+      <section id="conflict-radar" class="paper-card" aria-labelledby="radar-heading">
+        <h2 id="radar-heading" class="section-heading">
+          <span>衝突雷達</span>
+          <span class="tag-pill">Radar</span>
+        </h2>
+        <ul class="radar-list">
+          <li class="radar-item">
+            <div>
+              <div class="lane-name">專案頁／2026-12-06 決策紀錄</div>
+              <div class="lane-meta">自動 rebase 通過，無重疊行</div>
+            </div>
+            <span class="status-chip" data-state="sync">✓ 安全</span>
+          </li>
+          <li class="radar-item">
+            <div>
+              <div class="lane-name">共用規則／agent-notes.md</div>
+              <div class="lane-meta">雙機同時編輯偵測 → 已發送通知</div>
+            </div>
+            <span class="status-chip" data-state="warn">▲ 需確認</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <section id="agent-ledger" class="paper-card" aria-labelledby="ledger-heading">
+      <h2 id="ledger-heading" class="section-heading">
+        <span>Agent 寫入帳本</span>
+        <span class="tag-pill">Ledger</span>
+      </h2>
+      <div tabindex="0" role="region" aria-labelledby="ledger-heading" class="table-wrapper">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>時間</th>
+              <th>裝置</th>
+              <th>Agent</th>
+              <th>動作</th>
+              <th>目標段落</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>19:00</th>
+              <td data-label="裝置">MacBook</td>
+              <td data-label="Agent">Claude Code</td>
+              <td data-label="動作">追加筆記（未 commit）</td>
+              <td data-label="目標段落">projects/vault-sync.md#筆記</td>
+            </tr>
+            <tr>
+              <th>19:05</th>
+              <td data-label="裝置">Mac mini</td>
+              <td data-label="Agent">Hermes</td>
+              <td data-label="動作">git pull --rebase &amp;&amp; push</td>
+              <td data-label="目標段落">origin/main</td>
+            </tr>
+            <tr>
+              <th>19:12</th>
+              <td data-label="裝置">MacBook</td>
+              <td data-label="Agent">Codex</td>
+              <td data-label="動作">開工前讀取專案頁</td>
+              <td data-label="目標段落">projects/vault-sync.md</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 原生 <dialog> Command Menu（無 role="dialog" / aria-modal） -->
+  <dialog id="command-menu" closedby="any" aria-labelledby="cmd-title">
+    <div class="dialog-header">
+      <h1 id="cmd-title" class="dialog-title">快速跳轉指令</h1>
+      <button type="button" class="btn" command="close" commandfor="command-menu" aria-label="關閉指令選單">關閉</button>
+    </div>
+    <ul class="cmd-list">
+      <li><button type="button" class="cmd-item-btn" data-jump-step="1" autofocus><span>1. 查看私有 Git Repo 核心</span><span>Step 1</span></button></li>
+      <li><button type="button" class="cmd-item-btn" data-jump-step="2"><span>2. 查看 MacBook 自動同步</span><span>Step 2</span></button></li>
+      <li><button type="button" class="cmd-item-btn" data-jump-step="3"><span>3. 查看 Mac mini 排程與 Rebase</span><span>Step 3</span></button></li>
+      <li><button type="button" class="cmd-item-btn" data-jump-step="4"><span>4. 查看 Agent 筆記寫入規則</span><span>Step 4</span></button></li>
+      <li><button type="button" class="cmd-item-btn" data-jump-step="5"><span>5. 查看開工前讀取專案頁</span><span>Step 5</span></button></li>
+    </ul>
+  </dialog>
+
+  <script>
+    (() => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const stepButtons = Array.from(document.querySelectorAll('[data-step-btn]'));
+      const orbitNodes = Array.from(document.querySelectorAll('.orbit-node'));
+      const orbitPaths = Array.from(document.querySelectorAll('.orbit-path'));
+      const togglePlayBtn = document.getElementById('toggle-play-btn');
+      const playIcon = document.getElementById('play-icon');
+      const playLabel = document.getElementById('play-label');
+      const fireflyLayer = document.getElementById('firefly-layer');
+      const cmdDialog = document.getElementById('command-menu');
+
+      let currentStep = 1;
+      let isPlaying = !reducedMotion;
+      let lastAutoTick = performance.now();
+
+      const stepFocusMap = {
+        1: ['node-vault'],
+        2: ['node-vault', 'node-macbook'],
+        3: ['node-vault', 'node-macmini'],
+        4: ['node-vault', 'node-rules', 'node-agents-left'],
+        5: ['node-vault', 'node-project', 'node-agents-right']
+      };
+
+      const fireflyPaths = [
+        { id: 'path-macbook-vault', duration: 2800, offset: 0 },
+        { id: 'path-macmini-vault', duration: 3100, offset: 900 },
+        { id: 'path-rules-vault', duration: 2400, offset: 400 },
+        { id: 'path-project-vault', duration: 2400, offset: 1200 },
+        { id: 'path-agents-left', duration: 2200, offset: 600 },
+        { id: 'path-agents-right', duration: 2200, offset: 1500 }
+      ].map((cfg) => {
+        const el = document.getElementById(cfg.id);
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('r', '5.5');
+        dot.setAttribute('fill', '#D9774A');
+        dot.setAttribute('filter', 'url(#firefly-glow)');
+        const tail = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        tail.setAttribute('r', '3.5');
+        tail.setAttribute('fill', '#E8B04B');
+        tail.setAttribute('opacity', '0.65');
+        fireflyLayer.appendChild(tail);
+        fireflyLayer.appendChild(dot);
+        return {
+          ...cfg,
+          el,
+          length: el ? el.getTotalLength() : 0,
+          dot,
+          tail
+        };
+      });
+
+      function pulseNode(nodeId) {
+        if (reducedMotion) return;
+        const ring = document.querySelector(`#${nodeId} .node-pulse-ring`);
+        if (!ring) return;
+        ring.classList.remove('is-pulsing');
+        void ring.getBoundingClientRect();
+        ring.classList.add('is-pulsing');
+      }
+
+      function applyStep(step) {
+        currentStep = step;
+        const activeIds = new Set(stepFocusMap[step] || []);
+
+        stepButtons.forEach((btn) => {
+          const isCurrent = Number(btn.dataset.stepBtn) === step;
+          if (isCurrent) {
+            btn.setAttribute('aria-current', 'step');
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+        });
+
+        orbitNodes.forEach((node) => {
+          const isActive = activeIds.has(node.id);
+          node.classList.toggle('is-dimmed', !isActive);
+          if (isActive && node.id !== 'node-vault') {
+            pulseNode(node.id);
+          }
+        });
+
+        orbitPaths.forEach((path) => {
+          const pathStep = Number(path.dataset.step);
+          const isActive = step === 1 || pathStep === step;
+          path.classList.toggle('is-active', pathStep === step);
+          path.classList.toggle('is-dimmed', !isActive);
+        });
+      }
+
+      function updatePlayButton() {
+        togglePlayBtn.setAttribute('aria-pressed', String(!isPlaying));
+        playIcon.textContent = isPlaying ? '⏸' : '▶';
+        playLabel.textContent = isPlaying ? '暫停動態' : '播放動態';
+        fireflyLayer.style.display = isPlaying && !reducedMotion ? 'block' : 'none';
+      }
+
+      stepButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyStep(Number(btn.dataset.stepBtn));
+          lastAutoTick = performance.now();
+        });
+      });
+
+      togglePlayBtn.addEventListener('click', () => {
+        if (reducedMotion) return;
+        isPlaying = !isPlaying;
+        updatePlayButton();
+        lastAutoTick = performance.now();
+      });
+
+      // Ctrl+K 開啟原生 <dialog>
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (cmdDialog.open) {
+            cmdDialog.close();
+          } else {
+            cmdDialog.showModal();
+          }
+        }
+      });
+
+      document.querySelectorAll('[data-jump-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyStep(Number(btn.dataset.jumpStep));
+          lastAutoTick = performance.now();
+          cmdDialog.close();
+        });
+      });
+
+      // closedby="any" fallback for browsers without native closedBy
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        cmdDialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, cmdDialog); });
+        cmdDialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, cmdDialog)) cmdDialog.close(); });
+      }
+
+      function easeInOutSine(t) {
+        return -(Math.cos(Math.PI * t) - 1) / 2;
+      }
+
+      function animate(now) {
+        if (isPlaying && !reducedMotion) {
+          if (now - lastAutoTick >= 5000) {
+            applyStep((currentStep % 5) + 1);
+            lastAutoTick = now;
+          }
+
+          fireflyPaths.forEach((item) => {
+            if (!item.el || item.length <= 0) return;
+            const rawT = ((now + item.offset) % item.duration) / item.duration;
+            const easedT = easeInOutSine(rawT);
+            const pt = item.el.getPointAtLength(easedT * item.length);
+            const tailT = Math.max(0, easedT - 0.06);
+            const tailPt = item.el.getPointAtLength(tailT * item.length);
+            item.dot.setAttribute('cx', pt.x.toFixed(1));
+            item.dot.setAttribute('cy', pt.y.toFixed(1));
+            item.tail.setAttribute('cx', tailPt.x.toFixed(1));
+            item.tail.setAttribute('cy', tailPt.y.toFixed(1));
+          });
+        }
+        requestAnimationFrame(animate);
+      }
+
+      applyStep(1);
+      updatePlayButton();
+      if (!reducedMotion) {
+        requestAnimationFrame(animate);
+      }
+    })();
+  </script>
+</body>
+</html>

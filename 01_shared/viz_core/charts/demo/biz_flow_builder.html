@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>視覺化流程編排</title>
+<style>
+:root {
+  --bg: #0f1419; --surface: #161d26; --surface-2: #1e2733; --border: #2a3544;
+  --text: #e6edf3; --muted: #8b949e; --accent: #38bdf8; --accent-2: #10b981;
+  --warn: #f59e0b; --danger: #ef4444;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+  --z-base: 1; --z-sticky: 10; --z-modal: 50; --z-toast: 60;
+}
+html[data-theme='light'] {
+  --bg: #f6f8fa; --surface: #ffffff; --surface-2: #eef2f6; --border: #d0d7de;
+  --text: #1f2328; --muted: #59636e; --accent: #0969da; --accent-2: #1a7f37;
+  --warn: #9a6700; --danger: #cf222e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-3); padding: var(--space-3) var(--space-4);
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: var(--z-sticky);
+}
+.topbar h1 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: var(--space-2); }
+.badge {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: 4px var(--space-2); border-radius: 999px; font-size: 12px;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+}
+.badge.ok { color: var(--accent-2); border-color: var(--accent-2); }
+.badge.warn { color: var(--warn); border-color: var(--warn); }
+.badge.danger { color: var(--danger); border-color: var(--danger); }
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button, select, input {
+  font: inherit; color: var(--text); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 8px; padding: 4px var(--space-3);
+}
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.main { padding: var(--space-4); max-width: 1440px; margin: 0 auto; }
+.kpi-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--space-3); margin-bottom: var(--space-4);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: var(--space-3);
+}
+.kpi-val { font-size: 22px; font-weight: 700; margin-top: var(--space-1); }
+.muted { color: var(--muted); font-size: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+.node{padding:var(--space-2) var(--space-3);border:1px solid var(--border);border-radius:10px;background:var(--surface-2);cursor:grab;position:absolute;touch-action:none;user-select:none;white-space:nowrap;}.node.active{border-color:var(--accent);}.node.dragging,.node.kb-picked{opacity:.7;outline:2px solid var(--accent);}
+.bc{margin-bottom:var(--space-3);font-size:12px;color:var(--muted);}
+.bc ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.bc li+li::before{content:"›";margin-right:8px;color:var(--muted);}
+.bc a{color:var(--accent);text-decoration:none;}
+.bc a:hover{text-decoration:underline;}
+.info-btn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border-radius:999px;font-size:12px;line-height:1;background:var(--surface-2);color:var(--muted);border:1px solid var(--border);vertical-align:middle;}
+.info-btn:hover,.info-btn:focus-visible{color:var(--accent);border-color:var(--accent);}
+.hover-card{margin:0;position:fixed;z-index:var(--z-modal);max-width:260px;padding:var(--space-2) var(--space-3);border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12px;line-height:1.5;}
+.flow-canvas{position:relative;height:220px;overflow:hidden;}
+</style>
+<style id="publish-a23">a[href="#vault-only"]{display:none!important}#islandNav:not(:has(a:not([href="#vault-only"]))),#islandNav .isn-row1:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd-sep:not(:has(~ a:not([href="#vault-only"]))){display:none!important}</style>
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>視覺化流程編排 <span class="badge">Agentic 工作流</span></h1>
+  </div>
+  <div class="controls">
+    <button id="resetBtn" type="button">重設</button>
+    <button id="themeBtn" type="button" aria-label="切換深淺色">深淺色</button>
+  </div>
+</header>
+<main class="main">
+<nav aria-label="麵包屑" class="bc"><ol><li><a href="#vault-only">主權島</a></li><li><a href="../../../../../../../index.html">A23 資料圖譜</a></li><li><a href="../gallery/chart_grid.html#tab=full">完整頁面</a></li><li aria-current="page">視覺化流程編排</li></ol></nav>
+<section class="card" style="margin-bottom:var(--space-4);display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap;">
+  <button id="runBtn" class="primary" type="button">試跑動畫</button>
+  <span id="runState" class="badge">待機</span>
+  <button type="button" class="info-btn" aria-label="說明：節點類型" aria-describedby="hc-type" popovertarget="hc-type">ⓘ</button>
+  <button type="button" class="info-btn" aria-label="說明：試跑" aria-describedby="hc-run" popovertarget="hc-run">ⓘ</button>
+  <button type="button" class="info-btn" aria-label="說明：拖拉與鍵盤" aria-describedby="hc-drag" popovertarget="hc-drag">ⓘ</button>
+</section>
+<div id="hc-type" role="tooltip" popover="manual" class="hover-card">包含觸發、路由與動作三類節點，依序串接自動化業務流程。</div>
+<div id="hc-run" role="tooltip" popover="manual" class="hover-card">點擊「試跑動畫」可模擬整條流程執行，驗證節點連線與狀態。</div>
+<div id="hc-drag" role="tooltip" popover="manual" class="hover-card">拖拉節點可調整畫布位置，連線會即時隨動；鍵盤按 Space/Enter 拿起、方向鍵移動、Enter 放下。</div>
+<section style="display:grid;grid-template-columns:2fr 1fr;gap:var(--space-4);">
+  <div class="card flow-canvas" id="nodes"></div>
+  <aside class="card" id="prop"><h2>節點屬性</h2><p class="muted">點選節點檢視參數</p></aside>
+</section>
+</main>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script>
+const themeBtn = document.getElementById('themeBtn');
+const live = document.getElementById('live');
+function announce(msg) { if (live) live.textContent = msg; }
+if (themeBtn) {
+  themeBtn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', cur);
+    announce('已切換為' + (cur === 'light' ? '淺色' : '深色') + '模式');
+  });
+}
+
+const LS_KEY='a23_biz_biz_flow_builder';
+const initNodes=[{id:1,name:'觸發：新訂單',x:16,y:30},{id:2,name:'路由：庫存檢查',x:190,y:95},{id:3,name:'動作：通知揀貨',x:370,y:45}];
+let nodes=initNodes.map(x=>({...x}));
+let sel=1, kbPick=null;
+try{const raw=localStorage.getItem(LS_KEY);if(raw){const p=JSON.parse(raw);if(Array.isArray(p))nodes=p;}}catch(e){}
+function saveState(){try{localStorage.setItem(LS_KEY,JSON.stringify(nodes));}catch(e){}}
+function drawLines(){
+  const svg=document.getElementById('flowLines');
+  if(!svg)return;
+  let d='';
+  for(let i=0;i<nodes.length-1;i++){
+    const a=nodes[i],b=nodes[i+1];
+    d+=`<line x1="${a.x+60}" y1="${a.y+18}" x2="${b.x+60}" y2="${b.y+18}" stroke="var(--accent)" stroke-width="2"/>`;
+  }
+  svg.innerHTML=d;
+}
+function bindPointerDrag(el,n){
+  el.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('dragging');
+    const sx=e.clientX, sy=e.clientY, ox=n.x, oy=n.y;
+    const onMove=ev=>{
+      n.x=Math.max(8,Math.min(440,ox+(ev.clientX-sx)));
+      n.y=Math.max(8,Math.min(165,oy+(ev.clientY-sy)));
+      el.style.left=n.x+'px';el.style.top=n.y+'px';
+      drawLines();
+    };
+    const cleanup=()=>{
+      el.classList.remove('dragging');
+      el.removeEventListener('pointermove',onMove);
+      el.removeEventListener('pointerup',onUp);
+      el.removeEventListener('pointercancel',cleanup);
+    };
+    const onUp=()=>{
+      cleanup();
+      saveState();
+      announce('已移動 '+n.name+' 至 ('+Math.round(n.x)+','+Math.round(n.y)+')');
+    };
+    el.addEventListener('pointermove',onMove);
+    el.addEventListener('pointerup',onUp);
+    el.addEventListener('pointercancel',cleanup);
+  });
+}
+function render(){
+  const box=document.getElementById('nodes');box.replaceChildren();
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.id='flowLines';svg.setAttribute('style','position:absolute;inset:0;width:100%;height:100%;pointer-events:none;');
+  box.appendChild(svg);
+  nodes.forEach(n=>{
+    const el=document.createElement('button');el.type='button';
+    el.className='node'+(n.id===sel?' active':'')+(kbPick&&kbPick.id===n.id?' kb-picked':'');
+    el.dataset.nodeId=n.id;el.style.left=n.x+'px';el.style.top=n.y+'px';
+    el.textContent=n.name;
+    el.onclick=()=>pick(n.id);
+    bindPointerDrag(el,n);
+    el.onkeydown=e=>{
+      if(e.key===' '||e.key==='Enter'){
+        e.preventDefault();
+        if(!kbPick){kbPick={id:n.id};render();focusNode(n.id);announce('已拿起 '+n.name);}
+        else if(e.key==='Enter'&&kbPick.id===n.id){kbPick=null;saveState();render();focusNode(n.id);announce('已放下 '+n.name);}
+      }else if(e.key==='Escape'&&kbPick){
+        e.preventDefault();const id=kbPick.id;kbPick=null;render();focusNode(id);announce('已取消移動');
+      }else if(kbPick&&kbPick.id===n.id&&['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){
+        e.preventDefault();
+        if(e.key==='ArrowRight')n.x=Math.min(440,n.x+20);
+        if(e.key==='ArrowLeft')n.x=Math.max(8,n.x-20);
+        if(e.key==='ArrowDown')n.y=Math.min(165,n.y+20);
+        if(e.key==='ArrowUp')n.y=Math.max(8,n.y-20);
+        render();focusNode(n.id);announce(n.name+' 移至 ('+n.x+','+n.y+')');
+      }
+    };
+    box.appendChild(el);
+  });
+  drawLines();
+  const cur=nodes.find(n=>n.id===sel);
+  document.getElementById('prop').innerHTML=`<h2>${cur.name}</h2><p class="muted">節點 ID：#${cur.id} · 座標 (${Math.round(cur.x)}, ${Math.round(cur.y)})</p>`;
+}
+function focusNode(id){const el=document.querySelector(`.node[data-node-id="${id}"]`);if(el)el.focus();}
+function pick(id){sel=id;render();}
+document.getElementById('runBtn').onclick=()=>{document.getElementById('runState').textContent='試跑完成 (PASS)';document.getElementById('runState').className='badge ok';announce('流程試跑完成');};
+document.getElementById('resetBtn').onclick=()=>{try{localStorage.removeItem(LS_KEY);}catch(e){}nodes=initNodes.map(x=>({...x}));sel=1;kbPick=null;document.getElementById('runState').textContent='待機';document.getElementById('runState').className='badge';render();announce('已重設為初始資料');};
+(function initHoverCards(){
+  let t=null;
+  const closeAll=()=>document.querySelectorAll('.hover-card').forEach(c=>{if(c.matches(':popover-open'))c.hidePopover();});
+  const pos=(btn,card)=>{
+    const r=btn.getBoundingClientRect();
+    card.style.left='0px';card.style.top='0px';
+    if(!card.matches(':popover-open'))card.showPopover();
+    const cr=card.getBoundingClientRect();
+    card.style.left=Math.max(8,Math.min(window.innerWidth-cr.width-8,r.left))+'px';
+    card.style.top=Math.max(8,Math.min(window.innerHeight-cr.height-8,r.bottom+6))+'px';
+  };
+  document.querySelectorAll('.info-btn').forEach(btn=>{
+    const card=document.getElementById(btn.getAttribute('aria-describedby'));
+    if(!card)return;
+    btn.addEventListener('pointerenter',()=>{clearTimeout(t);t=setTimeout(()=>{closeAll();pos(btn,card);},150);});
+    btn.addEventListener('pointerleave',()=>{clearTimeout(t);if(card.matches(':popover-open'))card.hidePopover();});
+    btn.addEventListener('focus',()=>{closeAll();pos(btn,card);});
+    btn.addEventListener('blur',()=>{if(card.matches(':popover-open'))card.hidePopover();});
+    btn.addEventListener('click',e=>{e.preventDefault();if(card.matches(':popover-open'))card.hidePopover();else{closeAll();pos(btn,card);}});
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
+})();
+render();</script>
+</body>
+</html>

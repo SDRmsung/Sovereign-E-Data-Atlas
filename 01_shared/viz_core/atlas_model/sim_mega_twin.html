@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>用法 5｜Mega Blueprint 離線戰情室 × 3D 數位孿生＋Metropolis VSS（AtlasModel IPO 2×2）</title>
+<style>
+:root {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  --bg: #0d1117; --panel: #161b22; --panel-2: #1c222d; --ink: #e6edf3; --muted: #9aa7b8; --line: #2d3646;
+  --ok: #34d399; --warn: #fbbf24; --alert: #fb7185; --none: #94a3b8;
+  --track: #273142; --accent: #2dd4bf; --accent-soft: #133134;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 14px/1.5 system-ui, "Noto Sans TC", sans-serif;
+  accent-color: var(--accent);
+}
+main { max-width: 1280px; margin: 0 auto; padding: var(--space-5) var(--space-4); }
+.page-hdr { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.page-hdr-main { min-width: 0; flex: 1 1 320px; }
+h1 { font-size: 20px; margin: 0 0 var(--space-1); }
+.lead { margin: 0 0 var(--space-2); color: var(--muted); overflow-wrap: anywhere; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.meta-chip {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1) var(--space-2); border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--line);
+  font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.meta-chip strong { color: var(--ink); font-weight: 600; }
+.back-btn {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1) var(--space-3); border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--line);
+  color: var(--accent); text-decoration: none; font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.back-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.back-btn:focus-visible, .btn:focus-visible, input[type=range]:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.board { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: var(--space-4); }
+.ipo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+@media (min-width: 1024px) {
+  .ipo { grid-template-columns: 288px minmax(0, 1fr); }
+  .ipo-input { position: sticky; top: var(--space-4); }
+}
+.ipo-input, .ipo-output { min-width: 0; }
+.ipo-tag { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; margin: 0 0 var(--space-3); }
+.presets { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+.btn {
+  padding: var(--space-1) var(--space-2); border-radius: 6px;
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #091316; }
+.controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-bottom: var(--space-4); }
+.controls label { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
+.controls .hint { display: block; font-size: 12px; color: var(--muted); margin-top: var(--space-1); }
+.controls input[type=range] {
+  width: 100%; margin: var(--space-1) 0 0; cursor: pointer;
+  --slider-track-size: 8px; --slider-thumb-size: 16px; --slider-track-color: var(--track);
+  --slider-fill-color: var(--accent); --slider-progress: 50%;
+}
+@supports not (accent-color: auto) {
+  .controls input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; }
+  .controls input[type=range]::-webkit-slider-runnable-track {
+    width: 100%; height: var(--slider-track-size); border-radius: 4px;
+    background: linear-gradient(to right, var(--slider-fill-color) var(--slider-progress), var(--slider-track-color) var(--slider-progress));
+  }
+  .controls input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; height: var(--slider-thumb-size); width: var(--slider-thumb-size);
+    border-radius: 50%; background: var(--slider-fill-color); margin-top: -4px;
+  }
+}
+.proc-box { border-top: 1px solid var(--line); padding-top: var(--space-3); margin-top: var(--space-3); }
+.proc-box h2 { font-size: 13px; margin: 0 0 var(--space-2); color: var(--ink); }
+.proc-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-1); font-size: 12px; }
+.vss-feed {
+  margin-top: var(--space-3); padding: var(--space-2) var(--space-3);
+  border-radius: 6px; background: var(--bg); border: 1px solid var(--line);
+  font-size: 12px; font-variant-numeric: tabular-nums; display: grid; gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+.views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: var(--space-4); }
+.view { min-width: 0; }
+.view-hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
+.view h2 { font-size: 14px; margin: 0 0 var(--space-2); }
+.view-hdr h2 { margin: 0; }
+.row { display: grid; grid-template-columns: minmax(0, 114px) 1fr auto; gap: var(--space-2); align-items: center; margin-bottom: var(--space-2); font-size: 12px; }
+.track { background: var(--track); height: 12px; border-radius: 4px; overflow: hidden; }
+.fill { height: 100%; }
+.st-ok { color: var(--ok); } .st-warn { color: var(--warn); } .st-alert { color: var(--alert); } .st-none { color: var(--none); }
+.bg-ok { background: var(--ok); } .bg-warn { background: var(--warn); } .bg-alert { background: var(--alert); } .bg-none { background: var(--none); }
+svg, canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; background: var(--bg); border-radius: 4px; border: 1px solid var(--line); }
+.stage-wrap { position: relative; }
+.hud-overlay { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; border: 0; pointer-events: none; }
+.hud-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(88px, 100%), 1fr)); gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.hud-kpi {
+  padding: var(--space-2); border-radius: 6px; background: var(--bg); border: 1px solid var(--line);
+  font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted);
+}
+.hud-kpi strong { display: block; font-size: 15px; color: var(--ink); }
+.cam-bar { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-2); }
+.legend { list-style: none; padding: 0; margin: var(--space-3) 0 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; display: grid; gap: var(--space-1); }
+.note { margin: var(--space-4) 0 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) { .fill { transition: width 250ms ease; } }
+</style>
+<style id="publish-a23">a[href="#vault-only"]{display:none!important}#islandNav:not(:has(a:not([href="#vault-only"]))),#islandNav .isn-row1:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd-sep:not(:has(~ a:not([href="#vault-only"]))){display:none!important}</style>
+</head>
+<body>
+<main>
+  <header class="page-hdr">
+    <div class="page-hdr-main">
+      <h1>用法 5｜Mega Blueprint 離線戰情室 × 3D 數位孿生＋Metropolis VSS</h1>
+      <p class="lead">以企業骨架（ISA-95 × Wikidata Q-Code × OntoPWA SLA）整合 4 大分類 11 台實抽 SimReady 資產（模組廠房 <code>Q181623</code> 20m×12m 雙跨柱網、O3dyn 棧板 <code>Q505996</code>、緩衝貨架 <code>Q2637814</code>、輸送機 <code>Q17097276</code>、配電盤 <code>Q239001</code>、排風機 <code>Q322418</code>、頂掛 HVAC <code>Q584049</code>、安全閘門 <code>Q2252307</code>、LOTO 鎖站 <code>Q11019</code>、熱感火警 <code>Q565858</code>、警示燈 <code>Q2994716</code>），同步驅動 3D 數位孿生與 SLP 同構廠房平面圖。</p>
+      <div class="meta-bar" aria-label="Mega Blueprint 資產清單">
+        <span class="meta-chip">ISA-95 Bay: <strong>AREA-WH02 / BAY-CONV-A (20m×12m)</strong></span>
+        <span class="meta-chip">SimReady USD: <strong>11 實抽資產 (4 大分類全覆蓋)</strong></span>
+        <span class="meta-chip">OntoPWA 門禁: <strong>SLA 30m 停機保護 · LOTO Q11019</strong></span>
+      </div>
+    </div>
+    <a class="back-btn" href="#vault-only">← 返回 S7 SimReady 矩陣</a>
+  </header>
+
+  <section class="board" aria-label="Mega Blueprint 數位孿生戰情室">
+    <div class="ipo">
+      <aside class="ipo-input" aria-label="廠務負載與 VSS 代理">
+        <p class="ipo-tag">INPUT ＋ 產線與冷卻調度</p>
+        <div class="presets" role="group" aria-label="戰情劇本切換">
+          <button type="button" class="btn preset-btn" data-preset="optimal" aria-pressed="false">穩態高產能</button>
+          <button type="button" class="btn preset-btn" data-preset="overheat" aria-pressed="false">熱感告警</button>
+          <button type="button" class="btn preset-btn" data-preset="overload" aria-pressed="false">打滑＋過載</button>
+        </div>
+        <div class="controls">
+          <div>
+            <label for="sLoad">產線節拍負荷：<output id="oLoad" for="sLoad"></output>%</label>
+            <input id="sLoad" type="range" min="60" max="130" step="2" value="96">
+            <span class="hint">額定 100%｜≥108% 過載警告 / ≥120% 告警</span>
+          </div>
+          <div>
+            <label for="sCool">排風與 HVAC 冷卻效率：<output id="oCool" for="sCool"></output>%</label>
+            <input id="sCool" type="range" min="30" max="100" step="2" value="88">
+            <span class="hint">門檻 ≥80%｜≤78% 溫升警告 / ≤55% 火警預警</span>
+          </div>
+          <div>
+            <label for="sMu">輸送帶摩擦係數 μ：<output id="oMu" for="sMu"></output></label>
+            <input id="sMu" type="range" min="0.10" max="0.50" step="0.01" value="0.42">
+            <span class="hint">需求 μ_req = 0.25｜≤0.24 打滑警告 / ≤0.15 告警</span>
+          </div>
+        </div>
+        <div class="proc-box">
+          <h2>Metropolis VSS 代理判讀（Process）</h2>
+          <ul class="proc-list" id="procSummary" role="list" aria-live="polite"></ul>
+          <div class="vss-feed" id="vssLog" aria-live="polite"></div>
+        </div>
+      </aside>
+
+      <div class="ipo-output">
+        <p class="ipo-tag">OUTPUT（2×2 平行轉接 · 同源 AtlasModel）</p>
+        <div class="views">
+          <div class="view">
+            <h2>① 產線即時 KPI 與風險（toChartSeries）</h2>
+            <div id="chart"></div>
+          </div>
+          <div class="view">
+            <h2>② VSS 星狀感測匯流拓撲（toStations）</h2>
+            <svg id="bayMap" viewBox="0 0 360 240" role="img" aria-label="五大設備節點匯聚至 Metropolis VSS 中心之星狀拓撲"></svg>
+          </div>
+          <div class="view">
+            <div class="view-hdr">
+              <h2>③ 3D 廠房數位孿生＋投影 HUD（toSceneBindings）</h2>
+              <button type="button" class="btn" id="btnMotion">暫停動畫</button>
+            </div>
+            <div class="stage-wrap">
+              <canvas id="scene3d" width="360" height="270" aria-label="7 台 SimReady 工業原色設備組成的 3D 廠房數位孿生"></canvas>
+              <svg id="hudOverlay" class="hud-overlay" viewBox="0 0 360 270" aria-hidden="true"></svg>
+            </div>
+            <div class="hud-strip" id="hudStrip" aria-live="polite"></div>
+            <div class="cam-bar" role="group" aria-label="視角焦點切換">
+              <button type="button" class="btn cam-btn" data-cam="bay" aria-pressed="true">廠房全景</button>
+              <button type="button" class="btn cam-btn" data-cam="conveyor" aria-pressed="false">輸送＋閘門線</button>
+              <button type="button" class="btn cam-btn" data-cam="utility" aria-pressed="false">配電＋火警冷卻</button>
+            </div>
+          </div>
+          <div class="view">
+            <h2>④ SLP 廠房平面圖：7 區負荷與 LOTO 隔離（toChoropleth）</h2>
+            <div class="stage-wrap">
+              <canvas id="zoneMap" width="360" height="270" role="img" aria-label="20m×12m 模組廠房七分區負荷、物流動線與 LOTO 動態隔離平面圖"></canvas>
+              <svg id="planOverlay" class="hud-overlay" viewBox="0 0 360 270" aria-hidden="true"></svg>
+            </div>
+            <ul class="legend" id="zoneList" role="list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="legend" id="legend">狀態三重編碼：● 正常　▲ 警告　■ 告警　○ 無門檻；3D 設備維持真實工業材質原色，僅以地面狀態光環、火警燈塔與 3D 投影標籤標示異常位置。</p>
+  </section>
+  <p class="note">Metropolis VSS 視覺代理會同步在 3D 畫面上方投影異常設備之 Q-Code 偵測框。支援決定性 URL 參數 ?preset=overheat 或 ?load=122&amp;cool=68&amp;mu=0.14。</p>
+</main>
+
+<script src="./atlas_model.js"></script>
+<script src="./atlas_geo.js"></script>
+<script src="./bay_floorplan.js"></script>
+<script src="../charts/a23_charts.js"></script>
+<script src="../../../../A06_PWA/factory3d/vendor/three.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var M = window.AtlasModel;
+  var GLYPH = { ok: "● 正常", warn: "▲ 警告", alert: "■ 告警", none: "○ 無門檻" };
+  var RANK = { none: 0, ok: 1, warn: 2, alert: 3 };
+  var DASH = { ok: "", none: "1 6", warn: "10 5", alert: "4 4" };
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var motionRunning = !reducedMotion;
+
+  var PRESETS = {
+    optimal:  { load: 96,  cool: 88, mu: 0.42 },
+    overheat: { load: 112, cool: 48, mu: 0.36 },
+    overload: { load: 122, cool: 68, mu: 0.14 }
+  };
+
+  // SLP 20m×12m 三階層 7 分區帳本（1.倉儲廠房必備 B1/B2/B3 ＋ 2.輸送廠務 P1/U1/U2 ＋ 3.工安聯鎖 S1 + 動態 LOTO）
+  var BAY_ZONES = [
+    { key: "z-dock",  cat: "warehouse", short: "B1月台",   name: "B1 進料月台暫存 (Q505996)",   rect_m: [0.0, 3.4, 3.6, 8.2],  cam: "conveyor" },
+    { key: "z-gate",  cat: "ehs",       short: "S1閘門",   name: "S1 防撞閘門聯鎖 (Q2252307)",  rect_m: [3.8, 3.4, 6.2, 8.2],  cam: "conveyor" },
+    { key: "z-conv",  cat: "process",   short: "P1輸送線", name: "P1 主輸送分揀線 (Q17097276)", rect_m: [6.4, 3.4, 15.2, 8.2], cam: "conveyor" },
+    { key: "z-rack",  cat: "warehouse", short: "B3貨架",   name: "B3 出貨緩衝貨架 (Q2637814)",  rect_m: [15.4, 3.4, 20.0, 8.2], cam: "bay" },
+    { key: "z-panel", cat: "utility",   short: "U1配電",   name: "U1 配電供電廠務 (Q239001)",   rect_m: [0.0, 0.0, 6.8, 3.0],  cam: "utility" },
+    { key: "z-hvac",  cat: "utility",   short: "U2風道",   name: "U2 排風與頂掛風道 (Q584049)", rect_m: [7.0, 0.0, 20.0, 3.0], cam: "utility" },
+    { key: "z-aisle", cat: "warehouse", short: "B2 AGV道", name: "B2 AGV 主物流通道 (Q505996)", rect_m: [0.0, 8.6, 20.0, 12.0], cam: "bay" }
+  ];
+
+  var CAM_VIEWS = {
+    bay:      { pos: [3.4, 3.0, 5.2], look: [0.0, 0.78, -0.1] },
+    conveyor: { pos: [1.6, 2.0, 3.5], look: [-0.2, 0.65, 0.4] },
+    utility:  { pos: [-2.5, 2.3, 3.3], look: [0.2, 1.0, -0.7] }
+  };
+  var activeCam = "bay";
+
+  function stClass(s) { return "st-" + s; }
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue("--" + v).trim(); }
+
+  function normRisk(val, warn, alert, higherIsWorse, floorVal) {
+    if (higherIsWorse) {
+      if (val >= alert) return Math.min(100, Math.round(75 + ((val - alert) / Math.max(1e-6, alert * 0.4)) * 25));
+      if (val >= warn) return Math.round(45 + ((val - warn) / Math.max(1e-6, alert - warn)) * 29);
+      var f = floorVal !== undefined ? floorVal : 0;
+      return Math.max(10, Math.round(10 + (Math.max(0, val - f) / Math.max(1e-6, warn - f)) * 34));
+    }
+    return 12;
+  }
+
+  function computeTwin(loadPct, coolPct, mu) {
+    var slip = mu >= 0.25 ? 0 : Math.min(1, 1 - mu / 0.25);
+    var slipPct = Math.round(slip * 100);
+    var throughput = Math.round(1800 * (loadPct / 100) * (1 - slip));
+    var kw = Math.round(18 + Math.pow(loadPct / 100, 1.6) * 24 + slip * 8 + (100 - coolPct) * 0.08);
+    var tempFan = Math.round(30 + (loadPct - 60) * 0.18 + (100 - coolPct) * 0.56);
+    var tempHvac = Math.round(21 + (100 - coolPct) * 0.36 + (loadPct > 105 ? (loadPct - 105) * 0.25 : 0));
+    var oee = Math.max(12, Math.min(99, Math.round((1 - slip) * (coolPct < 60 ? 0.82 : 0.96) * (loadPct > 118 ? 0.85 : 1) * 100)));
+
+    var rPanel = normRisk(kw, 46, 56, true, 18);
+    var rConv = normRisk(slipPct, 10, 40, true, 0);
+    var rFan = normRisk(tempFan, 56, 70, true, 30);
+    var rHvac = normRisk(tempHvac, 32, 42, true, 21);
+    var rFire = Math.max(rFan, rHvac);
+    return {
+      slip: slip, slipPct: slipPct, throughput: throughput, kw: kw,
+      tempFan: tempFan, tempHvac: tempHvac, oee: oee,
+      rPanel: rPanel, rConv: rConv, rFan: rFan, rHvac: rHvac, rFire: rFire,
+      speedConv: (loadPct / 100) * (1 - slip) * 1.4,
+      speedFan: (coolPct / 100) * 6.5
+    };
+  }
+
+  function buildModel(twin) {
+    return {
+      schema: "atlas_model/1",
+      meta: { blueprint: "Mega+Metropolis_VSS", asset_count: 7 },
+      metrics: [
+        { key: "power_kw", unit: "kW", label: "配電負載", warn: 46, alert: 56, higher_is_worse: true },
+        { key: "slip_pct", unit: "%", label: "輸送打滑率", warn: 10, alert: 40, higher_is_worse: true },
+        { key: "temp_c", unit: "°C", label: "熱區偵測溫", warn: 56, alert: 70, higher_is_worse: true },
+        { key: "hvac_c", unit: "°C", label: "風道出風溫", warn: 32, alert: 42, higher_is_worse: true },
+        { key: "risk_idx", unit: "分", label: "設備風險指數", warn: 45, alert: 75, higher_is_worse: true }
+      ],
+      entities: [
+        { id: "m-panel", kind: "station", name: "配電盤 Q239001",    geo: { lon: 1, lat: 2 }, attrs: { road: "star" }, partId: "panel",    values: { power_kw: twin.kw, risk_idx: twin.rPanel } },
+        { id: "m-conv",  kind: "station", name: "輸送機 Q17097276",  geo: { lon: 2, lat: 2 }, attrs: { road: "star" }, partId: "conveyor", values: { slip_pct: twin.slipPct, risk_idx: twin.rConv } },
+        { id: "m-fan",   kind: "station", name: "排風機 Q322418",    geo: { lon: 3, lat: 2 }, attrs: { road: "star" }, partId: "fan",      values: { temp_c: twin.tempFan, risk_idx: twin.rFan } },
+        { id: "m-hvac",  kind: "station", name: "HVAC Q584049",      geo: { lon: 4, lat: 2 }, attrs: { road: "star" }, partId: "hvac",     values: { hvac_c: twin.tempHvac, risk_idx: twin.rHvac } },
+        { id: "m-fire",  kind: "station", name: "火警燈 Q2994716",   geo: { lon: 5, lat: 2 }, attrs: { road: "star" }, partId: "alarm",    values: { risk_idx: twin.rFire } }
+      ]
+    };
+  }
+
+  // ---- 3D Authentic Industrial Bay (PBR materials preserved; status rings & beacons change color)
+  var renderer, scene, camera, statusRings = {}, alarmDome = null, cartons = [], fanHub = null, gateBoom = null;
+  var stationAnchors = {};
+  var anim = { beltDist: 0, speedConv: 1, speedFan: 5, time: 0, fireAlert: false };
+
+  function init3d() {
+    var cv = $("scene3d");
+    renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(360, 270, false);
+    scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b0f17);
+    camera = new THREE.PerspectiveCamera(42, 360 / 270, 0.1, 50);
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.95));
+    var sun = new THREE.DirectionalLight(0xffffff, 0.85); sun.position.set(3, 6, 3); scene.add(sun);
+
+    function std(col, metal, rough, emissive) {
+      return new THREE.MeshStandardMaterial({ color: col, metalness: metal || 0.25, roughness: rough || 0.5, emissive: emissive || 0x000000 });
+    }
+    function box(w, h, d, mat, x, y, z) {
+      var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z); scene.add(m); return m;
+    }
+    function ringFor(partId, x, z, r) {
+      var rg = new THREE.Mesh(new THREE.RingGeometry(r, r + 0.10, 32), new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide }));
+      rg.rotation.x = -Math.PI / 2; rg.position.set(x, 0.015, z);
+      scene.add(rg); statusRings[partId] = rg;
+    }
+
+    // Dark grid floor
+    var floor = box(7.2, 0.04, 4.8, std(0x1b2230, 0.1, 0.85), 0, -0.02, 0);
+    var grid = new THREE.GridHelper(6.8, 14, 0x334155, 0x1e293b);
+    grid.position.y = 0.005; scene.add(grid);
+
+    // 1) Conveyor Q17097276 (Aluminum rails + charcoal belt + kraft cartons)
+    box(3.4, 0.09, 0.76, std(0x8d99ae, 0.65, 0.35), 0.1, 0.54, 0.65);
+    box(3.36, 0.03, 0.66, std(0x1f2937, 0.05, 0.85), 0.1, 0.60, 0.65);
+    [[-1.4, 0.32], [-1.4, 0.98], [1.6, 0.32], [1.6, 0.98]].forEach(function (xz) {
+      box(0.06, 0.54, 0.06, std(0x64748b, 0.5, 0.4), xz[0], 0.27, xz[1]);
+    });
+    for (var c = 0; c < 4; c++) {
+      cartons.push(box(0.32, 0.24, 0.34, std(0xc89b62, 0, 0.85), -1.3 + c * 0.8, 0.74, 0.65));
+    }
+    ringFor("conveyor", 0.1, 0.65, 0.85);
+    stationAnchors.conveyor = new THREE.Vector3(0.1, 1.05, 0.65);
+
+    // 2) Safety Dock Gate Q2252307 (Yellow boom)
+    box(0.24, 0.95, 0.24, std(0x475569, 0.5, 0.4), -1.85, 0.48, 0.15);
+    gateBoom = box(1.6, 0.10, 0.08, std(0xfacc15, 0.15, 0.4), -1.05, 0.86, 0.15);
+
+    // 3) Electric Panel Q239001 (Slate steel cabinet + 3 breaker toggles)
+    box(0.76, 1.35, 0.38, std(0x334155, 0.45, 0.45), -1.85, 0.68, -1.05);
+    [-0.18, 0, 0.18].forEach(function (dx) {
+      box(0.10, 0.16, 0.06, std(0xe2e8f0, 0.1, 0.4), -1.85 + dx, 0.82, -0.84);
+    });
+    ringFor("panel", -1.85, -1.05, 0.58);
+    stationAnchors.panel = new THREE.Vector3(-1.85, 1.48, -1.05);
+
+    // 4) Ventilation Fan Q322418 (Steel shroud + rotating metallic impeller)
+    box(0.98, 0.98, 0.30, std(0x475569, 0.6, 0.35), 1.65, 0.86, -1.15);
+    fanHub = new THREE.Group(); fanHub.position.set(1.65, 0.86, -0.96);
+    for (var b = 0; b < 6; b++) {
+      var bl = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.38, 0.03), std(0xcbd5e1, 0.75, 0.25));
+      var ang = (b * Math.PI) / 3;
+      bl.position.set(Math.cos(ang) * 0.19, Math.sin(ang) * 0.19, 0);
+      bl.rotation.z = ang + Math.PI / 2;
+      fanHub.add(bl);
+    }
+    scene.add(fanHub);
+    ringFor("fan", 1.65, -1.15, 0.62);
+    stationAnchors.fan = new THREE.Vector3(1.65, 1.45, -1.15);
+
+    // 5) Overhead HVAC Duct Q584049 (Industrial yellow duct) + Thermal Detector Q565858
+    box(3.8, 0.42, 0.54, std(0xd97706, 0.25, 0.45), 0.0, 1.82, -0.95);
+    box(0.18, 0.08, 0.18, std(0xf8fafc, 0.1, 0.2), 0.0, 1.56, -0.95); // thermal detector
+    ringFor("hvac", 0.0, -0.95, 0.70);
+    stationAnchors.hvac = new THREE.Vector3(0.0, 2.15, -0.95);
+
+    // 6) Fire Alarm Beacon Q2994716
+    box(0.10, 1.25, 0.10, std(0x64748b, 0.6, 0.35), 2.35, 0.62, 0.55);
+    alarmDome = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.22, 16), std(0x34d399, 0.1, 0.2, 0x0b7a55));
+    alarmDome.position.set(2.35, 1.32, 0.55);
+    scene.add(alarmDome);
+    ringFor("alarm", 2.35, 0.55, 0.40);
+    stationAnchors.alarm = new THREE.Vector3(2.35, 1.55, 0.55);
+
+    // 7) Inbound O3dyn Pallet Q505996 + Outbound Storage Rack Q2637814 + LOTO Mobile Shutoff Q11019 (3D↔2D SLP 同構)
+    box(0.85, 0.18, 0.62, std(0x2563eb, 0.35, 0.45), -2.65, 0.09, 0.65);
+    box(0.68, 0.32, 0.48, std(0xc89b62, 0.05, 0.85), -2.65, 0.34, 0.65);
+    box(0.62, 1.35, 0.96, std(0x3b82f6, 0.55, 0.40), 2.85, 0.68, 0.55);
+    box(0.56, 0.06, 0.90, std(0xf97316, 0.35, 0.45), 2.85, 0.68, 0.55);
+    box(0.26, 0.72, 0.34, std(0xe11d48, 0.30, 0.45), -1.05, 0.36, -1.05);
+
+    applyCam();
+  }
+
+  function applyCam() {
+    var c = CAM_VIEWS[activeCam] || CAM_VIEWS.bay;
+    camera.position.set(c.pos[0], c.pos[1], c.pos[2]);
+    camera.lookAt(c.look[0], c.look[1], c.look[2]);
+    document.querySelectorAll(".cam-btn").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.dataset.cam === activeCam ? "true" : "false");
+    });
+  }
+
+  function renderHudOverlay(model) {
+    var svg = $("hudOverlay"), NS = "http://www.w3.org/2000/svg";
+    svg.textContent = "";
+    camera.updateMatrixWorld();
+    M.toSceneBindings(model).forEach(function (b) {
+      var pos = stationAnchors[b.partId];
+      if (!pos) return;
+      var v = pos.clone().project(camera);
+      var px = Math.max(46, Math.min(314, (v.x * 0.5 + 0.5) * 360));
+      var py = Math.max(18, Math.min(252, (-v.y * 0.5 + 0.5) * 270));
+      var col = css(b.status);
+      if (b.status !== "ok") {
+        var box = document.createElementNS(NS, "rect");
+        box.setAttribute("x", px - 28); box.setAttribute("y", py - 10);
+        box.setAttribute("width", 56); box.setAttribute("height", 36);
+        box.setAttribute("fill", "none"); box.setAttribute("stroke", col);
+        box.setAttribute("stroke-width", "1.6"); box.setAttribute("stroke-dasharray", b.status === "alert" ? "4 2" : "6 3");
+        svg.appendChild(box);
+      }
+      var pill = document.createElementNS(NS, "rect");
+      pill.setAttribute("x", px - 38); pill.setAttribute("y", py - 22);
+      pill.setAttribute("width", 76); pill.setAttribute("height", 15); pill.setAttribute("rx", 3);
+      pill.setAttribute("fill", "#0d1117"); pill.setAttribute("fill-opacity", "0.85");
+      pill.setAttribute("stroke", col); pill.setAttribute("stroke-width", "1");
+      svg.appendChild(pill);
+      var tx = document.createElementNS(NS, "text");
+      tx.setAttribute("x", px); tx.setAttribute("y", py - 11);
+      tx.setAttribute("text-anchor", "middle"); tx.setAttribute("font-size", "9"); tx.setAttribute("font-weight", "700");
+      tx.setAttribute("fill", col);
+      tx.textContent = b.name.split(" ")[1] + " " + b.values.risk_idx + "分";
+      svg.appendChild(tx);
+    });
+  }
+
+  var lastModel = null;
+  function stepScene(dt) {
+    anim.time += dt;
+    anim.beltDist += anim.speedConv * dt;
+    cartons.forEach(function (bx, i) {
+      bx.position.x = -1.4 + ((anim.beltDist + i * 0.8) % 3.0);
+    });
+    if (fanHub) fanHub.rotation.z -= anim.speedFan * dt;
+    if (gateBoom) gateBoom.rotation.z = anim.fireAlert ? 0.55 : 0.0;
+    renderer.render(scene, camera);
+    if (lastModel) renderHudOverlay(lastModel);
+  }
+
+  var lastRaf = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.05, Math.max(0, (now - lastRaf) / 1000));
+    lastRaf = now;
+    if (motionRunning) stepScene(dt);
+    requestAnimationFrame(loop);
+  }
+
+  function renderChart(model) {
+    var box = $("chart"); box.textContent = "";
+    ["power_kw", "slip_pct", "temp_c", "risk_idx"].forEach(function (key) {
+      var s = M.toChartSeries(model, key);
+      var d = model.metrics.filter(function (m) { return m.key === key; })[0];
+      if (!s.ids.length || !d) return;
+      var max = Math.max.apply(null, s.values.concat([d.warn || 0, d.alert || 0, 1])) * 1.15;
+      var h = document.createElement("div");
+      h.style.cssText = "font-weight:600;margin:8px 0 4px;font-size:12px";
+      h.textContent = s.label + "（" + s.unit + "）";
+      box.appendChild(h);
+      s.ids.forEach(function (id, i) {
+        var valObj = {}; valObj[key] = s.values[i];
+        var st = M.entityStatus(model, { values: valObj });
+        var pct = Math.min(100, Math.max(4, (s.values[i] / max) * 100));
+        var r = document.createElement("div"); r.className = "row"; r.dataset.entity = id; r.dataset.status = st;
+        r.innerHTML = '<span></span><span class="track"><span class="fill bg-' + st + '" style="display:block;width:' + pct.toFixed(1) + '%"></span></span><span class="' + stClass(st) + '"></span>';
+        r.children[0].textContent = s.labels[i];
+        r.children[2].textContent = s.values[i] + " " + GLYPH[st];
+        box.appendChild(r);
+      });
+    });
+  }
+
+  // 星狀感測匯流拓撲（與用法 2 W 型、用法 4 卡片橫向完全區隔）
+  function renderStarSvg(model) {
+    var svg = $("bayMap"), st = M.toStations(model), NS = "http://www.w3.org/2000/svg";
+    svg.textContent = "";
+    function ent(id) { return model.entities.filter(function (e) { return e.id === id; })[0]; }
+    function mk(tag, attrs, text) {
+      var n = document.createElementNS(NS, tag);
+      Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+      if (text) n.textContent = text;
+      svg.appendChild(n);
+      return n;
+    }
+    var cx = 180, cy = 122;
+    var outer = [
+      { p: [64, 54],  lx: 64,  ly: 24,  anc: "middle" },
+      { p: [296, 54], lx: 296, ly: 24,  anc: "middle" },
+      { p: [306, 174], lx: 306, ly: 202, anc: "middle" },
+      { p: [180, 198], lx: 180, ly: 222, anc: "middle" },
+      { p: [54, 174], lx: 54,  ly: 202, anc: "middle" }
+    ];
+    var hubWorst = "ok";
+    var defs = mk("defs", {});
+    var filt = document.createElementNS(NS, "filter");
+    filt.setAttribute("id", "starGlow");
+    filt.setAttribute("x", "-40%"); filt.setAttribute("y", "-40%");
+    filt.setAttribute("width", "180%"); filt.setAttribute("height", "180%");
+    var blur = document.createElementNS(NS, "feGaussianBlur");
+    blur.setAttribute("stdDeviation", "2.2"); blur.setAttribute("result", "b");
+    var merge = document.createElementNS(NS, "feMerge");
+    var m1 = document.createElementNS(NS, "feMergeNode"); m1.setAttribute("in", "b");
+    var m2 = document.createElementNS(NS, "feMergeNode"); m2.setAttribute("in", "SourceGraphic");
+    merge.appendChild(m1); merge.appendChild(m2);
+    filt.appendChild(blur); filt.appendChild(merge);
+    defs.appendChild(filt);
+
+    st.forEach(function (s, idx) {
+      var status = M.entityStatus(model, ent(s.id));
+      if (RANK[status] > RANK[hubWorst]) hubWorst = status;
+      var col = css(status), op = outer[idx];
+      var dPath = "M" + op.p[0] + "," + op.p[1] + " L" + cx + "," + cy;
+      var ln = mk("path", { id: "spoke-" + idx, d: dPath, stroke: col, "stroke-width": 2.6, "stroke-linecap": "round", fill: "none", opacity: "0.78" });
+      if (DASH[status]) ln.setAttribute("stroke-dasharray", DASH[status]);
+
+      var pCount = status === "ok" ? 3 : (status === "alert" ? 3 : 2);
+      var dur = status === "alert" ? 0.85 : (status === "warn" ? 1.35 : 2.1);
+      for (var pi = 0; pi < pCount; pi++) {
+        var dot = mk("circle", { r: status === "ok" ? 3.2 : 3.6, fill: col, filter: "url(#starGlow)" });
+        var am = document.createElementNS(NS, "animateMotion");
+        am.setAttribute("dur", dur + "s");
+        am.setAttribute("repeatCount", "indefinite");
+        am.setAttribute("begin", (-dur * (pi / pCount + idx * 0.13)).toFixed(2) + "s");
+        am.setAttribute("path", dPath);
+        dot.appendChild(am);
+      }
+    });
+    // Central VSS Hub + Pulse Ring
+    var hCol = css(hubWorst);
+    var pulse = mk("circle", { cx: cx, cy: cy, r: 22, fill: "none", stroke: hCol, "stroke-width": 1.6, opacity: "0.5" });
+    var pr = document.createElementNS(NS, "animate");
+    pr.setAttribute("attributeName", "r"); pr.setAttribute("from", "22"); pr.setAttribute("to", "38");
+    pr.setAttribute("dur", "2s"); pr.setAttribute("repeatCount", "indefinite");
+    var po = document.createElementNS(NS, "animate");
+    po.setAttribute("attributeName", "opacity"); po.setAttribute("from", "0.55"); po.setAttribute("to", "0");
+    po.setAttribute("dur", "2s"); po.setAttribute("repeatCount", "indefinite");
+    pulse.appendChild(pr); pulse.appendChild(po);
+    mk("circle", { cx: cx, cy: cy, r: 22, fill: "#161b22", stroke: hCol, "stroke-width": 3, filter: "url(#starGlow)" });
+    mk("text", { x: cx, y: cy + 4, "font-size": 11, "font-weight": 700, fill: "#e6edf3", "text-anchor": "middle" }, "VSS");
+
+    st.forEach(function (s, idx) {
+      var status = M.entityStatus(model, ent(s.id)), op = outer[idx], p = op.p, col = css(status), n;
+      if (status === "alert") n = mk("rect", { x: p[0] - 8, y: p[1] - 8, width: 16, height: 16, fill: col });
+      else if (status === "warn") n = mk("polygon", { points: [p[0], p[1] - 9, p[0] + 9, p[1] + 7, p[0] - 9, p[1] + 7].join(","), fill: col });
+      else n = mk("circle", { cx: p[0], cy: p[1], r: 8, fill: col });
+      n.setAttribute("data-entity", s.id); n.setAttribute("data-status", status);
+      mk("text", { x: op.lx, y: op.ly, "font-size": 11, "font-weight": 600, fill: "#e6edf3", "text-anchor": op.anc }, s.name);
+      mk("text", { x: op.lx, y: op.ly + 13, "font-size": 10, fill: col, "text-anchor": op.anc }, GLYPH[status]);
+    });
+    if (!motionRunning && svg.pauseAnimations) svg.pauseAnimations();
+  }
+
+  function render3d(model) {
+    lastModel = model;
+    var bindings = M.toSceneBindings(model);
+    var worstAlert = false;
+    bindings.forEach(function (b) {
+      if (statusRings[b.partId]) statusRings[b.partId].material.color.setHex(b.color);
+      if (b.partId === "alarm") {
+        alarmDome.material.color.setHex(b.color);
+        alarmDome.material.emissive.setHex(b.color);
+        worstAlert = b.status === "alert";
+      }
+    });
+    anim.fireAlert = worstAlert;
+    stepScene(0);
+  }
+
+  var selectedZoneKey = "";
+  function renderZones(model, twin) {
+    var FP = window.BayFloorplan;
+    if (!FP) return;
+    var rDock = Math.min(100, Math.round(18 + twin.slipPct * 0.55));
+    var rGate = Math.max(20, Math.round(Math.max(twin.rConv * 0.75, twin.rFire * 0.65)));
+    var rRack = Math.min(100, Math.round(16 + Math.max(0, 1800 - twin.throughput) / 24));
+    var rAisle = Math.min(100, Math.round(16 + (twin.rConv >= 45 ? 32 : 8)));
+    var risks = [rDock, rGate, twin.rConv, rRack, twin.rPanel, Math.max(twin.rFan, twin.rHvac), rAisle];
+    var lotoActive = twin.rConv >= 45 || twin.rPanel >= 45 || twin.rFire >= 45;
+
+    var zModel = FP.render({
+      canvas: $("zoneMap"), svg: $("planOverlay"), model: model, zones: BAY_ZONES, risks: risks,
+      frameLabel: "SLP 20m×12m 廠房負荷與熱風險",
+      isa95: "AREA-WH02 / BAY-CONV-A",
+      activeZoneKey: selectedZoneKey,
+      equipments: [
+        { rect_m: [1.0, 5.2, 2.3, 6.1], stroke: "#60a5fa" },
+        { rect_m: [4.4, 4.1, 4.7, 7.3], stroke: "#facc15" },
+        { rect_m: [6.8, 4.9, 14.6, 6.7], stroke: "#cbd5e1" },
+        { rect_m: [16.4, 4.2, 18.6, 7.4], stroke: "#34d399" },
+        { rect_m: [1.4, 0.6, 3.2, 1.5], stroke: "#94a3b8" },
+        { rect_m: [15.4, 0.5, 17.6, 1.4], stroke: "#94a3b8" },
+        { rect_m: [7.6, 1.6, 15.0, 2.8], stroke: "#fbbf24", overhead: true }
+      ],
+      flows: [[1.2, 5.8, 3.6, 5.8], [5.0, 5.8, 6.3, 5.8], [14.7, 5.8, 16.2, 5.8], [2.0, 10.3, 17.8, 10.3]],
+      fov: { cam: [19.0, 11.1], p1: [4.8, 3.6], p2: [16.0, 8.2], label: "VSS-CAM" },
+      loto: {
+        active: lotoActive,
+        rect_m: twin.rConv >= twin.rFire ? [6.1, 3.2, 15.4, 8.4] : [6.8, 0.0, 20.0, 3.2],
+        lock_from: [3.6, 2.2],
+        lock_to: twin.rConv >= twin.rFire ? [8.2, 4.8] : [11.2, 1.8],
+        label: "LOTO Q11019"
+      },
+      onZoneClick: function (z) {
+        selectedZoneKey = z.key;
+        if (z.cam && CAM_VIEWS[z.cam]) { activeCam = z.cam; applyCam(); stepScene(0); }
+        renderZones(model, twin);
+      }
+    });
+    if (!zModel) return;
+    var slaMin = lotoActive ? Math.max(6, Math.round(30 - Math.max(twin.rConv, twin.rPanel, twin.rFire) * 0.24)) : 30;
+    $("zoneList").innerHTML = zModel.entities.map(function (e) {
+      var st = M.entityStatus(zModel, e);
+      return '<li class="' + stClass(st) + '">' + e.name + "：" + e.values.risk_idx + " 分 " + GLYPH[st] + "</li>";
+    }).join("") +
+    '<li class="' + (lotoActive ? "st-warn" : "st-ok") + '">OntoPWA 共同語言：關聯備品 ITM-001/002｜距 SLA 30m 違約門檻剩 ' + slaMin + " 分鐘（點擊平面圖分區可切換 3D 視角）</li>";
+  }
+
+  function syncSliders() {
+    ["sLoad", "sCool", "sMu"].forEach(function (id) {
+      var el = $(id), pct = ((+el.value - +el.min) / (+el.max - +el.min)) * 100;
+      el.style.setProperty("--attr-min", el.min);
+      el.style.setProperty("--attr-max", el.max);
+      el.style.setProperty("--control-value", el.value);
+      el.style.setProperty("--slider-progress", pct.toFixed(1) + "%");
+    });
+  }
+
+  function updatePresetButtons(load, cool, mu) {
+    document.querySelectorAll(".preset-btn").forEach(function (btn) {
+      var p = PRESETS[btn.dataset.preset];
+      var match = p && p.load === load && p.cool === cool && Math.abs(p.mu - mu) < 0.005;
+      btn.setAttribute("aria-pressed", match ? "true" : "false");
+    });
+  }
+
+  function update() {
+    var load = parseInt($("sLoad").value, 10);
+    var cool = parseInt($("sCool").value, 10);
+    var mu = parseFloat($("sMu").value);
+    $("oLoad").textContent = load;
+    $("oCool").textContent = cool;
+    $("oMu").textContent = mu.toFixed(2);
+    syncSliders();
+    updatePresetButtons(load, cool, mu);
+
+    var twin = computeTwin(load, cool, mu);
+    var model = buildModel(twin);
+    anim.speedConv = twin.speedConv;
+    anim.speedFan = twin.speedFan;
+
+    $("procSummary").innerHTML = model.entities.map(function (e) {
+      var st = M.entityStatus(model, e);
+      return '<li class="' + stClass(st) + '">' + e.name + "：" + GLYPH[st] + "</li>";
+    }).join("");
+
+    var alerts = model.entities.filter(function (e) { return M.entityStatus(model, e) !== "ok"; });
+    var vssLines = alerts.length
+      ? alerts.map(function (e) {
+          var st = M.entityStatus(model, e);
+          return '<div class="' + stClass(st) + '">[VSS-CAM-01] ' + e.name + " " + GLYPH[st] + " (" + e.values.risk_idx + "分)</div>";
+        }).join("")
+      : '<div class="st-ok">[VSS-CAM-01] 全線 7 台 SimReady 設備運作於穩態視窗</div>';
+    $("vssLog").innerHTML = "<div><strong>Metropolis VSS 即時事件流</strong></div>" + vssLines;
+
+    $("hudStrip").innerHTML =
+      '<div class="hud-kpi">OEE 綜合效率<strong>' + twin.oee + '%</strong></div>' +
+      '<div class="hud-kpi">產線吞吐<strong>' + twin.throughput + ' 箱/時</strong></div>' +
+      '<div class="hud-kpi">排風／HVAC 溫<strong>' + twin.tempFan + ' / ' + twin.tempHvac + ' °C</strong></div>' +
+      '<div class="hud-kpi">匯流排功耗<strong>' + twin.kw + ' kW</strong></div>';
+
+    renderChart(model);
+    renderStarSvg(model);
+    render3d(model);
+    renderZones(model, twin);
+
+    document.body.dataset.summary = "oee=" + twin.oee + "," + model.entities.map(function (e) { return e.id + ":" + M.entityStatus(model, e); }).join(",");
+  }
+
+  function applyQueryParams() {
+    var q = new URLSearchParams(window.location.search);
+    var preset = q.get("preset");
+    if (preset && PRESETS[preset]) {
+      $("sLoad").value = PRESETS[preset].load;
+      $("sCool").value = PRESETS[preset].cool;
+      $("sMu").value = PRESETS[preset].mu;
+    }
+    if (q.has("load")) $("sLoad").value = Math.min(130, Math.max(60, parseInt(q.get("load"), 10) || 96));
+    if (q.has("cool")) $("sCool").value = Math.min(100, Math.max(30, parseInt(q.get("cool"), 10) || 88));
+    if (q.has("mu"))   $("sMu").value = Math.min(0.50, Math.max(0.10, parseFloat(q.get("mu")) || 0.42));
+  }
+
+  init3d();
+  applyQueryParams();
+  $("btnMotion").textContent = motionRunning ? "暫停動畫" : "播放動畫";
+  $("btnMotion").addEventListener("click", function () {
+    motionRunning = !motionRunning;
+    $("btnMotion").textContent = motionRunning ? "暫停動畫" : "播放動畫";
+    var bSvg = $("bayMap");
+    if (bSvg && bSvg.pauseAnimations) {
+      if (motionRunning) bSvg.unpauseAnimations(); else bSvg.pauseAnimations();
+    }
+  });
+  ["sLoad", "sCool", "sMu"].forEach(function (id) { $(id).addEventListener("input", update); });
+  document.querySelectorAll(".preset-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var p = PRESETS[btn.dataset.preset];
+      if (!p) return;
+      $("sLoad").value = p.load; $("sCool").value = p.cool; $("sMu").value = p.mu;
+      update();
+    });
+  });
+  document.querySelectorAll(".cam-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () { activeCam = btn.dataset.cam; applyCam(); stepScene(0); });
+  });
+  update();
+  document.body.dataset.ready = "1";
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluid Sim · 流體模擬（Stable Fluids）（S4 視覺傳達範本）</title>
+<meta name="description" content="自寫 Stable Fluids 流體模擬（多 pass FBO＋浮點貼圖）：滑鼠攪動染料，染料折射底下的知識詞。零依賴 Raw WebGL，含 reduced-motion、Context Lost 恢復。">
+<style>
+:root{color-scheme:dark;--bg:#0b0f17;--panel:#121826cc;--line:#26324a;--fg:#e6ecf5;--mute:#8a97ad;--acc:#5cc8ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,"Noto Sans TC",sans-serif}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.panel{position:fixed;left:16px;bottom:16px;max-width:min(560px,calc(100% - 32px));padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);backdrop-filter:blur(8px)}
+.panel h1{margin:0 0 8px;font-size:16px}
+.panel p{margin:0 0 8px;color:var(--mute);font-size:14px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:0;list-style:none}
+.steps button{padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:#0b0f17;color:var(--fg);font:inherit;font-size:14px;cursor:pointer}
+.steps button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.steps button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ctrl{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute)}
+.ctrl label{display:flex;align-items:center;gap:8px}
+.fallback{position:fixed;inset:0;display:none;place-items:center;padding:32px;text-align:center;color:var(--mute)}
+.no-gl .fallback{display:grid}
+@media (prefers-reduced-motion:reduce){.panel{backdrop-filter:none}}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="fallback" role="status">此瀏覽器無法啟用 WebGL；以下文字面板仍可閱讀。</div>
+
+<section class="panel" aria-labelledby="t">
+  <h1 id="t">流體模擬 · Fluid Sim</h1>
+  <p>S4 知識表現：知識是流動的。拖曳（或滑過）畫面攪動染料，流場會折射底下的六步詞。演算法為公開的 Stable Fluids（Stam 1999），程式自寫。</p>
+  <ul class="steps" id="steps"></ul>
+  <div class="ctrl"><label>染料消散 <input id="dis" type="range" min="0.2" max="3" step="0.1" value="1"></label><label>筆刷大小 <input id="rad" type="range" min="0.4" max="2.5" step="0.1" value="1"></label></div>
+</section>
+
+<script>
+
+(function(){"use strict";
+var cv=document.getElementById("stage");
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var gl,fmt=0,P={},vel,pres,dv,dye,txTex,W=0,H=0,cssW=0,cssH=0,raf=0,last=0,dead=false,until=0,aspect=1,frames=0;
+var ptr={x:0,y:0,has:false,dx:0,dy:0,moved:false,hue:.55,col:[.1,.4,.5]};
+var src=document.createElement("canvas"),c2=src.getContext("2d");
+var ul=document.getElementById("steps");
+function $(id){return document.getElementById(id);}
+var STEPS=["Atom","Model","Map","Chart","Narrate","Exhibit"];
+
+var VS="attribute vec2 p;varying vec2 vUv;void main(){vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
+var HDR="#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 vUv;\n"+
+"vec4 bil(sampler2D s,vec2 uv,vec2 ts){vec2 st=uv/ts-.5;vec2 i=floor(st),f=fract(st);vec4 a=texture2D(s,(i+.5)*ts),b=texture2D(s,(i+vec2(1.5,.5))*ts),c=texture2D(s,(i+vec2(.5,1.5))*ts),d=texture2D(s,(i+1.5)*ts);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}\n";
+var FSRC={
+ advect:"uniform sampler2D uVel;uniform sampler2D uSrc;uniform vec2 tV;uniform vec2 tS;uniform float dt;uniform float dis;void main(){vec2 c=vUv-dt*bil(uVel,vUv,tV).xy*tV;gl_FragColor=bil(uSrc,c,tS)/(1.+dis*dt);}",
+ splat:"uniform sampler2D uTarget;uniform float asp;uniform vec3 col;uniform vec2 pt;uniform float rad;void main(){vec2 p=vUv-pt;p.x*=asp;vec3 s=exp(-dot(p,p)/rad)*col;gl_FragColor=vec4(texture2D(uTarget,vUv).xyz+s,1.);}",
+ diverg:"uniform sampler2D uVel;uniform vec2 tV;void main(){float L=texture2D(uVel,vUv-vec2(tV.x,0.)).x,R=texture2D(uVel,vUv+vec2(tV.x,0.)).x,B=texture2D(uVel,vUv-vec2(0.,tV.y)).y,T=texture2D(uVel,vUv+vec2(0.,tV.y)).y;vec2 C=texture2D(uVel,vUv).xy;if(vUv.x-tV.x<0.)L=-C.x;if(vUv.x+tV.x>1.)R=-C.x;if(vUv.y-tV.y<0.)B=-C.y;if(vUv.y+tV.y>1.)T=-C.y;gl_FragColor=vec4(.5*(R-L+T-B),0.,0.,1.);}",
+ press:"uniform sampler2D uP;uniform sampler2D uD;uniform vec2 tV;void main(){float L=texture2D(uP,vUv-vec2(tV.x,0.)).x,R=texture2D(uP,vUv+vec2(tV.x,0.)).x,B=texture2D(uP,vUv-vec2(0.,tV.y)).x,T=texture2D(uP,vUv+vec2(0.,tV.y)).x;gl_FragColor=vec4((L+R+B+T-texture2D(uD,vUv).x)*.25,0.,0.,1.);}",
+ grad:"uniform sampler2D uP;uniform sampler2D uVel;uniform vec2 tV;void main(){float L=texture2D(uP,vUv-vec2(tV.x,0.)).x,R=texture2D(uP,vUv+vec2(tV.x,0.)).x,B=texture2D(uP,vUv-vec2(0.,tV.y)).x,T=texture2D(uP,vUv+vec2(0.,tV.y)).x;vec2 v=texture2D(uVel,vUv).xy-vec2(R-L,T-B);gl_FragColor=vec4(v,0.,1.);}",
+ scale:"uniform sampler2D uTex;uniform float k;void main(){gl_FragColor=k*texture2D(uTex,vUv);}",
+ show:"uniform sampler2D uDye;uniform sampler2D T;uniform vec2 tD;float e(vec2 u){return length(bil(uDye,u,tD).rgb);}void main(){vec3 d=bil(uDye,vUv,tD).rgb;vec2 n=vec2(e(vUv+vec2(tD.x*2.,0.))-e(vUv-vec2(tD.x*2.,0.)),e(vUv+vec2(0.,tD.y*2.))-e(vUv-vec2(0.,tD.y*2.)));vec4 tx=texture2D(T,vUv+n*.12);vec3 bg=mix(vec3(.043,.059,.09),vec3(.07,.1,.16),smoothstep(1.1,0.,length(vUv-.5)));vec3 ink=1.-exp(-d*2.2);vec3 col=bg+ink;col=mix(col,tx.rgb+ink*.4,tx.a*(.55+.45*clamp(length(d)*2.,0.,1.)));gl_FragColor=vec4(col,1.);}"
+};
+function sh(type,s){var o=gl.createShader(type);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;}
+function mk(fs){var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,HDR+fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+  var a=gl.getAttribLocation(p,"p");return {p:p,a:a,u:{}};}
+function use(pr){gl.useProgram(pr.p);cur=pr;}
+var cur=null;
+function L(n){if(!(n in cur.u))cur.u[n]=gl.getUniformLocation(cur.p,n);return cur.u[n];}
+function tex(n,fb,unit){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,fb.tex||fb);gl.uniform1i(L(n),unit);}
+function pickFmt(){
+  var list=[],hf=gl.getExtension("OES_texture_half_float");
+  if(hf){gl.getExtension("OES_texture_half_float_linear");gl.getExtension("EXT_color_buffer_half_float");list.push(hf.HALF_FLOAT_OES);}
+  if(gl.getExtension("OES_texture_float")){gl.getExtension("WEBGL_color_buffer_float");list.push(gl.FLOAT);}
+  for(var i=0;i<list.length;i++){
+    var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,4,4,0,gl.RGBA,list[i],null);
+    var f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+    var ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(f);gl.deleteTexture(t);if(ok)return list[i];
+  }
+  return 0;
+}
+function fbo(w,h){
+  var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,fmt,null);
+  var f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+  gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  return {tex:t,fbo:f,w:w,h:h,tx:1/w,ty:1/h};
+}
+function dbl(w,h){var a=fbo(w,h),b=fbo(w,h);return {get read(){return a;},get write(){return b;},swap:function(){var x=a;a=b;b=x;}};}
+function blit(t){if(t){gl.bindFramebuffer(gl.FRAMEBUFFER,t.fbo);gl.viewport(0,0,t.w,t.h);}else{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);}gl.drawArrays(gl.TRIANGLES,0,3);}
+
+function initGL(){
+  gl=cv.getContext("webgl",{antialias:false,alpha:false,preserveDrawingBuffer:false});
+  if(!gl){document.documentElement.classList.add("no-gl");return false;}
+  fmt=pickFmt();
+  if(!fmt){document.documentElement.classList.add("no-gl");document.querySelector(".fallback").textContent="此裝置不支援浮點貼圖，無法執行流體模擬；以下文字面板仍可閱讀。";return false;}
+  for(var k in FSRC)P[k]=mk(FSRC[k]);
+  var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  for(var k2 in P){gl.useProgram(P[k2].p);gl.enableVertexAttribArray(P[k2].a);gl.vertexAttribPointer(P[k2].a,2,gl.FLOAT,false,0,0);}
+  txTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,txTex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  return true;
+}
+function paint(){
+  src.width=W;src.height=H;c2.clearRect(0,0,W,H);c2.textAlign="center";c2.textBaseline="middle";
+  var slot=W*.9/STEPS.length,fs=Math.min(H*.16,96*dpr),w;
+  do{c2.font="700 "+fs+"px system-ui,'Noto Sans TC',sans-serif";w=Math.max.apply(null,STEPS.map(function(s){return c2.measureText(s).width;}));fs-=2;}while(w>slot*.7&&fs>10);
+  STEPS.forEach(function(s,i){c2.fillStyle=i%2?"#9fb4d6":"#e6ecf5";c2.fillText(s,W*.05+slot*(i+.5),H*.4);});
+  c2.font="400 "+(fs*.42)+"px system-ui,'Noto Sans TC',sans-serif";c2.fillStyle="#8a97ad";c2.fillText("知識是流動的，攪動它，結構就浮現",W/2,H*.4+fs*1.4);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,txTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+}
+var dpr=1,SW=0,SH=0,DW=0,DH=0;
+function resize(){
+  if(!innerWidth||!innerHeight)return false;
+  cssW=innerWidth;cssH=innerHeight;dpr=Math.min(devicePixelRatio||1,2);
+  while(cssW*cssH*dpr*dpr>2.5e6&&dpr>.5)dpr-=.25;
+  W=Math.max(2,Math.round(cssW*dpr));H=Math.max(2,Math.round(cssH*dpr));cv.width=W;cv.height=H;
+  aspect=W/H;var sm=aspect>=1?[Math.round(128*aspect),128]:[128,Math.round(128/aspect)],dm=aspect>=1?[Math.round(512*aspect),512]:[512,Math.round(512/aspect)];
+  SW=sm[0];SH=sm[1];DW=dm[0];DH=dm[1];
+  vel=dbl(SW,SH);pres=dbl(SW,SH);dv=fbo(SW,SH);dye=dbl(DW,DH);
+  paint();burst(reduce?3:5);
+  return true;
+}
+function hsv(h){var i=Math.floor(h*6),f=h*6-i,q=1-f,r,g,b;switch(i%6){case 0:r=1;g=f;b=0;break;case 1:r=q;g=1;b=0;break;case 2:r=0;g=1;b=f;break;case 3:r=0;g=q;b=1;break;case 4:r=f;g=0;b=1;break;default:r=1;g=0;b=q;}return [r,g,b];}
+function splat(x,y,dx,dy,c,k){
+  var r=.25/100*(+$("rad").value)*(k||1);if(aspect>1)r*=aspect;
+  use(P.splat);gl.uniform1f(L("asp"),aspect);gl.uniform2f(L("pt"),x,y);gl.uniform1f(L("rad"),r);
+  tex("uTarget",vel.read,0);gl.uniform3f(L("col"),dx,dy,0);blit(vel.write);vel.swap();
+  tex("uTarget",dye.read,0);gl.uniform3f(L("col"),c[0],c[1],c[2]);blit(dye.write);dye.swap();
+}
+function burst(n){for(var i=0;i<n;i++){var c=hsv(Math.random()).map(function(v){return v*.9;});splat(Math.random(),.25+Math.random()*.5,1200*(Math.random()-.5),1200*(Math.random()-.5),c,3);}wake();}
+function clearAll(){[vel.read,vel.write,pres.read,pres.write,dye.read,dye.write].forEach(function(f){gl.bindFramebuffer(gl.FRAMEBUFFER,f.fbo);gl.viewport(0,0,f.w,f.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);});wake();}
+function step(dt){
+  use(P.advect);gl.uniform2f(L("tV"),vel.read.tx,vel.read.ty);gl.uniform1f(L("dt"),dt);
+  tex("uVel",vel.read,0);tex("uSrc",vel.read,1);gl.uniform2f(L("tS"),vel.read.tx,vel.read.ty);gl.uniform1f(L("dis"),.2);blit(vel.write);vel.swap();
+  tex("uVel",vel.read,0);tex("uSrc",dye.read,1);gl.uniform2f(L("tS"),dye.read.tx,dye.read.ty);gl.uniform1f(L("dis"),+$("dis").value);blit(dye.write);dye.swap();
+  use(P.diverg);gl.uniform2f(L("tV"),vel.read.tx,vel.read.ty);tex("uVel",vel.read,0);blit(dv);
+  use(P.scale);tex("uTex",pres.read,0);gl.uniform1f(L("k"),.8);blit(pres.write);pres.swap();
+  use(P.press);gl.uniform2f(L("tV"),vel.read.tx,vel.read.ty);tex("uD",dv,1);
+  for(var i=0;i<20;i++){tex("uP",pres.read,0);blit(pres.write);pres.swap();}
+  use(P.grad);gl.uniform2f(L("tV"),vel.read.tx,vel.read.ty);tex("uP",pres.read,0);tex("uVel",vel.read,1);blit(vel.write);vel.swap();
+}
+function show(){
+  use(P.show);tex("uDye",dye.read,0);tex("T",txTex,1);gl.uniform2f(L("tD"),dye.read.tx,dye.read.ty);blit(null);
+}
+function wake(){until=performance.now()+(reduce?500:6000);kick();}
+function frame(ms){
+  raf=0;if(!gl||dead)return;
+  var t=ms/1000,dt=Math.min(.0166,Math.max(.001,t-last||.016));last=t;
+  if(!W||cssW!==innerWidth||cssH!==innerHeight){if(!resize()){raf=requestAnimationFrame(frame);return;}}
+  if(ptr.moved){ptr.moved=false;ptr.hue=(ptr.hue+.004)%1;var c=hsv(ptr.hue).map(function(v){return v*.15;});splat(ptr.x,ptr.y,ptr.dx*6000,ptr.dy*6000,c,1);}
+  step(dt);show();window.__s4.frames++;
+  if(!document.hidden&&performance.now()<until)raf=requestAnimationFrame(frame);
+}
+function kick(){if(!raf&&gl&&!dead)raf=requestAnimationFrame(frame);}
+window.__s4={frames:0,kick:kick,get fmt(){return fmt;}};
+cv.addEventListener("pointermove",function(e){
+  var x=e.clientX/innerWidth,y=1-e.clientY/innerHeight;
+  if(ptr.has){var dx=x-ptr.x,dy=y-ptr.y;if(aspect<1)dx*=aspect;else dy/=aspect;ptr.dx=dx;ptr.dy=dy;ptr.moved=Math.abs(dx)+Math.abs(dy)>0;}
+  ptr.x=x;ptr.y=y;ptr.has=true;wake();
+});
+cv.addEventListener("pointerleave",function(){ptr.has=false;});
+["1. 噴發","2. 清空"].forEach(function(s,i){var li=document.createElement("li"),b=document.createElement("button");b.type="button";b.textContent=s;b.setAttribute("aria-pressed","false");
+  b.addEventListener("click",function(){if(!gl||!W)return;if(i===0)burst(6);else clearAll();});li.appendChild(b);ul.appendChild(li);});
+["dis","rad"].forEach(function(k){$(k).addEventListener("input",wake);});
+cv.addEventListener("webglcontextlost",function(e){e.preventDefault();dead=true;cancelAnimationFrame(raf);raf=0;});
+cv.addEventListener("webglcontextrestored",function(){dead=false;P={};if(initGL()){W=0;wake();}});
+document.addEventListener("visibilitychange",function(){if(document.hidden){cancelAnimationFrame(raf);raf=0;}else wake();});
+addEventListener("resize",function(){W=0;wake();});
+if(initGL())wake();
+})();
+
+</script>
+</body>
+</html>

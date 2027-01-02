@@ -42,10 +42,19 @@ def get_api_key() -> str:
     return key
 
 
+def _ssl_ctx():
+    """t01 2026-11-26: CWA 憑證鏈缺中繼時用 Windows 憑證庫（truststore），沒裝就退回預設。"""
+    try:
+        import truststore
+        return truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    except ImportError:
+        return ssl.create_default_context()
+
+
 def fetch_cwa_dataset(dataset_id: str, api_key: str) -> list:
     """抓取 CWA 開放資料集"""
     url = f"https://opendata.cwa.gov.tw/api/v1/rest/datastore/{dataset_id}?Authorization={api_key}"
-    ctx = ssl.create_default_context()
+    ctx = _ssl_ctx()
     req = urllib.request.Request(url, headers={"User-Agent": "A23-Data-Atlas/s06_outfit"})
     try:
         with urllib.request.urlopen(req, context=ctx, timeout=20) as resp:
@@ -96,6 +105,16 @@ def parse_station_record(raw: dict) -> dict | None:
     if wind_dir < 0.0 or wind_dir > 360.0:
         wind_dir = 0.0
 
+    # 2026-11-26 t01 每日天氣日記：縣市與即時雨量（加欄位，向下相容）
+    county = (raw.get("GeoInfo", {}) or {}).get("CountyName")
+    rain_mm = None
+    try:
+        _pv = (we.get("Now", {}) or {}).get("Precipitation")
+        if _pv is not None and 0.0 <= float(_pv) < 500.0:
+            rain_mm = round(float(_pv), 1)
+    except (ValueError, TypeError):
+        pass
+
     apparent = calc_apparent_temp_c(temp, rh, wind_ms)
     tier = classify_outfit_tier(apparent)
 
@@ -129,6 +148,8 @@ def parse_station_record(raw: dict) -> dict | None:
         "tier": tier,
         "daily_high": daily_high,
         "daily_low": daily_low,
+        "county": county,
+        "rain_mm": rain_mm,
     }
 
 
@@ -259,7 +280,7 @@ def probe_cwa_history(api_key: str, current_dt: datetime) -> None:
     url = f"https://opendata.cwa.gov.tw/api/v1/rest/datastore/C-B0024-001?Authorization={api_key}"
     print(f"[*] 嘗試 CWA 歷史端點: C-B0024-001...")
     req = urllib.request.Request(url, headers={"User-Agent": "A23-Data-Atlas/s06_outfit"})
-    ctx = ssl.create_default_context()
+    ctx = _ssl_ctx()
     try:
         with urllib.request.urlopen(req, context=ctx, timeout=15) as resp:
             code = resp.getcode()

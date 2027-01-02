@@ -18,6 +18,8 @@
 header{position:sticky;top:0;z-index:20;background:rgba(5,9,18,.94);border-bottom:1px solid var(--line);padding:8px 16px;backdrop-filter:blur(6px)}
 
 h1{font-size:17px;margin:0 0 4px}.sub{font-size:12px;color:var(--dim);margin:0 0 4px}
+.hdr-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.hdr-top h1,.hdr-top .sub{margin:0}
+.hdr-total{display:inline-flex;align-items:center;font-size:12px;font-weight:700;color:var(--acc);background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.4);border-radius:999px;padding:4px 8px;white-space:nowrap}
 
 .links{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.links>a{font-size:12px;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--card)}
 
@@ -71,11 +73,67 @@ h1{font-size:17px;margin:0 0 4px}.sub{font-size:12px;color:var(--dim);margin:0 0
 
 /* ---- 雙頁籤 ---- */
 .hdr-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}.tabs-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.tab-btn{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 12px;cursor:pointer;font:inherit;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:8px;transition:all .15s}
-.tab-btn:hover{border-color:var(--acc);color:var(--acc)}
+.tab-btn,.tab-ext{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 12px;cursor:pointer;font:inherit;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:8px;transition:all .15s}
+.tab-ext{text-decoration:none}.tab-btn:hover,.tab-ext:hover{border-color:var(--acc);color:var(--acc)}
 .tab-btn.on{background:rgba(56,189,248,.18);border-color:var(--acc);color:var(--acc)}
 .tab-btn small{font-weight:400;color:var(--dim);font-size:11px}
 .tab-btn.on small{color:var(--acc)}
+
+/* ---- Agent Components 頁籤與可收闔 8 大分類目錄 ---- */
+.ag-search{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:inherit;font-size:12px;margin-bottom:8px}
+.ag-search:focus{outline:none;border-color:var(--acc)}
+.ag-all-btn{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;margin-bottom:8px;transition:all .15s}
+.ag-all-btn:hover,.ag-all-btn.on{border-color:var(--acc);color:var(--acc);background:rgba(56,189,248,.14)}
+.ag-cat{border:1px solid var(--line);border-radius:6px;background:var(--card);margin-bottom:6px;overflow:hidden}
+.ag-cat.on{border-color:var(--acc)}
+.ag-cat>summary{list-style:none;cursor:pointer;padding:6px 8px;font-size:11.5px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:4px;user-select:none}
+.ag-cat>summary::-webkit-details-marker{display:none}
+.ag-cat>summary:hover{color:var(--acc);background:rgba(56,189,248,.06)}
+.ag-cat.on>summary{color:var(--acc);background:rgba(56,189,248,.12)}
+.ag-cat>summary .ag-chev{font-size:10px;color:var(--dim);transition:transform .15s;flex-shrink:0}
+.ag-cat[open]>summary .ag-chev{transform:rotate(90deg);color:var(--acc)}
+.ag-cat>summary .ag-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-cat>summary .ag-cnt{font-size:10px;color:var(--dim);font-weight:400;flex-shrink:0}
+.ag-cat ul{margin:0;padding:4px;border-top:1px solid var(--line);background:#070d1a;max-height:240px;overflow-y:auto}
+.ag-badge{display:inline-block;font-size:9px;font-weight:700;padding:0 4px;border-radius:4px;margin-left:auto;flex-shrink:0;line-height:1.3}
+.ag-badge.pro{background:rgba(167,139,250,.18);color:#c4b5fd;border:1px solid rgba(167,139,250,.4)}
+.ag-badge.oss{background:rgba(16,185,129,.16);color:#34d399;border:1px solid rgba(16,185,129,.35)}
+.ag-cell{border-color:#1e293b}
+.ag-cell:hover{border-color:var(--acc)}
+.ag-cell .ag-ext{position:absolute;right:4px;bottom:3px;z-index:2;font-size:10px;padding:0 5px;border-radius:6px;background:rgba(15,23,42,.9);border:1px solid var(--line);color:var(--acc);text-decoration:none;line-height:1.4}
+.ag-cell .ag-ext:hover{border-color:var(--acc);background:rgba(56,189,248,.18)}
+.ag-stage-link{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:6px;border:1px solid var(--acc);color:var(--acc);text-decoration:none;background:rgba(56,189,248,.1)}
+.ag-stage-link:hover{background:rgba(56,189,248,.22)}
+.ag-wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:14px;padding:12px 14px;background:rgba(15,23,42,.72);border:1px solid #1e293b;border-radius:10px;margin-bottom:8px}
+@media(max-width:760px){.ag-wrap{grid-template-columns:1fr}}
+.ag-sec-title{font-size:13px;font-weight:700;letter-spacing:.05em;color:#cbd5e1;text-transform:uppercase;margin-bottom:10px}
+.ag-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.ag-card{background:#0b1220;border:1px solid #1e293b;border-radius:8px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ag-label{font-size:14px;font-weight:600;color:#f1f5f9}
+.ag-sub{font-size:13px;color:#94a3b8;margin-top:3px}
+.ag-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ag-guide{display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.6;color:#e2e8f0}
+.ag-guide-box{background:#0b1220;border:1px solid #1e293b;border-radius:8px;padding:11px 14px}
+.ag-guide-box h4{margin:0 0 6px 0;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+.ag-guide-box ul{margin:0;padding-left:18px}
+.ag-guide-box li{margin:3px 0}
+.ag-guide-box code{background:rgba(56,189,248,.14);color:#7dd3fc;padding:1px 6px;border-radius:4px;font-size:13px}
+.ag-upset{background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(10,16,30,.96));border:1px solid #1e293b;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.ag-upset-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ag-upset-title{font-size:14px;font-weight:700;color:#f1f5f9;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ag-upset-sub{font-size:12px;color:#94a3b8;font-weight:400}
+.ag-upset-ctrls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ag-upset-btn{background:#0b1220;color:#cbd5e1;border:1px solid #334155;border-radius:6px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer;transition:all .15s}
+.ag-upset-btn:hover{border-color:var(--acc);color:#f8fafc}
+.ag-upset-btn.on{background:rgba(56,189,248,.16);border-color:var(--acc);color:#7dd3fc;font-weight:700}
+.ag-upset-viz{overflow-x:auto;padding-bottom:4px}
+.ag-upset-viz svg{display:block;min-width:760px;width:100%;height:auto;user-select:none}
+.ag-upset-drawer{margin-top:10px;padding-top:10px;border-top:1px solid #1e293b}
+.ag-upset-dhd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:13px;color:#e2e8f0}
+.ag-upset-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ag-upset-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:6px;background:#0b1220;border:1px solid #334155;color:#e2e8f0;font-size:12px;cursor:pointer;transition:all .15s}
+.ag-upset-chip:hover,.ag-upset-chip.cur{border-color:var(--acc);background:rgba(56,189,248,.16);color:#7dd3fc}
+.ag-upset-chip .idx{font-size:11px;color:#64748b;font-family:monospace}
 
 /* ---- 分類目錄 & 三面向 Chip 面板 ---- */
 aside{position:sticky;top:var(--hh,120px);align-self:start;max-height:calc(100vh - var(--hh,120px) - 12px);overflow:auto;border:1px solid var(--line);border-radius:10px;background:#070d1a;padding:8px;font-size:12px}
@@ -101,6 +159,7 @@ aside{position:sticky;top:var(--hh,120px);align-self:start;max-height:calc(100vh
 .kit-badge.mnl{background:rgba(56,189,248,.14);color:#7dd3fc;border-color:rgba(125,211,252,.4)}
 .kit-badge.stu{background:rgba(245,158,11,.15);color:#fbbf24;border-color:rgba(245,158,11,.4)}
 .kit-badge.hud{background:rgba(20,184,166,.16);color:#2dd4bf;border-color:rgba(45,212,191,.4)}
+.kit-badge.spa{background:rgba(20,184,166,.18);color:#5eead4;border-color:rgba(94,234,212,.45)}
 aside ul{list-style:none;margin:4px 0 0;padding:0}
 aside li{padding:4px 4px;border-radius:4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
 aside li:hover{background:#0f1a2e}aside li.live{color:var(--ink)}aside li.live::before{content:"●";color:var(--ok);font-size:10px;flex-shrink:0}
@@ -115,7 +174,7 @@ main{min-width:0;display:flex;flex-direction:column;gap:12px}
 
 /* ---- 母畫面 ---- */
 
-.stage{border:1px solid #1e3a8a;border-radius:10px;background:#070d1a;padding:8px}
+.stage{border:1px solid #1e3a8a;border-radius:10px;background:#070d1a;padding:8px;scroll-margin-top:var(--hh,120px)}
 
 .stage .hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}
 
@@ -144,6 +203,21 @@ main{min-width:0;display:flex;flex-direction:column;gap:12px}
 .board h2{font-size:14px;margin:0 0 4px}.board h2 small{font-weight:400;color:var(--dim);font-size:11px;margin-left:4px}
 
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.g.full-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.full-card-link{display:grid;min-width:0;grid-template-columns:minmax(0,1fr);grid-row:span 4;grid-template-rows:auto auto 1fr auto;grid-template-rows:subgrid;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:border-color .15s,transform .15s,box-shadow .15s}
+.full-card-link:hover,.full-card-link:focus-visible{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 8px 22px rgba(2,6,23,.55);outline:none}
+.full-card{display:grid;min-width:0;grid-template-columns:minmax(0,1fr);grid-row:1 / -1;grid-template-rows:auto auto 1fr auto;grid-template-rows:subgrid;gap:0}
+.full-card>img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#070d1a;border-bottom:1px solid var(--line)}
+.full-card>header{position:static;background:transparent;border:0;backdrop-filter:none;padding:10px 12px 4px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.full-card>header h3{margin:0;font-size:13.5px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.full-cat-badge{flex-shrink:0;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,.14);color:var(--acc);border:1px solid rgba(56,189,248,.32)}
+.full-card>p{margin:0;padding:0 12px 8px;font-size:11.5px;line-height:1.45;color:#94a3b8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-clamp:2;overflow:clip}
+.full-card>footer{padding:8px 12px 10px;border-top:1px solid rgba(30,41,59,.75);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.full-techs{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.full-techs span{font-size:10px;padding:1px 6px;border-radius:6px;background:#070d1a;border:1px solid var(--line);color:#cbd5e1}
+.full-open{font-size:11px;font-weight:700;color:var(--acc);flex-shrink:0}
+.full-cat-btn{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:12px;cursor:pointer;margin-bottom:6px;transition:all .15s}
+.full-cat-btn:hover,.full-cat-btn.on{border-color:var(--acc);color:var(--acc);background:rgba(56,189,248,.14);font-weight:700}
 
 .cell{position:relative;background:var(--card);border:1px solid #14532d;border-radius:6px;aspect-ratio:4/3.5;overflow:hidden;cursor:pointer}
 
@@ -195,7 +269,7 @@ tr.flash{animation:fl 1.6s}@keyframes fl{0%,40%{background:rgba(56,189,248,.25)}
 
 @media(max-width:760px){.wrap{grid-template-columns:1fr;padding:8px}aside{display:none}#tocSel,#mobileFacets{display:block}.links>a:not(.k){display:none}.nav-dd-menu{max-width:calc(100vw - 24px)}.sub{display:none}
 
- .g{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}#pip{width:min(240px,calc(100vw - 20px));right:10px;bottom:10px}}
+ .g{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.g.full-grid{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}#pip{width:min(240px,calc(100vw - 20px));right:10px;bottom:10px}}
 
 /* ---- 主權島 8 階段三層導覽列 ---- */
 
@@ -260,7 +334,15 @@ tr.flash{animation:fl 1.6s}@keyframes fl{0%,40%{background:rgba(56,189,248,.25)}
 
   </div>
 
-  <div class="isn-row2">
+</nav>
+
+<header id="hdr">
+
+  <div class="hdr-top">
+
+    <h1 id="mainH1">📊 動態圖表型錄</h1>
+
+    <span id="hdrTotal" class="hdr-total" aria-live="polite" title="基礎圖表 + 戰情組件 + Agent 組件 + ThreeUI 組件 + 補缺組件 + 完整頁面">總計 428 項（408 元件＋20 頁面）</span>
 
     <details class="nav-dd" id="navDdDocs">
 
@@ -274,9 +356,23 @@ tr.flash{animation:fl 1.6s}@keyframes fl{0%,40%{background:rgba(56,189,248,.25)}
 
         <a href="#vault-only" title="企業級報表設計實務與架構技術手冊">📑 報表設計手冊</a>
 
+        <a href="#vault-only" target="_blank" rel="noopener" title="FDE 現場推行 AI 實戰檢核清單">✅ FDE 檢核清單 ↗</a>
+
         <a href="#vault-only" title="設計規範對齊">📐 設計指引 §6</a>
 
+        <a href="ui_search.html" title="UI 意圖查詢：依輸入/處理/輸出與同義詞查詢圖表與元件">🔍 UI 意圖查詢</a>
+
+        <a href="#vault-only" title="affectUI 元件">🏝️ affectUI 元件</a>
+
         <a href="https://app.flourish.studio/templates" target="_blank" rel="noopener" title="Flourish 視覺化範本庫">📊 Flourish 範本 ↗</a>
+
+        <a href="https://motion.dev/" target="_blank" rel="noopener" title="Motion 網頁動畫函式庫">⚡ Motion ↗</a>
+
+        <a href="https://animejs.com/" target="_blank" rel="noopener" title="Anime.js JavaScript 動畫引擎">🎞️ Anime.js ↗</a>
+
+        <a href="https://remotion.media/" target="_blank" rel="noopener" title="Remotion React 程式化影片引擎">🎬 Remotion ↗</a>
+
+        <a href="https://www.manim.community/" target="_blank" rel="noopener" title="Manim 數學與演算法動畫引擎">📐 Manim ↗</a>
 
       </div>
 
@@ -304,52 +400,32 @@ tr.flash{animation:fl 1.6s}@keyframes fl{0%,40%{background:rgba(56,189,248,.25)}
 
         <a href="https://sdrmsung.github.io/ai365/" target="_blank" rel="noopener" title="一般大眾即時動態展示">🌐 大眾展示（ai365） ↗</a>
 
+        <a href="https://illos.dev/skills#see" target="_blank" rel="noopener" title="Illos Skills - See">🎨 Illos Skills (See) ↗</a>
+
         <a href="https://www.gameuidatabase.com/index.php" target="_blank" rel="noopener" title="Game UI Database · 遊戲設計師參考工具（HUD、系統介面與互動元素參考庫）">🎮 遊戲設計師參考工具 (Game UI Database) ↗</a>
+
+        <a href="https://hairlineui.com/icons" target="_blank" rel="noopener" title="Hairline UI · 極細線條圖示庫">✨ Hairline UI Icons ↗</a>
 
       </div>
 
     </details>
 
+    <p class="sub">點縮圖＝上方母畫面放大播放；📌＝釘到右下子畫面，兩圖對照。左欄目錄點類別＝篩選（再點取消）。</p>
+
   </div>
-
-</nav>
-
-<header id="hdr">
-
-  <h1 id="mainH1">📊 動態圖表型錄</h1>
-
-  <p class="sub">點縮圖＝上方母畫面放大播放；📌＝釘到右下子畫面，兩圖對照。左欄目錄點類別＝篩選（再點取消）。</p>
 
   <div class="hdr-row">
   <div class="tabs-bar" id="tabsBar" role="tablist" aria-label="圖表分頁">
-    <button type="button" class="tab-btn on" role="tab" aria-selected="true" data-tab="base">📊 基礎圖型 <small>(29)</small></button>
+    <button type="button" class="tab-btn on" role="tab" aria-selected="true" data-tab="base">📊 基礎圖表 <small id="baseCount">(35)</small></button>
     <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="kit">🎛️ 戰情組件 <small id="kitCount">(…)</small></button>
+    <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="agent">🧩 Agent 組件 <small id="agentCount">(138)</small></button>
+    <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="threeui">🧊 ThreeUI 組件 <small id="threeuiCount">(70)</small></button>
+    <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="full">🚀 完整頁面 <small id="fullCount">(20)</small></button>
+    <a class="tab-ext" href="supply_gap_gallery.html" target="_blank" rel="noopener" id="supplyTab" title="補缺組件（另開頁）">🧱 補缺組件 <small id="supplyCount">(102) ↗</small></a>
   </div>
   <nav class="links" aria-label="型錄導覽">
 
-    <a href="scroll_grid.html" class="k" title="捲動敘事型錄（S1 七項）">捲動敘事型錄 →</a>
-
-    <details class="nav-dd" id="navDdFull">
-
-      <summary>完整版 ▾</summary>
-
-      <div class="nav-dd-menu">
-
-        <a href="../demo/codex_plugins_warroom.html" target="_blank" rel="noopener" title="CODEX // PLUGINS 3D 測地線星系與 2×3 遙測戰情室">🌐 CODEX 戰情室</a>
-
-        <a href="../demo/yc_second_brain_warroom.html" target="_blank" rel="noopener" title="YC CEO'S BRAIN · 6 合 1 動態第二大腦與 Agentic OS 戰情室">🧠 YC Brain 6合1戰情室</a>
-
-        <a href="../demo/stanford_discovery_warroom.html" target="_blank" rel="noopener" title="STANFORD AI LAB // DISCOVERY ARCHITECTURE · 14K-Node 逆向還原戰情室">🧬 Stanford 戰情室</a>
-
-        <a href="../demo/agent_ops_simulator.html" target="_blank" rel="noopener" title="客服 × 法務審核 · 多 Agent 戰情互動模擬室（新鮮人調度員實戰）">⚖️ 客服×法務 Agent 模擬室</a>
-
-        <a href="../demo/chart_demo.html" target="_blank" rel="noopener" title="以 YouBike 24h 真實資料播放 13 種基礎圖型">🚲 YouBike 實資料示範</a>
-
-        <a href="#vault-only" target="_blank" rel="noopener" title="050-Agents 代理系統">🤖 050-Agents</a>
-
-      </div>
-
-    </details>
+    <a href="scroll_grid.html" class="k" title="捲動敘事型錄（S1 七項）">📜 捲動敘事 →</a>
 
   </nav>
   </div>
@@ -367,6 +443,8 @@ tr.flash{animation:fl 1.6s}@keyframes fl{0%,40%{background:rgba(56,189,248,.25)}
   <aside id="toc" aria-label="分類目錄"></aside>
 
   <main>
+
+    <section class="ag-upset" id="agUpsetPanel" style="display:none" aria-label="138 元件與 5 大領域交集 UpSet Plot"></section>
 
     <section class="stage" id="stage">
 
@@ -452,9 +530,9 @@ tr.flash{animation:fl 1.6s}@keyframes fl{0%,40%{background:rgba(56,189,248,.25)}
 
 <div id="pip" role="dialog" aria-label="子畫面"><div class="hd"><b id="pT"></b><button class="btn" id="pPlay">⏸</button><button class="btn" id="pSwap" title="與母畫面互換">⇅</button><button class="btn" id="pX" title="關閉">✕</button></div><canvas id="pCv" data-w="480" data-h="360"></canvas></div>
 
-<script src="../demo/data_s02.js"></script><script src="../demo/data_batch4.js"></script><script src="../demo/data_batch5.js"></script><script src="../demo/data_inv.js"></script><script src="../a23_charts_tex.js"></script><script src="../a23_charts.js"></script><script src="../a23_charts_inv.js"></script><script src="../a23_charts_stanford.js"></script><script src="../a23_charts_quant.js"></script><script src="../a23_charts_swarm.js"></script><script src="../a23_charts_loop.js"></script><script src="../a23_charts_reader.js"></script><script src="../a23_charts_orb.js"></script><script src="../a23_charts_studio.js"></script><script src="../a23_charts_monolith.js"></script><script src="../a23_charts_hud.js"></script><script src="../../../geo/tw_towns_2021_rings.js"></script><script src="chart_registry.js"></script>
+<script src="../demo/data_s02.js"></script><script src="../demo/data_batch4.js"></script><script src="../demo/data_batch5.js"></script><script src="../demo/data_batch5b.js"></script><script src="../demo/data_inv.js"></script><script src="../demo/data_inv_b.js"></script><script src="../a23_charts_tex.js"></script><script src="../a23_charts.js"></script><script src="../a23_charts_flow_balance.js"></script><script src="../a23_charts_p2.js"></script><script src="../a23_charts_p3.js"></script><script src="../a23_charts_inv.js"></script><script src="../a23_charts_stanford.js"></script><script src="../a23_charts_quant.js"></script><script src="../a23_charts_swarm.js"></script><script src="../a23_charts_loop.js"></script><script src="../a23_charts_reader.js"></script><script src="../a23_charts_orb.js"></script><script src="../a23_charts_studio.js"></script><script src="../a23_charts_monolith.js"></script><script src="../a23_charts_hud.js"></script><script src="../a23_charts_desk.js"></script><script src="../a23_charts_omni.js"></script><script src="../a23_charts_agenttree.js"></script><script src="../a23_charts_shellhub.js"></script><script src="../a23_charts_starhub.js"></script><script src="../a23_charts_secgov.js"></script><script src="../a23_charts_spatial.js"></script><script src="../../../geo/tw_towns_2021_rings.js"></script><script src="chart_registry.js"></script>
 
-<script src="chart_grid_controller.js"></script><script>
+<script src="supply_gap_index.js"></script><script>(function(){var G=window.A23_UI_GAP;if(!G)return;var n=G.items.length,d=G.items.filter(function(i){return i.st==="done"}).length,c=document.getElementById("supplyCount"),a=document.getElementById("supplyTab");if(c)c.textContent="("+n+") ↗";if(a)a.title="補缺組件 "+n+" 項（已自製 "+d+"、待辦 "+(n-d)+"；另開頁）";})();</script><script src="ctl/full_demos_data.js"></script><script src="ctl/ctl_core.js"></script><script src="ctl/ctl_charts_inline.js"></script><script src="ctl/ctl_catalog.js"></script><script src="workflow_pushdown_hook.js"></script><script>
 
 (function(){
 

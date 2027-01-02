@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>即時平面圖</title>
+<style>
+:root {
+  --bg: #0f1419; --surface: #161d26; --surface-2: #1e2733; --border: #2a3544;
+  --text: #e6edf3; --muted: #8b949e; --accent: #38bdf8; --accent-2: #10b981;
+  --warn: #f59e0b; --danger: #ef4444;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+  --z-base: 1; --z-sticky: 10; --z-modal: 50; --z-toast: 60;
+}
+html[data-theme='light'] {
+  --bg: #f6f8fa; --surface: #ffffff; --surface-2: #eef2f6; --border: #d0d7de;
+  --text: #1f2328; --muted: #59636e; --accent: #0969da; --accent-2: #1a7f37;
+  --warn: #9a6700; --danger: #cf222e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-3); padding: var(--space-3) var(--space-4);
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: var(--z-sticky);
+}
+.topbar h1 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: var(--space-2); }
+.badge {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: 4px var(--space-2); border-radius: 999px; font-size: 12px;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+}
+.badge.ok { color: var(--accent-2); border-color: var(--accent-2); }
+.badge.warn { color: var(--warn); border-color: var(--warn); }
+.badge.danger { color: var(--danger); border-color: var(--danger); }
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button, select, input {
+  font: inherit; color: var(--text); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 8px; padding: 4px var(--space-3);
+}
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.main { padding: var(--space-4); max-width: 1440px; margin: 0 auto; }
+.kpi-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--space-3); margin-bottom: var(--space-4);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: var(--space-3);
+}
+.kpi-val { font-size: 22px; font-weight: 700; margin-top: var(--space-1); }
+.muted { color: var(--muted); font-size: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+.room{border:1px solid var(--border);border-radius:10px;padding:var(--space-3);cursor:pointer;background:var(--surface-2);text-align:left;}.room.active{border-color:var(--accent);}.room.drop-over{border-color:var(--accent-2);background:var(--surface);}
+.bc{margin-bottom:var(--space-3);font-size:12px;color:var(--muted);}
+.bc ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.bc li+li::before{content:"›";margin-right:8px;color:var(--muted);}
+.bc a{color:var(--accent);text-decoration:none;}
+.bc a:hover{text-decoration:underline;}
+.info-btn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border-radius:999px;font-size:12px;line-height:1;background:var(--surface-2);color:var(--muted);border:1px solid var(--border);vertical-align:middle;}
+.info-btn:hover,.info-btn:focus-visible{color:var(--accent);border-color:var(--accent);}
+.hover-card{margin:0;position:fixed;z-index:var(--z-modal);max-width:260px;padding:var(--space-2) var(--space-3);border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12px;line-height:1.5;}
+.dev-chip{display:inline-block;margin-top:8px;padding:3px 8px;border-radius:6px;background:var(--accent);color:#fff;font-size:12px;cursor:grab;touch-action:none;user-select:none;}
+.dev-chip:focus{outline:2px solid var(--text);}
+.dev-chip.dragging,.dev-chip.kb-picked{opacity:.65;outline:2px solid var(--text);}
+</style>
+<style id="publish-a23">a[href="#vault-only"]{display:none!important}#islandNav:not(:has(a:not([href="#vault-only"]))),#islandNav .isn-row1:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd-sep:not(:has(~ a:not([href="#vault-only"]))){display:none!important}</style>
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>即時平面圖 <span class="badge">空間與設備監控</span></h1>
+  </div>
+  <div class="controls">
+    <button id="resetBtn" type="button">重設</button>
+    <button id="themeBtn" type="button" aria-label="切換深淺色">深淺色</button>
+  </div>
+</header>
+<main class="main">
+<nav aria-label="麵包屑" class="bc"><ol><li><a href="#vault-only">主權島</a></li><li><a href="../../../../../../../index.html">A23 資料圖譜</a></li><li><a href="../gallery/chart_grid.html#tab=full">完整頁面</a></li><li aria-current="page">即時平面圖</li></ol></nav>
+<div style="display:flex;gap:var(--space-2);align-items:center;margin-bottom:var(--space-3);flex-wrap:wrap;">
+  <span class="muted">說明：</span>
+  <button type="button" class="info-btn" aria-label="說明：狀態燈圖例" aria-describedby="hc-led" popovertarget="hc-led">ⓘ</button>
+  <button type="button" class="info-btn" aria-label="說明：設備開關" aria-describedby="hc-sw" popovertarget="hc-sw">ⓘ</button>
+  <button type="button" class="info-btn" aria-label="說明：拖拉與鍵盤" aria-describedby="hc-drag" popovertarget="hc-drag">ⓘ</button>
+</div>
+<div id="hc-led" role="tooltip" popover="manual" class="hover-card">綠燈代表設備運行中，黃燈代表待機中。</div>
+<div id="hc-sw" role="tooltip" popover="manual" class="hover-card">點選房間後，可在右側面板一鍵啟動或關閉該區設備。</div>
+<div id="hc-drag" role="tooltip" popover="manual" class="hover-card">拖拉藍色設備圖示可更換房間；鍵盤按 Space/Enter 拿起、方向鍵換房、Enter 放下。</div>
+<section style="display:grid;grid-template-columns:2fr 1fr;gap:var(--space-4);">
+  <div class="card" id="rooms" style="display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-3);"></div>
+  <aside class="card" id="side"><h2>請點選房間</h2><p class="muted">檢視設備狀態與開關控制</p></aside>
+</section>
+</main>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script>
+const themeBtn = document.getElementById('themeBtn');
+const live = document.getElementById('live');
+function announce(msg) { if (live) live.textContent = msg; }
+if (themeBtn) {
+  themeBtn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', cur);
+    announce('已切換為' + (cur === 'light' ? '淺色' : '深色') + '模式');
+  });
+}
+
+const LS_KEY='a23_biz_biz_floor_plan';
+const initRooms=[{id:1,name:'加工區 A',temp:24,on:true},{id:2,name:'倉儲區 B',temp:21,on:false},{id:3,name:'品檢室 C',temp:22,on:true},{id:4,name:'中控室 D',temp:23,on:true}];
+const initDevs=[{id:1,name:'🔧 CNC-1',room:1},{id:2,name:'📦 堆高機',room:2},{id:3,name:'🔍 檢測儀',room:3}];
+let rooms=initRooms.map(x=>({...x}));
+let devs=initDevs.map(x=>({...x}));
+let sel=1, kbPick=null;
+try{const raw=localStorage.getItem(LS_KEY);if(raw){const p=JSON.parse(raw);if(Array.isArray(p.rooms))rooms=p.rooms;if(Array.isArray(p.devs))devs=p.devs;if(p.sel)sel=p.sel;}}catch(e){}
+function saveState(){try{localStorage.setItem(LS_KEY,JSON.stringify({rooms,devs,sel}));}catch(e){}}
+function bindPointerDrag(el,d){
+  el.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    e.stopPropagation();e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('dragging');
+    announce('已拿起 '+d.name);
+    let overRm=null;
+    const onMove=ev=>{
+      el.style.visibility='hidden';
+      const under=document.elementFromPoint(ev.clientX,ev.clientY);
+      el.style.visibility='';
+      const rm=under&&under.closest('.room[data-room-id]');
+      if(overRm&&overRm!==rm)overRm.classList.remove('drop-over');
+      overRm=rm;
+      if(overRm)overRm.classList.add('drop-over');
+    };
+    const cleanup=()=>{
+      el.classList.remove('dragging');
+      if(overRm)overRm.classList.remove('drop-over');
+      el.removeEventListener('pointermove',onMove);
+      el.removeEventListener('pointerup',onUp);
+      el.removeEventListener('pointercancel',cleanup);
+    };
+    const onUp=()=>{
+      const tr=overRm?Number(overRm.dataset.roomId):null;
+      cleanup();
+      if(tr!=null&&tr!==d.room)moveDev(d.id,tr,true);
+    };
+    el.addEventListener('pointermove',onMove);
+    el.addEventListener('pointerup',onUp);
+    el.addEventListener('pointercancel',cleanup);
+  });
+}
+function render(){
+  const rc=document.getElementById('rooms');rc.replaceChildren();
+  rooms.forEach(r=>{
+    const box=document.createElement('div');
+    box.className='room'+(r.id===sel?' active':'')+(kbPick&&kbPick.room===r.id?' drop-over':'');
+    box.dataset.roomId=r.id;
+    box.onclick=()=>pick(r.id);
+    box.innerHTML=`<strong>${r.name}</strong><div class="muted">${r.temp}°C · <span class="badge ${r.on?'ok':'warn'}">${r.on?'運行中':'待機'}</span></div>`;
+    devs.filter(d=>d.room===r.id).forEach(d=>{
+      const chip=document.createElement('div');chip.className='dev-chip';chip.tabIndex=0;chip.dataset.devId=d.id;
+      if(kbPick&&kbPick.id===d.id)chip.classList.add('kb-picked');
+      chip.textContent=d.name;
+      bindPointerDrag(chip,d);
+      chip.onkeydown=e=>{
+        if(e.key===' '||e.key==='Enter'){
+          e.preventDefault();e.stopPropagation();
+          if(!kbPick){kbPick={id:d.id,room:d.room};render();focusDev(d.id);announce('已拿起 '+d.name);}
+          else if(e.key==='Enter'&&kbPick.id===d.id){const tr=kbPick.room;kbPick=null;moveDev(d.id,tr,true);focusDev(d.id);}
+        }else if(e.key==='Escape'&&kbPick){
+          e.preventDefault();const id=kbPick.id;kbPick=null;render();focusDev(id);announce('已取消移動');
+        }else if(kbPick&&kbPick.id===d.id&&['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){
+          e.preventDefault();
+          const idx=rooms.findIndex(x=>x.id===kbPick.room);
+          const next=e.key==='ArrowRight'||e.key==='ArrowDown'?Math.min(rooms.length-1,idx+1):Math.max(0,idx-1);
+          kbPick.room=rooms[next].id;render();focusDev(d.id);announce('移到 '+rooms[next].name);
+        }
+      };
+      box.appendChild(chip);
+    });
+    rc.appendChild(box);
+  });
+  const cur=rooms.find(r=>r.id===sel);
+  document.getElementById('side').innerHTML=`<h2>${cur.name}</h2><p>溫度：${cur.temp}°C</p>
+    <button type="button" class="primary" onclick="toggle(${cur.id})">${cur.on?'關閉設備':'啟動設備'}</button>`;
+}
+function focusDev(id){const el=document.querySelector(`.dev-chip[data-dev-id="${id}"]`);if(el)el.focus();}
+function moveDev(id,roomId,dropped){const d=devs.find(x=>x.id===id),rm=rooms.find(r=>r.id===roomId);if(d&&rm){d.room=roomId;saveState();render();announce((dropped?'已放下於 ':'移至 ')+rm.name+'（'+d.name+'）');}}
+function pick(id){sel=id;saveState();render();}
+function toggle(id){const r=rooms.find(x=>x.id===id);r.on=!r.on;saveState();render();announce(r.name+(r.on?' 已啟動':' 已關閉'));}
+document.getElementById('resetBtn').onclick=()=>{try{localStorage.removeItem(LS_KEY);}catch(e){}rooms=initRooms.map(x=>({...x}));devs=initDevs.map(x=>({...x}));sel=1;kbPick=null;render();announce('已重設為初始資料');};
+(function initHoverCards(){
+  let t=null;
+  const closeAll=()=>document.querySelectorAll('.hover-card').forEach(c=>{if(c.matches(':popover-open'))c.hidePopover();});
+  const pos=(btn,card)=>{
+    const r=btn.getBoundingClientRect();
+    card.style.left='0px';card.style.top='0px';
+    if(!card.matches(':popover-open'))card.showPopover();
+    const cr=card.getBoundingClientRect();
+    card.style.left=Math.max(8,Math.min(window.innerWidth-cr.width-8,r.left))+'px';
+    card.style.top=Math.max(8,Math.min(window.innerHeight-cr.height-8,r.bottom+6))+'px';
+  };
+  document.querySelectorAll('.info-btn').forEach(btn=>{
+    const card=document.getElementById(btn.getAttribute('aria-describedby'));
+    if(!card)return;
+    btn.addEventListener('pointerenter',()=>{clearTimeout(t);t=setTimeout(()=>{closeAll();pos(btn,card);},150);});
+    btn.addEventListener('pointerleave',()=>{clearTimeout(t);if(card.matches(':popover-open'))card.hidePopover();});
+    btn.addEventListener('focus',()=>{closeAll();pos(btn,card);});
+    btn.addEventListener('blur',()=>{if(card.matches(':popover-open'))card.hidePopover();});
+    btn.addEventListener('click',e=>{e.preventDefault();if(card.matches(':popover-open'))card.hidePopover();else{closeAll();pos(btn,card);}});
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
+})();
+render();</script>
+</body>
+</html>

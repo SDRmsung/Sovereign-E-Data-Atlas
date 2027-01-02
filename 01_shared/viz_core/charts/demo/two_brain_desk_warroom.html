@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TWO-BRAIN DESK · 雙腦交叉質詢與自動執行 9 合 1 戰情室</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
+<style>
+:root {
+  --bg: #05070b;
+  --surface: #0b0f17;
+  --surface-elev: #111826;
+  --border: #1e293b;
+  --border-strong: #334155;
+  --ink: #f1f5f9;
+  --ink-soft: #cbd5e1;
+  --ink-dim: #94a3b8;
+  --accent-judge: #f97316;
+  --accent-judge-bg: rgba(249, 115, 22, 0.14);
+  --accent-exec: #22c55e;
+  --accent-exec-bg: rgba(34, 197, 94, 0.14);
+  --accent-stop: #ef4444;
+  --accent-stop-bg: rgba(239, 68, 68, 0.14);
+  --accent-sky: #38bdf8;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Microsoft JhengHei", monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.topbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  background: rgba(5, 7, 11, 0.94);
+  border-block-end: 1px solid var(--border);
+  padding: 8px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  flex-wrap: balance;
+  align-items: safe center;
+  justify-content: space-between;
+  gap: 8px;
+  backdrop-filter: blur(8px);
+}
+
+.topbar-nav, .topbar-ctrl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: safe center;
+  gap: 8px;
+}
+
+.btn, .nav-link {
+  display: inline-flex;
+  align-items: safe center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 180ms ease-out, color 180ms ease-out, background-color 180ms ease-out;
+}
+
+.btn:hover, .nav-link:hover {
+  border-color: var(--accent-sky);
+  color: var(--accent-sky);
+}
+
+.btn-primary {
+  border-color: var(--accent-judge);
+  background: var(--accent-judge-bg);
+  color: var(--accent-judge);
+  font-weight: 700;
+}
+
+.shell {
+  max-inline-size: 1280px;
+  margin-inline: auto;
+  padding: 16px 16px 40px;
+  display: grid;
+  gap: 12px;
+}
+
+/* 1. Two-Brain Hero Banner */
+.hero-desk {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.brain-col {
+  display: flex;
+  align-items: safe center;
+  gap: 12px;
+  min-inline-size: 0;
+}
+
+.brain-col.right {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.brain-avatar {
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-content: center;
+  font-size: 22px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.brain-avatar.judge {
+  background: var(--accent-judge);
+  color: #05070b;
+}
+
+.brain-avatar.exec {
+  border-radius: 999px;
+  background: var(--ink);
+  color: #05070b;
+}
+
+.brain-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.brain-name.judge { color: var(--accent-judge); }
+.brain-name.exec { color: var(--ink); }
+
+.brain-meta {
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+
+.brain-stat {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.brain-stat.judge { color: var(--accent-judge); }
+.brain-stat.exec { color: var(--accent-exec); }
+
+.hero-center {
+  text-align: center;
+}
+
+.hero-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink-dim);
+}
+
+.hero-equity {
+  margin: 4px 0;
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-delta {
+  display: inline-flex;
+  align-items: safe center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--accent-exec);
+  font-weight: 700;
+}
+
+.mult-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-exec-bg);
+  border: 1px solid var(--accent-exec);
+  font-size: 12px;
+}
+
+/* 2. 5-KPI Strip */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.kpi-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+}
+
+.kpi-lbl {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-dim);
+}
+
+.kpi-val {
+  margin-block-start: 4px;
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-val.kill { color: var(--accent-stop); }
+.kpi-val.exec { color: var(--accent-exec); }
+.kpi-val.saved { color: var(--accent-judge); }
+
+/* Shared Panel Skeleton (No cards-in-cards) */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
+@supports not (content-visibility: auto) {
+  .panel { contain: layout style paint; }
+}
+
+.panel-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: safe center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-end: 8px;
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--border);
+}
+
+.panel-hd h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.panel-sub {
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+
+.ctrl-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: safe center;
+  gap: 12px;
+  margin-block-top: 8px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.ctrl-strip input[type="range"] {
+  flex: 1 1 180px;
+  accent-color: var(--accent-exec);
+}
+
+/* Mid Grid: Debate + Equity */
+.mid-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 12px;
+}
+
+/* Bottom Grid: Verdict Table + Right Stack (Scatter + Live Rulebook Patch) */
+.bot-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 12px;
+}
+
+.right-stack {
+  display: grid;
+  gap: 12px;
+}
+
+/* Responsive Semantic Table */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: 360px;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  --label-2: "MCAP";
+  --label-3: "PRICE";
+  --label-4: "AGE";
+  --label-5: "VERDICT";
+}
+
+thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--surface-elev);
+}
+
+th, td {
+  padding: 8px 8px;
+  text-align: left;
+  border-block-end: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+thead th {
+  color: var(--ink-dim);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--surface);
+  z-index: 1;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+tbody tr:hover th, tbody tr:hover td {
+  background: var(--surface-elev);
+}
+
+.tok-rule {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-dim);
+}
+
+.v-pill {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-inline-end: 6px;
+}
+
+.v-pill.win { background: var(--accent-exec-bg); color: var(--accent-exec); border: 1px solid var(--accent-exec); }
+.v-pill.stop { background: var(--accent-stop-bg); color: var(--accent-stop); border: 1px solid var(--accent-stop); }
+.v-pill.kill { background: var(--accent-judge-bg); color: var(--accent-judge); border: 1px solid var(--accent-judge); }
+
+.v-amt.win { color: var(--accent-exec); font-weight: 700; }
+.v-amt.stop { color: var(--accent-stop); font-weight: 700; }
+.v-amt.kill { color: var(--accent-judge); font-weight: 700; }
+
+@container (width < 520px) {
+  table, thead, tbody, tr, th, td { display: block; }
+  thead { display: none; }
+  tr { margin-block-end: 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  tbody th { position: sticky; inset-block-start: 0; background: var(--surface-elev); }
+  td:nth-child(2)::before { content: var(--label-2) ": "; color: var(--ink-dim); }
+  td:nth-child(3)::before { content: var(--label-3) ": "; color: var(--ink-dim); }
+  td:nth-child(4)::before { content: var(--label-4) ": "; color: var(--ink-dim); }
+  td:nth-child(5)::before { content: var(--label-5) ": "; color: var(--ink-dim); }
+}
+
+/* Rulebook Live Patch Pre/Code */
+.patch-pre {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: #070a10;
+  border: 1px solid var(--border);
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.diff-del { color: var(--accent-stop); display: block; }
+.diff-add { color: var(--accent-exec); display: block; }
+.diff-ctx { color: var(--ink-dim); display: block; }
+
+/* Native Modal Dialog for Rulebook Audit */
+dialog.audit-modal {
+  max-inline-size: 560px;
+  inline-size: calc(100% - 32px);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+dialog.audit-modal:modal, dialog.audit-modal::backdrop {
+  overscroll-behavior: contain;
+}
+
+dialog.audit-modal::backdrop {
+  background: rgba(5, 7, 11, 0.76);
+}
+
+.modal-hd {
+  display: flex;
+  align-items: safe center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-end: 12px;
+}
+
+.modal-hd h2 { margin: 0; font-size: 15px; }
+
+@media (max-width: 920px) {
+  .hero-desk { grid-template-columns: 1fr; text-align: left; }
+  .brain-col.right { justify-content: flex-start; text-align: left; }
+  .mid-grid, .bot-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <nav class="topbar-nav" aria-label="A23 戰情室導覽">
+    <a class="nav-link" href="../gallery/chart_grid.html#tab=kit">← 回戰情組件型錄 (#83–#85)</a>
+    <a class="nav-link" href="../gallery/ui_search.html">🔍 UI 意圖查詢</a>
+    <span class="panel-sub">A23 // TWO-BRAIN CROSS-EXAMINATION DESK (模擬資料 · 零螢幕跳動單窗整合)</span>
+  </nav>
+  <div class="topbar-ctrl">
+    <button type="button" class="btn" id="btnPlayPause">⏸ 暫停串流</button>
+    <button type="button" class="btn btn-primary" id="btnInspectRule">📜 檢視雙腦門禁契約</button>
+  </div>
+</header>
+
+<main class="shell">
+  <!-- 1. Hero Two-Brain Header -->
+  <section class="hero-desk" aria-label="雙腦主控總覽">
+    <div class="brain-col">
+      <div class="brain-avatar judge" aria-hidden="true">F</div>
+      <div>
+        <div class="brain-name judge">FABLE 5.2</div>
+        <div class="brain-meta">judge · reads 4 feeds</div>
+        <div class="brain-stat judge" id="lblKillRate">64% kill rate</div>
+      </div>
+    </div>
+    <div class="hero-center">
+      <div class="hero-eyebrow">TWO-BRAIN DESK · STARTED $96.20</div>
+      <h1 class="hero-equity" id="lblHeroEq">$5,214.60</h1>
+      <div class="hero-delta">
+        <span id="lblHeroGain">▲ $5,118.40</span>
+        <span class="mult-pill" id="lblHeroMult">54.21x</span>
+      </div>
+    </div>
+    <div class="brain-col right">
+      <div>
+        <div class="brain-name exec">GROK</div>
+        <div class="brain-meta">core + 4 executors</div>
+        <div class="brain-stat exec" id="lblExecStat">32 fills · 0.4s</div>
+      </div>
+      <div class="brain-avatar exec" aria-hidden="true">●</div>
+    </div>
+  </section>
+
+  <!-- 2. 5-KPI Strip -->
+  <section class="kpi-strip" aria-label="核心戰情指標">
+    <div class="kpi-box">
+      <div class="kpi-lbl">THESES</div>
+      <div class="kpi-val" id="kpiTheses">88</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-lbl">KILLED BY JUDGE</div>
+      <div class="kpi-val kill" id="kpiKilled">56</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-lbl">EXECUTED</div>
+      <div class="kpi-val exec" id="kpiExec">32</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-lbl">WIN RATE</div>
+      <div class="kpi-val" id="kpiWin">81%</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-lbl">SAVED BY FABLE</div>
+      <div class="kpi-val saved" id="kpiSaved">$2,258</div>
+    </div>
+  </section>
+
+  <!-- 3. Node Graph + 5-Row Signal Matrix (#83) -->
+  <section class="panel" aria-labelledby="hd-gate">
+    <div class="panel-hd">
+      <h2 id="hd-gate">NODE GRAPH · FEEDS → FABLE 5.2 → GROK → EXECUTORS (#83)</h2>
+      <span class="panel-sub" id="lblGateTick">cross-examination · live</span>
+    </div>
+    <canvas id="cvGate" data-w="1180" data-h="360"></canvas>
+    <div class="ctrl-strip">
+      <label for="rngConviction">風控腦放行門檻 (Conviction Threshold)：<strong id="lblThrVal">0.62</strong></label>
+      <input type="range" id="rngConviction" min="0.35" max="0.85" step="0.01" value="0.62">
+      <span class="panel-sub" id="lblSimImpact">拉高門檻將攔截邊際雜訊、提升避損額</span>
+    </div>
+  </section>
+
+  <!-- 4 & 5. Debate Live Transcript (#85) + Counterfactual Equity (#84) -->
+  <div class="mid-grid">
+    <section class="panel" aria-labelledby="hd-debate">
+      <div class="panel-hd">
+        <h2 id="hd-debate">DEBATE · LIVE TRANSCRIPT &amp; VERDICT (#85)</h2>
+        <span class="panel-sub" id="lblDebateTick">#88</span>
+      </div>
+      <canvas id="cvDebate" data-w="540" data-h="300"></canvas>
+    </section>
+
+    <section class="panel" aria-labelledby="hd-equity">
+      <div class="panel-hd">
+        <h2 id="hd-equity">EQUITY · WITH FABLE VS GROK SOLO (#84)</h2>
+        <span class="panel-sub" id="lblEqGap">gap +$4,879</span>
+      </div>
+      <canvas id="cvEquity" data-w="680" data-h="300"></canvas>
+    </section>
+  </div>
+
+  <!-- 6, 7 & 8. Verdict Ledger Table + Fills Scatter (#9) + Rulebook.md Live Patch (#55) -->
+  <div class="bot-grid">
+    <section class="panel" aria-labelledby="hd-ledger">
+      <div class="panel-hd">
+        <h2 id="hd-ledger">TOKEN VERDICT LEDGER · WIN / STOP / KILLED SAVED</h2>
+        <search>
+          <label for="selVerdict" class="panel-sub">篩選裁決：</label>
+          <select id="selVerdict" class="btn" aria-label="依裁決結果篩選">
+            <option value="ALL">全部 (8)</option>
+            <option value="WIN">WIN 獲利</option>
+            <option value="KILLED">KILLED 攔截避損</option>
+            <option value="STOP">STOP 停損</option>
+          </select>
+        </search>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="hd-ledger" class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">TOKEN</th>
+              <th scope="col">MCAP</th>
+              <th scope="col">PRICE</th>
+              <th scope="col">AGE</th>
+              <th scope="col">VERDICT</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="right-stack">
+      <section class="panel" aria-labelledby="hd-fills">
+        <div class="panel-hd">
+          <h2 id="hd-fills">FILLS · HOLD VS RETURN (32 FILLS)</h2>
+          <span class="panel-sub">綠＝獲利出场 · 紅＝-2% 停損</span>
+        </div>
+        <canvas id="cvFills" data-w="520" data-h="165"></canvas>
+      </section>
+
+      <section class="panel" aria-labelledby="hd-patch">
+        <div class="panel-hd">
+          <h2 id="hd-patch">RULEBOOK.MD · LIVE PATCH</h2>
+          <span class="v-pill win">v1.1 shipped</span>
+        </div>
+        <pre role="region" aria-labelledby="hd-patch" tabindex="0" class="patch-pre"><code><span class="diff-ctx"># Auto-distilled from 56 killed &amp; 6 stop-out cases</span><span class="diff-del">- max pair age: any</span><span class="diff-add">+ max pair age: 7d</span><span class="diff-del">- mcap: any</span><span class="diff-add">+ mcap window: $85K-$3M</span><span class="diff-del">- size: fixed 30%</span><span class="diff-add">+ size: 22-38% by conviction</span></code></pre>
+      </section>
+    </div>
+  </div>
+</main>
+
+<dialog class="audit-modal" id="ruleDialog" closedby="any" aria-labelledby="dlgTitle">
+  <div class="modal-hd">
+    <h2 id="dlgTitle">📜 雙腦交叉質詢（Two-Brain Desk）設計架構對應</h2>
+    <form method="dialog"><button type="submit" class="btn">✕ 關閉</button></form>
+  </div>
+  <p class="panel-sub">消除十幾個瀏覽器分頁切換：將「市場訊號匯流 → 風控腦攔截 → 執行器調度 → 反事實避損帳本 → 規則熱修補」收斂於單一視窗：</p>
+  <ul>
+    <li><strong>#83 QNT 09 雙腦質詢訊號帶</strong>：4 路外部訊號經審判腦 <code>FABLE</code> 交叉檢驗，未達門檻即發動 <code>OBJECT</code> 攔截，並對齊底部 5 列紅綠條碼。</li>
+    <li><strong>#84 QNT 10 護欄對照損益線</strong>：把「有風控腦把關」與「Solo 裸奔基準」並列繪出，並以 <code>×</code> 標記每次成功攔截省下的虧損。</li>
+    <li><strong>#85 QNT 11 雙腦辯證裁決流</strong>：即時呈現進攻提案與風控質詢對話，連動右側 <code>SAVED $</code> 判決帳本。</li>
+  </ul>
+</dialog>
+
+<script src="../a23_charts_tex.js"></script>
+<script src="../a23_charts.js"></script>
+<script src="../a23_charts_desk.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var C = window.A23Charts;
+
+  var LEDGER_ROWS = [
+    { tok: "BIG", rule: "passed all 5 rules", mcap: "$895K", price: "$0.0009432", age: "3d", v: "WIN", amt: "+$1,267", cls: "win" },
+    { tok: "ape hao", rule: "-2% stop hit", mcap: "$90K", price: "$0.00009404", age: "5h", v: "STOP", amt: "-$23", cls: "stop" },
+    { tok: "ape hao #2", rule: "slippage quote 3.4% > cap", mcap: "$90K", price: "$0.00009404", age: "5h", v: "KILLED", amt: "saved $158", cls: "kill" },
+    { tok: "HOLD", rule: "passed all 5 rules", mcap: "$480K", price: "$0.0005102", age: "21h", v: "WIN", amt: "+$367", cls: "win" },
+    { tok: "CHILL", rule: "only 1 of 4 feeds confirm", mcap: "$588K", price: "$0.0005906", age: "4d", v: "KILLED", amt: "saved $153", cls: "kill" },
+    { tok: "pants", rule: "pair age 2h + holder risk", mcap: "$302K", price: "$0.0003063", age: "2h", v: "KILLED", amt: "saved $161", cls: "kill" },
+    { tok: "NOVA", rule: "passed all 5 rules", mcap: "$1.42M", price: "$0.0014200", age: "2d", v: "WIN", amt: "+$618", cls: "win" },
+    { tok: "KIRA", rule: "wallet tracker diverges", mcap: "$124K", price: "$0.0001280", age: "6h", v: "KILLED", amt: "saved $194", cls: "kill" }
+  ];
+
+  function renderLedger(filter) {
+    var rows = LEDGER_ROWS.filter(function (r) { return filter === "ALL" || r.v === filter; });
+    $("ledgerBody").innerHTML = rows.map(function (r) {
+      return "<tr>" +
+        "<th scope='row'>" + r.tok + "<span class='tok-rule'>" + r.rule + "</span></th>" +
+        "<td>" + r.mcap + "</td>" +
+        "<td>" + r.price + "</td>" +
+        "<td>" + r.age + "</td>" +
+        "<td><span class='v-pill " + r.cls + "'>" + r.v + "</span><span class='v-amt " + r.cls + "'>" + r.amt + "</span></td>" +
+        "</tr>";
+    }).join("");
+  }
+  renderLedger("ALL");
+  $("selVerdict").addEventListener("change", function () { renderLedger(this.value); });
+
+  /* Hold vs Return Bubble Scatter (Deterministic 32 fills) */
+  function drawFills() {
+    var cv = $("cvFills"), dpr = window.devicePixelRatio || 1;
+    var w = +cv.dataset.w || 520, h = +cv.dataset.h || 165;
+    cv.width = w * dpr; cv.height = h * dpr;
+    var c = cv.getContext("2d");
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.fillStyle = "#080b12"; c.fillRect(0, 0, w, h);
+
+    var padL = 42, padR = 16, padT = 14, padB = 22;
+    var pw = w - padL - padR, ph = h - padT - padB;
+    var zeroY = padT + ph * 0.76;
+
+    c.strokeStyle = "#1e293b"; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(padL, zeroY); c.lineTo(padL + pw, zeroY); c.stroke();
+    c.font = "10px ui-monospace, monospace";
+    c.fillStyle = "#94a3b8";
+    c.fillText("+160%", 6, padT + 8);
+    c.fillText("0%", 18, zeroY + 3);
+    c.fillText("38m hold →", padL + pw - 62, h - 6);
+
+    for (var i = 0; i < 32; i++) {
+      var s1 = ((i + 1) * 2654435761) >>> 0;
+      var u = ((s1 % 997) / 997);
+      var v = (((s1 * 7) % 991) / 991);
+      var isStop = i % 5 === 0;
+      var x = padL + 8 + u * (pw - 16);
+      var y = isStop ? (zeroY + 8 + (v * 10)) : (zeroY - 8 - Math.pow(v, 1.35) * (zeroY - padT - 12));
+      var r = isStop ? 3.2 : (3.2 + (1 - u) * 4.5);
+      c.fillStyle = isStop ? "rgba(239, 68, 68, 0.85)" : "rgba(34, 197, 94, 0.82)";
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+    }
+  }
+  drawFills();
+
+  /* Mount Live Controllers (#83, #84, #85) */
+  var curThr = 0.62;
+  var ctlGate = C.twoBrainGate($("cvGate"), {}, {
+    fps: 1.4,
+    threshold: curThr,
+    onTick: function (_t, _n, lbl) { if (lbl) $("lblGateTick").textContent = lbl; }
+  });
+  var ctlEquity = C.guardrailEquity($("cvEquity"), {}, {
+    fps: 1.4,
+    onTick: function (_t, _n, lbl) { if (lbl) $("lblEqGap").textContent = lbl; }
+  });
+  var ctlDebate = C.debateVerdict($("cvDebate"), {}, {
+    fps: 1.2,
+    onTick: function (_t, _n, lbl) { if (lbl) $("lblDebateTick").textContent = lbl; }
+  });
+
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var playing = !reduceMotion;
+  if (playing) {
+    ctlGate.play(); ctlEquity.play(); ctlDebate.play();
+  } else {
+    $("btnPlayPause").textContent = "▶ 播放串流";
+  }
+
+  $("btnPlayPause").addEventListener("click", function () {
+    playing = !playing;
+    if (playing) {
+      ctlGate.play(); ctlEquity.play(); ctlDebate.play();
+      this.textContent = "⏸ 暫停串流";
+    } else {
+      ctlGate.pause(); ctlEquity.pause(); ctlDebate.pause();
+      this.textContent = "▶ 播放串流";
+    }
+  });
+
+  /* Conviction Threshold Interactive What-If */
+  $("rngConviction").addEventListener("input", function () {
+    curThr = parseFloat(this.value);
+    $("lblThrVal").textContent = curThr.toFixed(2);
+    var cases = C.DESK_CASES || [];
+    var killed = 0, exec = 0, saved = 1420;
+    for (var i = 0; i < cases.length; i++) {
+      if (cases[i].pos >= 3 && cases[i].conv >= curThr) exec++;
+      else { killed++; saved += (cases[i].saved || 42); }
+    }
+    var total = Math.max(1, killed + exec) + 36;
+    var kAdj = killed + 24;
+    var eAdj = total - kAdj;
+    var kRate = Math.round((kAdj / total) * 100);
+    $("lblKillRate").textContent = kRate + "% kill rate";
+    $("kpiTheses").textContent = String(total);
+    $("kpiKilled").textContent = String(kAdj);
+    $("kpiExec").textContent = String(eAdj);
+    $("kpiSaved").textContent = "$" + saved.toLocaleString();
+    $("lblExecStat").textContent = eAdj + " fills · 0.4s";
+
+    var curT = ctlGate.t;
+    ctlGate.pause();
+    ctlGate = C.twoBrainGate($("cvGate"), {}, {
+      fps: 1.4,
+      threshold: curThr,
+      onTick: function (_t, _n, lbl) { if (lbl) $("lblGateTick").textContent = lbl; }
+    });
+    ctlGate.seek(curT);
+    if (playing) ctlGate.play();
+  });
+
+  /* Native Dialog Modal */
+  var dlg = $("ruleDialog");
+  $("btnInspectRule").addEventListener("click", function () {
+    if (dlg && typeof dlg.showModal === "function") dlg.showModal();
+  });
+})();
+</script>
+<script src="../instrument_theme.js"></script>
+</body>
+</html>

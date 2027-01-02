@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>收銀與會員（美容院）</title>
+<style>
+:root {
+  --bg: #0f1419; --surface: #161d26; --surface-2: #1e2733; --border: #2a3544;
+  --text: #e6edf3; --muted: #8b949e; --accent: #38bdf8; --accent-2: #10b981;
+  --warn: #f59e0b; --danger: #ef4444;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+  --z-base: 1; --z-sticky: 10; --z-modal: 50; --z-toast: 60;
+}
+html[data-theme='light'] {
+  --bg: #f6f8fa; --surface: #ffffff; --surface-2: #eef2f6; --border: #d0d7de;
+  --text: #1f2328; --muted: #59636e; --accent: #0969da; --accent-2: #1a7f37;
+  --warn: #9a6700; --danger: #cf222e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-3); padding: var(--space-3) var(--space-4);
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: var(--z-sticky);
+}
+.topbar h1 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: var(--space-2); }
+.badge {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: 4px var(--space-2); border-radius: 999px; font-size: 12px;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+}
+.badge.ok { color: var(--accent-2); border-color: var(--accent-2); }
+.badge.warn { color: var(--warn); border-color: var(--warn); }
+.badge.danger { color: var(--danger); border-color: var(--danger); }
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button, select, input {
+  font: inherit; color: var(--text); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 8px; padding: 4px var(--space-3);
+}
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.main { padding: var(--space-4); max-width: 1440px; margin: 0 auto; }
+.kpi-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--space-3); margin-bottom: var(--space-4);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: var(--space-3);
+}
+.kpi-val { font-size: 22px; font-weight: 700; margin-top: var(--space-1); }
+.muted { color: var(--muted); font-size: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+.bc{margin-bottom:var(--space-3);font-size:12px;color:var(--muted);}
+.bc ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.bc li+li::before{content:"›";margin-right:8px;color:var(--muted);}
+.bc a{color:var(--accent);text-decoration:none;}
+.bc a:hover{text-decoration:underline;}
+.info-btn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border-radius:999px;font-size:12px;line-height:1;background:var(--surface-2);color:var(--muted);border:1px solid var(--border);vertical-align:middle;}
+.info-btn:hover,.info-btn:focus-visible{color:var(--accent);border-color:var(--accent);}
+.hover-card{margin:0;position:fixed;z-index:var(--z-modal);max-width:260px;padding:var(--space-2) var(--space-3);border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12px;line-height:1.5;}
+</style>
+<style id="publish-a23">a[href="#vault-only"]{display:none!important}#islandNav:not(:has(a:not([href="#vault-only"]))),#islandNav .isn-row1:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd-sep:not(:has(~ a:not([href="#vault-only"]))){display:none!important}</style>
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>收銀與會員（美容院） <span class="badge">SimReady 服務業</span></h1>
+  </div>
+  <div class="controls">
+    <button id="resetBtn" type="button">重設</button>
+    <button id="themeBtn" type="button" aria-label="切換深淺色">深淺色</button>
+  </div>
+</header>
+<main class="main">
+<nav aria-label="麵包屑" class="bc"><ol><li><a href="#vault-only">主權島</a></li><li><a href="../../../../../../../index.html">A23 資料圖譜</a></li><li><a href="../gallery/chart_grid.html#tab=full">完整頁面</a></li><li aria-current="page">收銀與會員（美容院）</li></ol></nav>
+<div style="display:flex;gap:var(--space-2);align-items:center;margin-bottom:var(--space-3);flex-wrap:wrap;">
+  <span class="muted">說明：</span>
+  <button type="button" class="info-btn" aria-label="說明：會員折扣" aria-describedby="hc-vip" popovertarget="hc-vip">ⓘ</button>
+  <button type="button" class="info-btn" aria-label="說明：錢櫃結帳" aria-describedby="hc-pay" popovertarget="hc-pay">ⓘ</button>
+  <button type="button" class="info-btn" aria-label="說明：小計" aria-describedby="hc-sub" popovertarget="hc-sub">ⓘ</button>
+</div>
+<div id="hc-vip" role="tooltip" popover="manual" class="hover-card">勾選「會員 9 折」後，結帳總金額會即時套用九折優惠。</div>
+<div id="hc-pay" role="tooltip" popover="manual" class="hover-card">點擊「錢櫃結帳」會完成收款並清空目前購物車項目。</div>
+<div id="hc-sub" role="tooltip" popover="manual" class="hover-card">點選左側服務項目加入清單，右側自動累計小計與應收總額。</div>
+<section style="display:grid;grid-template-columns:2fr 1fr;gap:var(--space-4);">
+  <div class="card" id="menu" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:var(--space-2);"></div>
+  <aside class="card"><h2>結帳單</h2><label><input id="vip" type="checkbox"> 會員 9 折</label><ul id="cart"></ul><div id="total" class="kpi-val">NT$ 0</div><button id="payBtn" class="primary" type="button" style="margin-top:8px;">錢櫃結帳</button></aside>
+</section>
+</main>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script>
+const themeBtn = document.getElementById('themeBtn');
+const live = document.getElementById('live');
+function announce(msg) { if (live) live.textContent = msg; }
+if (themeBtn) {
+  themeBtn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', cur);
+    announce('已切換為' + (cur === 'light' ? '淺色' : '深色') + '模式');
+  });
+}
+
+const LS_KEY='a23_biz_biz_pos_members';
+const svc=[{name:'基礎護膚',price:1200},{name:'深層保濕',price:1800},{name:'肩頸舒壓',price:900}];
+let cart=[];
+try{const raw=localStorage.getItem(LS_KEY);if(raw){const p=JSON.parse(raw);if(Array.isArray(p.cart))cart=p.cart;if(p.vip!=null)document.getElementById('vip').checked=!!p.vip;}}catch(e){}
+function saveState(){try{localStorage.setItem(LS_KEY,JSON.stringify({cart,vip:document.getElementById('vip').checked}));}catch(e){}}
+function add(i){cart.push(svc[i]);saveState();render();}
+function render(){
+  document.getElementById('menu').innerHTML=svc.map((s,i)=>`<button type="button" onclick="add(${i})"><strong>${s.name}</strong><div class="muted">NT$ ${s.price}</div></button>`).join('');
+  const disc=document.getElementById('vip').checked?0.9:1;
+  const sum=Math.round(cart.reduce((a,b)=>a+b.price,0)*disc);
+  document.getElementById('cart').innerHTML=cart.map(c=>`<li>${c.name} · $${c.price}</li>`).join('');
+  document.getElementById('total').textContent='NT$ '+sum.toLocaleString();
+}
+document.getElementById('vip').onchange=()=>{saveState();render();};
+document.getElementById('payBtn').onclick=()=>{cart=[];saveState();render();announce('已完成錢櫃結帳');};
+document.getElementById('resetBtn').onclick=()=>{try{localStorage.removeItem(LS_KEY);}catch(e){}cart=[];document.getElementById('vip').checked=false;render();announce('已重設為初始資料');};
+(function initHoverCards(){
+  let t=null;
+  const closeAll=()=>document.querySelectorAll('.hover-card').forEach(c=>{if(c.matches(':popover-open'))c.hidePopover();});
+  const pos=(btn,card)=>{
+    const r=btn.getBoundingClientRect();
+    card.style.left='0px';card.style.top='0px';
+    if(!card.matches(':popover-open'))card.showPopover();
+    const cr=card.getBoundingClientRect();
+    card.style.left=Math.max(8,Math.min(window.innerWidth-cr.width-8,r.left))+'px';
+    card.style.top=Math.max(8,Math.min(window.innerHeight-cr.height-8,r.bottom+6))+'px';
+  };
+  document.querySelectorAll('.info-btn').forEach(btn=>{
+    const card=document.getElementById(btn.getAttribute('aria-describedby'));
+    if(!card)return;
+    btn.addEventListener('pointerenter',()=>{clearTimeout(t);t=setTimeout(()=>{closeAll();pos(btn,card);},150);});
+    btn.addEventListener('pointerleave',()=>{clearTimeout(t);if(card.matches(':popover-open'))card.hidePopover();});
+    btn.addEventListener('focus',()=>{closeAll();pos(btn,card);});
+    btn.addEventListener('blur',()=>{if(card.matches(':popover-open'))card.hidePopover();});
+    btn.addEventListener('click',e=>{e.preventDefault();if(card.matches(':popover-open'))card.hidePopover();else{closeAll();pos(btn,card);}});
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
+})();
+render();</script>
+</body>
+</html>

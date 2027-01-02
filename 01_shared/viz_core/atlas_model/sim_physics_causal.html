@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>用法 2｜physics.usda 蒸餾物理設定檔 × 異常因果模擬（AtlasModel IPO 2×2）</title>
+<style>
+:root {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  --bg: #f4f6f8; --panel: #ffffff; --ink: #1b2430; --muted: #4b5666; --line: #d5dbe3;
+  --ok: #0b7a55; --warn: #8a5a00; --alert: #b3173a; --none: #526070;
+  --track: #e6eaf0; --accent: #0f5f58; --accent-soft: #e6f4f1;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.5 system-ui, "Noto Sans TC", sans-serif;
+  accent-color: var(--accent);
+}
+main { max-width: 1280px; margin: 0 auto; padding: var(--space-5) var(--space-4); }
+.page-hdr { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.page-hdr-main { min-width: 0; flex: 1 1 320px; }
+h1 { font-size: 20px; margin: 0 0 var(--space-1); }
+.lead { margin: 0 0 var(--space-2); color: var(--muted); overflow-wrap: anywhere; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.meta-chip {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1) var(--space-2); border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--line);
+  font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.meta-chip strong { color: var(--ink); font-weight: 600; }
+.back-btn {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1) var(--space-3); border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--line);
+  color: var(--accent); text-decoration: none; font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.back-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.back-btn:focus-visible, .preset-btn:focus-visible, .motion-btn:focus-visible, select:focus-visible, input[type=range]:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.board { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: var(--space-4); }
+.ipo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+@media (min-width: 1024px) {
+  .ipo { grid-template-columns: 288px minmax(0, 1fr); }
+  .ipo-input { position: sticky; top: var(--space-4); }
+}
+.ipo-input, .ipo-output { min-width: 0; }
+.ipo-tag { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; margin: 0 0 var(--space-3); }
+.asset-field { margin-bottom: var(--space-3); }
+.asset-field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: var(--space-1); }
+.asset-select {
+  width: 100%; padding: var(--space-2); border-radius: 6px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600;
+}
+.presets { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+.preset-btn, .motion-btn {
+  padding: var(--space-1) var(--space-2); border-radius: 6px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.preset-btn:hover, .motion-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.preset-btn[aria-pressed="true"], .motion-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--panel); }
+.controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-bottom: var(--space-4); }
+.controls label { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
+.controls .hint { display: block; font-size: 12px; color: var(--muted); margin-top: var(--space-1); }
+.controls input[type=range] {
+  width: 100%; margin: var(--space-1) 0 0; cursor: pointer;
+  --slider-track-size: 8px; --slider-thumb-size: 16px; --slider-track-color: var(--track);
+  --slider-fill-color: var(--accent); --slider-progress: 50%;
+}
+@supports not (accent-color: auto) {
+  .controls input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; }
+  .controls input[type=range]::-webkit-slider-runnable-track {
+    width: 100%; height: var(--slider-track-size); border-radius: 4px;
+    background: linear-gradient(to right, var(--slider-fill-color) var(--slider-progress), var(--slider-track-color) var(--slider-progress));
+  }
+  .controls input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; height: var(--slider-thumb-size); width: var(--slider-thumb-size);
+    border-radius: 50%; background: var(--slider-fill-color); margin-top: -4px;
+  }
+}
+.proc-box { border-top: 1px solid var(--line); padding-top: var(--space-3); margin-top: var(--space-3); }
+.proc-box h2 { font-size: 13px; margin: 0 0 var(--space-2); color: var(--ink); }
+.proc-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-1); font-size: 12px; }
+.kin-box {
+  margin-top: var(--space-3); padding: var(--space-2) var(--space-3);
+  border-radius: 6px; background: var(--bg); border: 1px solid var(--line);
+  font-size: 12px; font-variant-numeric: tabular-nums; display: grid; gap: var(--space-1);
+}
+.views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: var(--space-4); }
+.view { min-width: 0; }
+.view-hdr { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
+.view h2 { font-size: 14px; margin: 0 0 var(--space-2); }
+.view-hdr h2 { margin: 0; }
+.row { display: grid; grid-template-columns: minmax(0, 108px) 1fr auto; gap: var(--space-2); align-items: center; margin-bottom: var(--space-2); font-size: 12px; }
+.track { background: var(--track); height: 12px; border-radius: 4px; overflow: hidden; }
+.fill { height: 100%; }
+.st-ok { color: var(--ok); } .st-warn { color: var(--warn); } .st-alert { color: var(--alert); } .st-none { color: var(--none); }
+.bg-ok { background: var(--ok); } .bg-warn { background: var(--warn); } .bg-alert { background: var(--alert); } .bg-none { background: var(--none); }
+svg, canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; background: var(--bg); border-radius: 4px; border: 1px solid var(--line); }
+.stage-wrap { position: relative; }
+.hud-overlay { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; border: 0; pointer-events: none; }
+.legend { list-style: none; padding: 0; margin: var(--space-3) 0 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; display: grid; gap: var(--space-1); }
+.note { margin: var(--space-4) 0 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) { .fill { transition: width 250ms ease; } }
+</style>
+<style id="publish-a23">a[href="#vault-only"]{display:none!important}#islandNav:not(:has(a:not([href="#vault-only"]))),#islandNav .isn-row1:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd-sep:not(:has(~ a:not([href="#vault-only"]))){display:none!important}</style>
+</head>
+<body>
+<main>
+  <header class="page-hdr">
+    <div class="page-hdr-main">
+      <h1>用法 2｜physics.usda 蒸餾物理設定檔 × 異常因果模擬</h1>
+      <p class="lead">將 NVIDIA SimReady 實抽資產（只抓 <code>.usd*</code> 跳過貼圖）蒸餾為 &lt;5 KB JSON，透過統一風險口徑之閉式運動學／熱力學模型，以單一 AtlasModel 同步驅動 2×2 四視圖與 3D 物理動畫。</p>
+      <div class="meta-bar" aria-label="資產與本體論中繼資料">
+        <span class="meta-chip">Asset: <strong id="chipAsset">conveyor_belt_a02</strong></span>
+        <span class="meta-chip">Wikidata: <strong id="chipQcode">Q17097276</strong></span>
+        <span class="meta-chip">physics.usda → JSON: <strong id="chipKb">0.42 KB</strong></span>
+        <span class="meta-chip">實體節點: <strong id="chipJoints">29 parts / 28 joints</strong></span>
+      </div>
+    </div>
+    <a class="back-btn" href="#vault-only">← 返回 S7 SimReady 矩陣</a>
+  </header>
+
+  <section class="board" aria-label="physics.usda 異常因果模擬">
+    <div class="ipo">
+      <aside class="ipo-input" aria-label="物理輸入與中介層門檻判定">
+        <p class="ipo-tag">INPUT ＋ 閉式物理判定</p>
+        <div class="asset-field">
+          <label for="sAsset">SimReady 蒸餾設備（USD 實抽）</label>
+          <select id="sAsset" class="asset-select">
+            <option value="conveyor_belt_a02">滾筒輸送機（conveyor_belt_a02 · Q17097276）</option>
+            <option value="barrier_gate_safetyDock_a02">月台安全閘門（barrier_gate_a02 · Q2252307）</option>
+            <option value="warehouse_VentilationFan_wallMounted_a01">牆掛排風機（VentilationFan_a01 · Q322418）</option>
+            <option value="warehouse_EF_electricPanel_a01">工業配電盤（electricPanel_a01 · Q239001）</option>
+            <option value="hvac_vent_system_a01">HVAC 冷卻風道（hvac_vent_a01 · Q584049）</option>
+          </select>
+        </div>
+        <div class="presets" role="group" aria-label="快速工況劇本與 LOTO 掛鎖">
+          <button type="button" class="preset-btn" data-preset="clean" aria-pressed="false">清潔正常</button>
+          <button type="button" class="preset-btn" data-preset="warn" aria-pressed="false">輕微異常</button>
+          <button type="button" class="preset-btn" data-preset="oiled" aria-pressed="false">嚴重故障</button>
+          <button type="button" class="motion-btn" id="btnLoto" aria-pressed="false">🔒 LOTO 掛鎖維修</button>
+        </div>
+        <div class="controls">
+          <div>
+            <label for="sP1"><span id="lP1">皮帶摩擦係數 μ</span>：<output id="oP1" for="sP1"></output></label>
+            <input id="sP1" type="range" min="0.05" max="0.55" step="0.01" value="0.20">
+            <span class="hint" id="hP1">需求門檻 μ_req = 0.25｜≤0.24 警告 / ≤0.15 告警</span>
+          </div>
+          <div>
+            <label for="sP2"><span id="lP2">馬達轉速 (RPM)</span>：<output id="oP2" for="sP2"></output></label>
+            <input id="sP2" type="range" min="40" max="200" step="5" value="135">
+            <span class="hint" id="hP2">額定 120 RPM｜≥155 警告 / ≥180 告警</span>
+          </div>
+          <div>
+            <label for="sP3"><span id="lP3">異常持續時長 Δt (s)</span>：<output id="oP3" for="sP3"></output></label>
+            <input id="sP3" type="range" min="5" max="60" step="1" value="15">
+            <span class="hint" id="hP3">紙箱間距 0.60 m｜計數落差 ≥2 警告 / ≥5 告警</span>
+          </div>
+        </div>
+        <div class="proc-box">
+          <h2>中介層即時因果判定（Process）</h2>
+          <ul class="proc-list" id="procSummary" role="list" aria-live="polite"></ul>
+          <div class="kin-box" id="kinReadout" aria-live="polite"></div>
+        </div>
+      </aside>
+
+      <div class="ipo-output">
+        <p class="ipo-tag">OUTPUT（2×2 平行轉接 · 同源 AtlasModel）</p>
+        <div class="views">
+          <div class="view">
+            <h2>① 2D 因果指標（toChartSeries）</h2>
+            <div id="chart"></div>
+          </div>
+          <div class="view">
+            <h2>② 物理因果傳導鏈（toStations）</h2>
+            <svg id="causalMap" viewBox="0 0 360 240" role="img" aria-label="驅動源至三色燈之異常因果傳導拓撲"></svg>
+          </div>
+          <div class="view">
+            <div class="view-hdr">
+              <h2>③ 3D 工站著色與物理動畫（toSceneBindings）</h2>
+              <button type="button" class="motion-btn" id="btnMotion">暫停動畫</button>
+            </div>
+            <canvas id="scene3d" width="360" height="270" aria-label="SimReady 設備 3D 零件狀態與即時運動"></canvas>
+            <ul class="legend" id="partList" role="list"></ul>
+          </div>
+          <div class="view">
+            <h2>④ SLP 工站微觀平面與 LOTO 隔離圖（toChoropleth）</h2>
+            <div class="stage-wrap">
+              <canvas id="zoneMap" width="360" height="270" role="img" aria-label="20m×12m 廠房工站五分區風險與 LOTO 斷電隔離平面圖"></canvas>
+              <svg id="planOverlay" class="hud-overlay" viewBox="0 0 360 270" aria-hidden="true"></svg>
+            </div>
+            <ul class="legend" id="zoneList" role="list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="legend" id="legend">狀態三重編碼：● 正常　▲ 警告　■ 告警　○ 無門檻（形狀＋顏色＋文字）；全頁風險指數統一由各物理指標門檻正規化（&lt;45 正常 / 45–74 警告 / ≥75 告警），確保 ①②③④ 狀態 100% 同步。</p>
+  </section>
+  <p class="note">閉式運動學口徑對齊 factory3d/simready/explainer.js（ω = RPM·2π/60，v₀ = ω·r，slip = max(0, 1 − μ/μ_req)，v = v₀·(1 − slip)）。支援決定性 URL 參數 ?asset=conveyor_belt_a02&amp;mu=0.12&amp;rpm=120&amp;dt=33 或 ?preset=warn。</p>
+</main>
+
+<script src="./atlas_model.js"></script>
+<script src="./atlas_geo.js"></script>
+<script src="./bay_floorplan.js"></script>
+<script src="../charts/a23_charts.js"></script>
+<script src="../../../../A06_PWA/factory3d/vendor/three.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var M = window.AtlasModel;
+  var GLYPH = { ok: "● 正常", warn: "▲ 警告", alert: "■ 告警", none: "○ 無門檻" };
+  var RANK = { none: 0, ok: 1, warn: 2, alert: 3 };
+  var DASH = { ok: "", none: "1 6", warn: "10 5", alert: "4 4" };
+  var META_BASE = "../../../../A06_PWA/factory3d/simready/assets/";
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var motionRunning = !reducedMotion;
+  var lotoLocked = false;
+
+  // 統一風險正規化：保證 primary metric 與 risk_idx 處於完全相同門檻級距 (<45 ok, 45..74 warn, >=75 alert)
+  function normRisk(val, warn, alert, higherIsWorse, floorVal) {
+    if (higherIsWorse) {
+      if (val >= alert) return Math.min(100, Math.round(75 + ((val - alert) / Math.max(1e-6, alert * 0.4)) * 25));
+      if (val >= warn) return Math.round(45 + ((val - warn) / Math.max(1e-6, alert - warn)) * 29);
+      var f = floorVal !== undefined ? floorVal : 0;
+      return Math.max(10, Math.round(10 + (Math.max(0, val - f) / Math.max(1e-6, warn - f)) * 34));
+    }
+    if (val <= alert) return Math.min(100, Math.round(75 + ((alert - val) / Math.max(1e-6, alert * 0.6)) * 25));
+    if (val <= warn) return Math.round(45 + ((warn - val) / Math.max(1e-6, warn - alert)) * 29);
+    var top = floorVal !== undefined ? floorVal : warn * 2;
+    return Math.max(10, Math.round(10 + (Math.max(0, top - val) / Math.max(1e-6, top - warn)) * 34));
+  }
+
+  // 4 台真實 SimReady 資產之 <5 KB 蒸餾物理設定檔（載入後會以實檔 .meta.json 覆寫中繼欄位）
+  var ASSETS = {
+    conveyor_belt_a02: {
+      asset_id: "conveyor_belt_a02",
+      wikidata_qcode: "Q17097276",
+      physics_kb: 0.42,
+      mass_kg: 249.33,
+      joints: 28,
+      parts_count: 29,
+      roller_radius_m: 0.04,
+      friction_required: 0.25,
+      carton_pitch_m: 0.60,
+      presetNames: ["清潔正常", "輕微滲油", "嚴重油污"],
+      presets: { clean: [0.45, 120, 15], warn: [0.20, 135, 15], oiled: [0.12, 120, 33] },
+      sliders: [
+        { label: "皮帶摩擦係數 μ", min: 0.05, max: 0.55, step: 0.01, def: 0.20, dec: 2, hint: "需求門檻 μ_req = 0.25｜≤0.24 警告 / ≤0.15 告警" },
+        { label: "馬達轉速 (RPM)", min: 40, max: 200, step: 5, def: 135, dec: 0, hint: "額定 120 RPM｜≥155 警告 / ≥180 告警" },
+        { label: "異常持續時長 Δt (s)", min: 5, max: 60, step: 1, def: 15, dec: 0, hint: "紙箱間距 0.60 m｜計數落差 ≥2 警告 / ≥5 告警" }
+      ],
+      zones: [
+        { key: "zone-1", name: "馬達驅動區", rings: [[[0.00, 0.42], [0.34, 0.42], [0.34, 0.78], [0.00, 0.78], [0.00, 0.42]]] },
+        { key: "zone-2", name: "油污打滑帶", rings: [[[0.36, 0.42], [0.76, 0.42], [0.76, 0.78], [0.36, 0.78], [0.36, 0.42]]] },
+        { key: "zone-3", name: "光電積料口", rings: [[[0.78, 0.42], [1.00, 0.42], [1.00, 0.78], [0.78, 0.78], [0.78, 0.42]]] },
+        { key: "zone-4", name: "維修安全通道", rings: [[[0.00, 0.00], [1.00, 0.00], [1.00, 0.38], [0.00, 0.38], [0.00, 0.00]]] }
+      ],
+      partLabels: { motor: "驅動馬達", roller: "28支滾筒陣列", belt: "輸送帶面", photo_eye: "光電感測器", tower: "三色燈柱" },
+      compute: function (mu, rpm, dt) {
+        var w = rpm * 2 * Math.PI / 60;
+        var v0 = w * this.roller_radius_m;
+        var slip = mu >= this.friction_required ? 0 : Math.min(1, 1 - mu / this.friction_required);
+        var v = v0 * (1 - slip);
+        var exp = Math.floor((v0 * dt) / this.carton_pitch_m);
+        var act = Math.floor((v * dt) / this.carton_pitch_m);
+        var lag = Math.max(0, exp - act);
+        var slipPct = Math.round(slip * 100);
+        var rMotor = normRisk(rpm, 155, 180, true, 40);
+        var rRoller = normRisk(mu, 0.24, 0.15, false, 0.55);
+        var rBelt = normRisk(slipPct, 10, 40, true, 0);
+        var rSensor = normRisk(lag, 2, 5, true, 0);
+        var rTower = Math.max(rMotor, rRoller, rBelt, rSensor);
+        var rMaint = Math.min(100, Math.round(rBelt * 0.65));
+        return {
+          animSpeed0: w, animSpeedEff: w * (1 - slip), slip: slip, slipPct: slipPct,
+          readout: [
+            "滾筒線速 v₀ = " + v0.toFixed(2) + " m/s｜實際帶速 v = " + v.toFixed(2) + " m/s",
+            "打滑率 = " + slipPct + "%｜期望 " + exp + " 箱 vs 實測 " + act + " 箱（落差 " + lag + " 箱）"
+          ],
+          chartKeys: ["slip_pct", "count_lag", "rpm", "risk_idx"],
+          metrics: [
+            { key: "rpm", unit: "RPM", label: "馬達轉速", warn: 155, alert: 180, higher_is_worse: true },
+            { key: "mu", unit: "μ", label: "摩擦係數", warn: 0.24, alert: 0.15, higher_is_worse: false },
+            { key: "slip_pct", unit: "%", label: "皮帶打滑率", warn: 10, alert: 40, higher_is_worse: true },
+            { key: "count_lag", unit: "箱", label: "光電計數落差", warn: 2, alert: 5, higher_is_worse: true },
+            { key: "risk_idx", unit: "分", label: "風險指數", warn: 45, alert: 75, higher_is_worse: true }
+          ],
+          entities: [
+            { id: "c-motor",  kind: "station", name: "① 驅動馬達",   geo: { lon: 1, lat: 2 }, attrs: { road: "causal" }, partId: "motor",     values: { rpm: rpm, risk_idx: rMotor } },
+            { id: "c-roller", kind: "station", name: "② 28支滾筒",   geo: { lon: 2, lat: 1 }, attrs: { road: "causal" }, partId: "roller",    values: { mu: mu, risk_idx: rRoller } },
+            { id: "c-belt",   kind: "station", name: "③ 輸送帶",     geo: { lon: 3, lat: 2 }, attrs: { road: "causal" }, partId: "belt",      values: { slip_pct: slipPct, risk_idx: rBelt } },
+            { id: "c-sensor", kind: "station", name: "④ 光電感測",   geo: { lon: 4, lat: 1 }, attrs: { road: "causal" }, partId: "photo_eye", values: { count_lag: lag, risk_idx: rSensor } },
+            { id: "c-tower",  kind: "station", name: "⑤ 三色燈告警", geo: { lon: 5, lat: 2 }, attrs: { road: "causal" }, partId: "tower",     values: { risk_idx: rTower } }
+          ],
+          zoneRisks: [rMotor, rBelt, rSensor, rMaint]
+        };
+      }
+    },
+    warehouse_VentilationFan_wallMounted_a01: {
+      asset_id: "warehouse_VentilationFan_wallMounted_a01",
+      wikidata_qcode: "Q322418",
+      physics_kb: 0.39,
+      mass_kg: 46.17,
+      joints: 1,
+      parts_count: 2,
+      friction_required: 0.30,
+      presetNames: ["風量正常", "軸承微卡", "葉輪堵轉"],
+      presets: { clean: [0.42, 1450, 20], warn: [0.22, 1650, 30], oiled: [0.10, 1750, 45] },
+      sliders: [
+        { label: "傳動摩擦係數 μ", min: 0.05, max: 0.55, step: 0.01, def: 0.22, dec: 2, hint: "需求門檻 μ_req = 0.30｜≤0.29 警告 / ≤0.16 告警" },
+        { label: "馬達轉速 (RPM)", min: 600, max: 2000, step: 50, def: 1450, dec: 0, hint: "額定 1450 RPM｜≥1600 警告 / ≥1850 告警" },
+        { label: "連續負載時長 Δt (m)", min: 5, max: 60, step: 1, def: 20, dec: 0, hint: "溫升累積 Δt｜軸承溫升 ≥60°C 警告 / ≥78°C 告警" }
+      ],
+      zones: [
+        { key: "zone-1", name: "馬達軸承座", rings: [[[0.00, 0.42], [0.34, 0.42], [0.34, 0.78], [0.00, 0.78], [0.00, 0.42]]] },
+        { key: "zone-2", name: "六葉排風室", rings: [[[0.36, 0.42], [0.76, 0.42], [0.76, 0.78], [0.36, 0.78], [0.36, 0.42]]] },
+        { key: "zone-3", name: "排氣壓降口", rings: [[[0.78, 0.42], [1.00, 0.42], [1.00, 0.78], [0.78, 0.78], [0.78, 0.42]]] },
+        { key: "zone-4", name: "壁掛巡檢區", rings: [[[0.00, 0.00], [1.00, 0.00], [1.00, 0.38], [0.00, 0.38], [0.00, 0.00]]] }
+      ],
+      partLabels: { sm_base_a01_mesh_00: "壁掛鐵框外殼", sm_base_a01_mesh_01: "旋轉葉輪總成", motor: "驅動軸心", tower: "三色燈柱" },
+      compute: function (mu, rpm, dt) {
+        var slip = mu >= this.friction_required ? 0 : Math.min(1, 1 - mu / this.friction_required);
+        var slipPct = Math.round(slip * 100);
+        var cfm0 = Math.round(rpm * 1.45);
+        var cfm = Math.round(cfm0 * (1 - slip));
+        var tempC = Math.round(36 + (rpm - 600) * 0.012 + slip * 35 + dt * 0.18);
+        var rMotor = normRisk(rpm, 1600, 1850, true, 600);
+        var rHousing = normRisk(mu, 0.29, 0.16, false, 0.55);
+        var rImpeller = normRisk(slipPct, 10, 45, true, 0);
+        var rThermal = normRisk(tempC, 60, 78, true, 36);
+        var rTower = Math.max(rMotor, rHousing, rImpeller, rThermal);
+        var rMaint = Math.min(100, Math.round(rImpeller * 0.65));
+        return {
+          animSpeed0: (rpm / 300) * 2.5, animSpeedEff: (rpm / 300) * 2.5 * (1 - slip), slip: slip, slipPct: slipPct,
+          readout: [
+            "理論風量 = " + cfm0 + " CFM｜實效風量 = " + cfm + " CFM",
+            "葉輪打滑衰減 = " + slipPct + "%｜軸承溫度 = " + tempC + " °C"
+          ],
+          chartKeys: ["slip_pct", "temp_c", "rpm", "risk_idx"],
+          metrics: [
+            { key: "rpm", unit: "RPM", label: "風機轉速", warn: 1600, alert: 1850, higher_is_worse: true },
+            { key: "mu", unit: "μ", label: "傳動摩擦", warn: 0.29, alert: 0.16, higher_is_worse: false },
+            { key: "slip_pct", unit: "%", label: "風量衰減率", warn: 10, alert: 45, higher_is_worse: true },
+            { key: "temp_c", unit: "°C", label: "軸承溫度", warn: 60, alert: 78, higher_is_worse: true },
+            { key: "risk_idx", unit: "分", label: "風險指數", warn: 45, alert: 75, higher_is_worse: true }
+          ],
+          entities: [
+            { id: "c-motor",   kind: "station", name: "① 驅動軸心",   geo: { lon: 1, lat: 2 }, attrs: { road: "causal" }, partId: "motor",               values: { rpm: rpm, risk_idx: rMotor } },
+            { id: "c-frame",   kind: "station", name: "② 壁掛鐵框",   geo: { lon: 2, lat: 1 }, attrs: { road: "causal" }, partId: "sm_base_a01_mesh_00", values: { mu: mu, risk_idx: rHousing } },
+            { id: "c-blade",   kind: "station", name: "③ 旋轉葉輪",   geo: { lon: 3, lat: 2 }, attrs: { road: "causal" }, partId: "sm_base_a01_mesh_01", values: { slip_pct: slipPct, risk_idx: rImpeller } },
+            { id: "c-thermal", kind: "station", name: "④ 軸承熱點",   geo: { lon: 4, lat: 1 }, attrs: { road: "causal" }, partId: "sm_base_a01_mesh_00", values: { temp_c: tempC, risk_idx: rThermal } },
+            { id: "c-tower",   kind: "station", name: "⑤ 三色燈告警", geo: { lon: 5, lat: 2 }, attrs: { road: "causal" }, partId: "tower",               values: { risk_idx: rTower } }
+          ],
+          zoneRisks: [rMotor, rImpeller, rThermal, rMaint]
+        };
+      }
+    },
+    warehouse_EF_electricPanel_a01: {
+      asset_id: "warehouse_EF_electricPanel_a01",
+      wikidata_qcode: "Q239001",
+      physics_kb: 0.45,
+      mass_kg: 11.24,
+      joints: 0,
+      parts_count: 4,
+      presetNames: ["負載穩定", "微溫過載", "跳脫危險"],
+      presets: { clean: [0.36, 45, 15], warn: [0.22, 68, 25], oiled: [0.12, 92, 45] },
+      sliders: [
+        { label: "接點導電健康度", min: 0.08, max: 0.45, step: 0.01, def: 0.22, dec: 2, hint: "清潔門檻 0.28｜≤0.27 接點發熱 / ≤0.16 嚴重電弧" },
+        { label: "匯流排負載電流 (A)", min: 20, max: 110, step: 2, def: 68, dec: 0, hint: "額定 60 A｜≥65 A 警告 / ≥85 A 告警" },
+        { label: "連續通電時長 Δt (m)", min: 5, max: 60, step: 1, def: 25, dec: 0, hint: "焦耳熱累積 I²R·Δt｜溫升 ≥58°C 警告 / ≥75°C 告警" }
+      ],
+      zones: [
+        { key: "zone-1", name: "主進線匯流區", rings: [[[0.00, 0.42], [0.34, 0.42], [0.34, 0.78], [0.00, 0.78], [0.00, 0.42]]] },
+        { key: "zone-2", name: "三迴路斷路器", rings: [[[0.36, 0.42], [0.76, 0.42], [0.76, 0.78], [0.36, 0.78], [0.36, 0.42]]] },
+        { key: "zone-3", name: "接地絕緣箱體", rings: [[[0.78, 0.42], [1.00, 0.42], [1.00, 0.78], [0.78, 0.78], [0.78, 0.42]]] },
+        { key: "zone-4", name: "電弧安全間距", rings: [[[0.00, 0.00], [1.00, 0.00], [1.00, 0.38], [0.00, 0.38], [0.00, 0.00]]] }
+      ],
+      partLabels: { part_base_01_mesh_00: "配電盤箱體", part_button_01_mesh_00: "迴路斷路器 B1", part_button_02_mesh_00: "迴路斷路器 B2", part_button_03_mesh_00: "總開關 B3", tower: "三色燈柱" },
+      compute: function (health, amps, dt) {
+        var resistanceMOhm = Math.round(18 / Math.max(0.08, health));
+        var lossPct = Math.min(100, Math.round(Math.max(0, (0.28 - health) / 0.28) * 100));
+        var tempC = Math.round(32 + Math.pow(amps / 60, 2) * 16 * (1 + lossPct / 100) + dt * 0.14);
+        var rAmps = normRisk(amps, 65, 85, true, 20);
+        var rContact = normRisk(health, 0.27, 0.16, false, 0.45);
+        var rHeat = normRisk(tempC, 58, 75, true, 32);
+        var rLoss = normRisk(lossPct, 12, 42, true, 0);
+        var rTower = Math.max(rAmps, rContact, rHeat, rLoss);
+        var rMaint = Math.min(100, Math.round(rHeat * 0.65));
+        return {
+          animSpeed0: 2.0, animSpeedEff: rTower >= 75 ? 0.3 : 2.0, slip: lossPct / 100, slipPct: lossPct,
+          readout: [
+            "接觸阻抗 R = " + resistanceMOhm + " mΩ｜負載電流 = " + amps + " A",
+            "絕緣衰減 = " + lossPct + "%｜匯流排溫升 = " + tempC + " °C"
+          ],
+          chartKeys: ["amps", "temp_c", "loss_pct", "risk_idx"],
+          metrics: [
+            { key: "amps", unit: "A", label: "負載電流", warn: 65, alert: 85, higher_is_worse: true },
+            { key: "health", unit: "idx", label: "接點健康度", warn: 0.27, alert: 0.16, higher_is_worse: false },
+            { key: "loss_pct", unit: "%", label: "接觸損耗率", warn: 12, alert: 42, higher_is_worse: true },
+            { key: "temp_c", unit: "°C", label: "箱體溫升", warn: 58, alert: 75, higher_is_worse: true },
+            { key: "risk_idx", unit: "分", label: "風險指數", warn: 45, alert: 75, higher_is_worse: true }
+          ],
+          entities: [
+            { id: "c-amps",   kind: "station", name: "① 進線電流",   geo: { lon: 1, lat: 2 }, attrs: { road: "causal" }, partId: "part_button_03_mesh_00", values: { amps: amps, risk_idx: rAmps } },
+            { id: "c-health", kind: "station", name: "② 接點阻抗",   geo: { lon: 2, lat: 1 }, attrs: { road: "causal" }, partId: "part_button_01_mesh_00", values: { health: health, risk_idx: rContact } },
+            { id: "c-loss",   kind: "station", name: "③ 斷路器損耗", geo: { lon: 3, lat: 2 }, attrs: { road: "causal" }, partId: "part_button_02_mesh_00", values: { loss_pct: lossPct, risk_idx: rLoss } },
+            { id: "c-temp",   kind: "station", name: "④ 箱體焦耳熱", geo: { lon: 4, lat: 1 }, attrs: { road: "causal" }, partId: "part_base_01_mesh_00",   values: { temp_c: tempC, risk_idx: rHeat } },
+            { id: "c-tower",  kind: "station", name: "⑤ 三色燈跳脫", geo: { lon: 5, lat: 2 }, attrs: { road: "causal" }, partId: "tower",                values: { risk_idx: rTower } }
+          ],
+          zoneRisks: [rAmps, rLoss, rHeat, rMaint]
+        };
+      }
+    },
+    hvac_vent_system_a01: {
+      asset_id: "hvac_vent_system_a01",
+      wikidata_qcode: "Q584049",
+      physics_kb: 0.38,
+      mass_kg: 195.48,
+      joints: 0,
+      parts_count: 1,
+      presetNames: ["冷卻正常", "濾網微堵", "風道過熱"],
+      presets: { clean: [0.42, 1100, 15], warn: [0.22, 1300, 25], oiled: [0.11, 1450, 45] },
+      sliders: [
+        { label: "濾網通透係數", min: 0.08, max: 0.50, step: 0.01, def: 0.22, dec: 2, hint: "額定 ≥0.30｜≤0.28 壓降警告 / ≤0.15 阻塞告警" },
+        { label: "鼓風機轉速 (RPM)", min: 500, max: 1600, step: 50, def: 1300, dec: 0, hint: "額定 1100 RPM｜≥1350 警告 / ≥1500 告警" },
+        { label: "機房累積時長 Δt (m)", min: 5, max: 60, step: 1, def: 25, dec: 0, hint: "靜壓損失 ΔP｜出風溫升 ≥28°C 警告 / ≥36°C 告警" }
+      ],
+      zones: [
+        { key: "zone-1", name: "進風鼓風段", rings: [[[0.00, 0.42], [0.34, 0.42], [0.34, 0.78], [0.00, 0.78], [0.00, 0.42]]] },
+        { key: "zone-2", name: "4.57m 主風道", rings: [[[0.36, 0.42], [0.76, 0.42], [0.76, 0.78], [0.36, 0.78], [0.36, 0.42]]] },
+        { key: "zone-3", name: "機櫃冷卻出風口", rings: [[[0.78, 0.42], [1.00, 0.42], [1.00, 0.78], [0.78, 0.78], [0.78, 0.42]]] },
+        { key: "zone-4", name: "維修安全走道", rings: [[[0.00, 0.00], [1.00, 0.00], [1.00, 0.38], [0.00, 0.38], [0.00, 0.00]]] }
+      ],
+      partLabels: { body_01_mesh_00: "4.57m HVAC 主風道", motor: "鼓風機組", damper: "調節風門閥", tower: "三色燈柱" },
+      compute: function (openIdx, rpm, dt) {
+        var clogPct = openIdx >= 0.30 ? 0 : Math.min(100, Math.round((1 - openIdx / 0.30) * 100));
+        var dpPa = Math.round(45 + clogPct * 2.2 + (rpm - 500) * 0.05);
+        var outTemp = Math.round(19 + (clogPct / 100) * 14 + (rpm > 1350 ? 2 : 0) + dt * 0.10);
+        var rRpm = normRisk(rpm, 1350, 1500, true, 500);
+        var rOpen = normRisk(openIdx, 0.28, 0.15, false, 0.50);
+        var rClog = normRisk(clogPct, 10, 45, true, 0);
+        var rTemp = normRisk(outTemp, 28, 36, true, 19);
+        var rTower = Math.max(rRpm, rOpen, rClog, rTemp);
+        var rMaint = Math.min(100, Math.round(rClog * 0.65));
+        return {
+          animSpeed0: (rpm / 500) * 1.8, animSpeedEff: (rpm / 500) * 1.8 * (1 - clogPct / 120), slip: clogPct / 100, slipPct: clogPct,
+          readout: [
+            "風道靜壓 ΔP = " + dpPa + " Pa｜濾網阻塞衰減 = " + clogPct + "%",
+            "鼓風機 = " + rpm + " RPM｜機櫃出風溫度 = " + outTemp + " °C"
+          ],
+          chartKeys: ["clog_pct", "temp_c", "rpm", "risk_idx"],
+          metrics: [
+            { key: "rpm", unit: "RPM", label: "鼓風轉速", warn: 1350, alert: 1500, higher_is_worse: true },
+            { key: "open_idx", unit: "idx", label: "濾網通透", warn: 0.28, alert: 0.15, higher_is_worse: false },
+            { key: "clog_pct", unit: "%", label: "壓降阻塞率", warn: 10, alert: 45, higher_is_worse: true },
+            { key: "temp_c", unit: "°C", label: "出風溫度", warn: 28, alert: 36, higher_is_worse: true },
+            { key: "risk_idx", unit: "分", label: "風險指數", warn: 45, alert: 75, higher_is_worse: true }
+          ],
+          entities: [
+            { id: "c-motor",  kind: "station", name: "① 鼓風機組",   geo: { lon: 1, lat: 2 }, attrs: { road: "causal" }, partId: "motor",           values: { rpm: rpm, risk_idx: rRpm } },
+            { id: "c-damper", kind: "station", name: "② 濾網閥門",   geo: { lon: 2, lat: 1 }, attrs: { road: "causal" }, partId: "damper",          values: { open_idx: openIdx, risk_idx: rOpen } },
+            { id: "c-duct",   kind: "station", name: "③ 4.57m風道",  geo: { lon: 3, lat: 2 }, attrs: { road: "causal" }, partId: "body_01_mesh_00", values: { clog_pct: clogPct, risk_idx: rClog } },
+            { id: "c-outlet", kind: "station", name: "④ 出風熱測",   geo: { lon: 4, lat: 1 }, attrs: { road: "causal" }, partId: "body_01_mesh_00", values: { temp_c: outTemp, risk_idx: rTemp } },
+            { id: "c-tower",  kind: "station", name: "⑤ 三色燈告警", geo: { lon: 5, lat: 2 }, attrs: { road: "causal" }, partId: "tower",           values: { risk_idx: rTower } }
+          ],
+          zoneRisks: [rRpm, rClog, rTemp, rMaint]
+        };
+      }
+    },
+    barrier_gate_safetyDock_a02: {
+      asset_id: "barrier_gate_safetyDock_a02",
+      wikidata_qcode: "Q2252307",
+      physics_kb: 0.44,
+      mass_kg: 45.91,
+      joints: 2,
+      parts_count: 3,
+      presetNames: ["阻尼正常", "油壓微漏", "閘桿急墜"],
+      presets: { clean: [0.50, 12, 10], warn: [0.24, 22, 18], oiled: [0.11, 35, 30] },
+      sliders: [
+        { label: "液壓阻尼係數", min: 0.08, max: 0.60, step: 0.01, def: 0.24, dec: 2, hint: "額定 ≥0.32｜≤0.30 下落警告 / ≤0.16 急墜告警" },
+        { label: "起降頻率 (次/時)", min: 5, max: 45, step: 1, def: 22, dec: 0, hint: "額定 15 次/時｜≥26 警告 / ≥34 告警" },
+        { label: "月台作業時長 Δt (m)", min: 5, max: 60, step: 1, def: 18, dec: 0, hint: "下墜動能風險｜衝擊力 ≥140 N 警告 / ≥220 N 告警" }
+      ],
+      zones: [
+        { key: "zone-1", name: "液壓樞軸底座", rings: [[[0.00, 0.42], [0.34, 0.42], [0.34, 0.78], [0.00, 0.78], [0.00, 0.42]]] },
+        { key: "zone-2", name: "3.16m 閘門橫桿", rings: [[[0.36, 0.42], [0.76, 0.42], [0.76, 0.78], [0.36, 0.78], [0.36, 0.42]]] },
+        { key: "zone-3", name: "滾輪導軌端點", rings: [[[0.78, 0.42], [1.00, 0.42], [1.00, 0.78], [0.78, 0.78], [0.78, 0.42]]] },
+        { key: "zone-4", name: "月台淨空安全區", rings: [[[0.00, 0.00], [1.00, 0.00], [1.00, 0.38], [0.00, 0.38], [0.00, 0.00]]] }
+      ],
+      partLabels: { sm_stand_a01_mesh_00: "閘門立柱樞軸", sm_barrier_gate_a01_mesh_00: "3.16m 安全橫桿", sm_wheel_a01_mesh_00: "導向支撐輪", tower: "三色燈柱" },
+      compute: function (damp, freq, dt) {
+        var slip = damp >= 0.32 ? 0 : Math.min(1, 1 - damp / 0.32);
+        var dropSpeed = +(0.45 * (1 + slip * 2.4)).toFixed(2);
+        var impactN = Math.round(72 + slip * 185 + freq * 1.1 + dt * 0.4);
+        var rFreq = normRisk(freq, 26, 34, true, 5);
+        var rDamp = normRisk(damp, 0.30, 0.16, false, 0.60);
+        var rBoom = normRisk(Math.round(slip * 100), 12, 45, true, 0);
+        var rImpact = normRisk(impactN, 140, 220, true, 72);
+        var rTower = Math.max(rFreq, rDamp, rBoom, rImpact);
+        var rMaint = Math.min(100, Math.round(rImpact * 0.65));
+        return {
+          animSpeed0: 1.4, animSpeedEff: 1.4 * (1 + slip * 1.8), slip: slip, slipPct: Math.round(slip * 100),
+          readout: [
+            "閘桿下墜角速 = " + dropSpeed + " rad/s｜阻尼衰減 = " + Math.round(slip * 100) + "%",
+            "起降頻率 = " + freq + " 次/時｜端點衝擊力 = " + impactN + " N"
+          ],
+          chartKeys: ["drop_pct", "impact_n", "freq_hr", "risk_idx"],
+          metrics: [
+            { key: "freq_hr", unit: "次/h", label: "起降頻率", warn: 26, alert: 34, higher_is_worse: true },
+            { key: "damp", unit: "c", label: "阻尼係數", warn: 0.30, alert: 0.16, higher_is_worse: false },
+            { key: "drop_pct", unit: "%", label: "阻尼衰減率", warn: 12, alert: 45, higher_is_worse: true },
+            { key: "impact_n", unit: "N", label: "端點衝擊力", warn: 140, alert: 220, higher_is_worse: true },
+            { key: "risk_idx", unit: "分", label: "風險指數", warn: 45, alert: 75, higher_is_worse: true }
+          ],
+          entities: [
+            { id: "c-freq",   kind: "station", name: "① 起降驅動",   geo: { lon: 1, lat: 2 }, attrs: { road: "causal" }, partId: "sm_stand_a01_mesh_00",        values: { freq_hr: freq, risk_idx: rFreq } },
+            { id: "c-damp",   kind: "station", name: "② 液壓阻尼",   geo: { lon: 2, lat: 1 }, attrs: { road: "causal" }, partId: "sm_stand_a01_mesh_00",        values: { damp: damp, risk_idx: rDamp } },
+            { id: "c-boom",   kind: "station", name: "③ 3.16m橫桿",  geo: { lon: 3, lat: 2 }, attrs: { road: "causal" }, partId: "sm_barrier_gate_a01_mesh_00", values: { drop_pct: Math.round(slip * 100), risk_idx: rBoom } },
+            { id: "c-wheel",  kind: "station", name: "④ 端點衝擊",   geo: { lon: 4, lat: 1 }, attrs: { road: "causal" }, partId: "sm_wheel_a01_mesh_00",        values: { impact_n: impactN, risk_idx: rImpact } },
+            { id: "c-tower",  kind: "station", name: "⑤ 三色燈告警", geo: { lon: 5, lat: 2 }, attrs: { road: "causal" }, partId: "tower",                      values: { risk_idx: rTower } }
+          ],
+          zoneRisks: [rDamp, rBoom, rImpact, rMaint]
+        };
+      }
+    }
+  };
+
+  var ZONE_ACTION = { ok: "正常運轉（免介入）", warn: "注意巡檢（排程處置）", alert: "停機管制（LOTO）", none: "未分級" };
+  var currentAssetKey = "conveyor_belt_a02";
+  var liveMetaCache = {};
+
+  function stClass(s) { return "st-" + s; }
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue("--" + v).trim(); }
+  function curAsset() { return ASSETS[currentAssetKey] || ASSETS.conveyor_belt_a02; }
+
+  function renderChart(model, chartKeys) {
+    var box = $("chart"); box.textContent = "";
+    chartKeys.forEach(function (key) {
+      var s = M.toChartSeries(model, key);
+      var d = model.metrics.filter(function (m) { return m.key === key; })[0];
+      if (!s.ids.length || !d) return;
+      var max = Math.max.apply(null, s.values.concat([d.warn || 0, d.alert || 0, 1])) * 1.15;
+      var h = document.createElement("div");
+      h.style.cssText = "font-weight:600;margin:8px 0 4px;font-size:12px";
+      h.textContent = s.label + "（" + s.unit + "）";
+      box.appendChild(h);
+      s.ids.forEach(function (id, i) {
+        var valObj = {}; valObj[key] = s.values[i];
+        var st = M.entityStatus(model, { values: valObj });
+        var pct = Math.min(100, Math.max(4, (s.values[i] / max) * 100));
+        var r = document.createElement("div"); r.className = "row"; r.dataset.entity = id; r.dataset.status = st;
+        r.innerHTML = '<span></span><span class="track"><span class="fill bg-' + st + '" style="display:block;width:' + pct.toFixed(1) + '%"></span></span><span class="' + stClass(st) + '"></span>';
+        r.children[0].textContent = s.labels[i];
+        r.children[2].textContent = s.values[i] + " " + GLYPH[st];
+        box.appendChild(r);
+      });
+    });
+  }
+
+  // 物理因果波前傳導圖（平滑貝茲曲線 ＋ 方向箭頭 ＋ 連鎖故障脈衝粒子）
+  function renderCausalMap(model) {
+    var svg = $("causalMap"), st = M.toStations(model), NS = "http://www.w3.org/2000/svg";
+    svg.textContent = "";
+    svg.style.background = "#0f1623";
+    var COL = { ok: "#34d399", warn: "#fbbf24", alert: "#fb7185", none: "#94a3b8" };
+    function ent(id) { return model.entities.filter(function (e) { return e.id === id; })[0]; }
+    function mk(tag, attrs, text, parent) {
+      var n = document.createElementNS(NS, tag);
+      Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+      if (text) n.textContent = text;
+      (parent || svg).appendChild(n);
+      return n;
+    }
+    var defs = mk("defs", {});
+    var filt = mk("filter", { id: "causalGlow", x: "-40%", y: "-40%", width: "180%", height: "180%" }, null, defs);
+    var blur = mk("feGaussianBlur", { stdDeviation: "2.2", result: "b" }, null, filt);
+    var merge = mk("feMerge", {}, null, filt);
+    mk("feMergeNode", { "in": "b" }, null, merge);
+    mk("feMergeNode", { "in": "SourceGraphic" }, null, merge);
+    Object.keys(COL).forEach(function (k) {
+      var m = mk("marker", { id: "cArr-" + k, viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "5", markerHeight: "5", orient: "auto-start-reverse" }, null, defs);
+      mk("path", { d: "M 0 1.5 L 8.5 5 L 0 8.5 z", fill: COL[k] }, null, m);
+    });
+
+    var chain = st.filter(function (s) { return s.road === "causal"; });
+    var coords = [[52, 78], [116, 160], [180, 78], [244, 160], [308, 78]];
+    for (var i = 0; i + 1 < chain.length; i++) {
+      var s1 = M.entityStatus(model, ent(chain[i].id)), s2 = M.entityStatus(model, ent(chain[i + 1].id));
+      var worst = RANK[s1] >= RANK[s2] ? s1 : s2, a = coords[i], b = coords[i + 1];
+      var col = COL[worst] || COL.none;
+      var cx1 = a[0] + (b[0] - a[0]) * 0.55, cx2 = a[0] + (b[0] - a[0]) * 0.45;
+      var dPath = "M" + a[0] + "," + a[1] + " C" + cx1 + "," + a[1] + " " + cx2 + "," + b[1] + " " + b[0] + "," + b[1];
+      var ln = mk("path", {
+        d: dPath, stroke: col, "stroke-width": worst === "alert" ? 3 : 2.5,
+        "stroke-linecap": "round", fill: "none", opacity: "0.78", "marker-end": "url(#cArr-" + worst + ")"
+      });
+      if (DASH[worst]) ln.setAttribute("stroke-dasharray", DASH[worst]);
+      ln.setAttribute("data-route-status", worst);
+
+      var pCount = worst === "alert" ? 3 : (worst === "warn" ? 2 : 2);
+      var dur = worst === "alert" ? 0.8 : (worst === "warn" ? 1.25 : 2.0);
+      for (var pi = 0; pi < pCount; pi++) {
+        var dot = mk("circle", { r: worst === "ok" ? 3.0 : 3.6, fill: col, filter: "url(#causalGlow)" });
+        var am = mk("animateMotion", {
+          dur: dur + "s", repeatCount: "indefinite",
+          begin: (-dur * (pi / pCount + i * 0.14)).toFixed(2) + "s", path: dPath
+        }, null, dot);
+        void am;
+      }
+    }
+    chain.forEach(function (s, idx) {
+      var status = M.entityStatus(model, ent(s.id)), p = coords[idx] || [52 + idx * 64, 120], col = COL[status] || COL.none, n;
+      if (status === "warn" || status === "alert") {
+        var ring = mk("circle", { cx: p[0], cy: p[1], r: 10, fill: "none", stroke: col, "stroke-width": 1.6, opacity: "0.65" });
+        mk("animate", { attributeName: "r", from: "10", to: status === "alert" ? "24" : "20", dur: status === "alert" ? "1.3s" : "1.8s", repeatCount: "indefinite" }, null, ring);
+        mk("animate", { attributeName: "opacity", from: "0.65", to: "0", dur: status === "alert" ? "1.3s" : "1.8s", repeatCount: "indefinite" }, null, ring);
+      }
+      if (status === "alert") n = mk("rect", { x: p[0] - 8, y: p[1] - 8, width: 16, height: 16, rx: 2, fill: col, filter: "url(#causalGlow)" });
+      else if (status === "warn") n = mk("polygon", { points: [p[0], p[1] - 10, p[0] + 10, p[1] + 8, p[0] - 10, p[1] + 8].join(","), fill: col, filter: "url(#causalGlow)" });
+      else if (status === "none") n = mk("circle", { cx: p[0], cy: p[1], r: 8, fill: "#0f1623", stroke: col, "stroke-width": 2.4 });
+      else n = mk("circle", { cx: p[0], cy: p[1], r: 8, fill: col, filter: "url(#causalGlow)" });
+      n.setAttribute("data-entity", s.id); n.setAttribute("data-status", status);
+      var isTop = idx % 2 === 0;
+      var anchor = idx === 0 ? "start" : (idx === chain.length - 1 ? "end" : "middle");
+      var lx = idx === 0 ? 18 : (idx === chain.length - 1 ? 342 : p[0]);
+      var ly = isTop ? 32 : 194;
+      mk("text", { x: lx, y: ly, "font-size": 12, "font-weight": 600, fill: "#e6edf3", "text-anchor": anchor }, s.name);
+      mk("text", { x: lx, y: ly + 15, "font-size": 11, fill: col, "text-anchor": anchor }, GLYPH[status]);
+    });
+    if (!motionRunning && svg.pauseAnimations) svg.pauseAnimations();
+  }
+
+  // ---- 3D (Three.js r128) 多設備幾何切換與實體物理動畫
+  var renderer, scene, camera, rootGroup, partGroups = {}, towerLamps = {};
+  var animActors = { rollers: [], cartons: [], fanBlades: null, flowDots: [], breakerButtons: [], damper: null };
+  var animState = { t: 0, beltDist: 0, rollerAng: 0, speed0: 1, speedEff: 1, slip: 0, isAlert: false };
+
+  function init3d() {
+    var cv = $("scene3d");
+    renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(360, 270, false);
+    scene = new THREE.Scene(); scene.background = new THREE.Color(0xf4f6f8);
+    camera = new THREE.PerspectiveCamera(44, 360 / 270, 0.1, 50);
+    camera.position.set(2.4, 2.7, 4.8); camera.lookAt(0.15, 0.55, 0);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.9));
+    var sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(3, 5, 2); scene.add(sun);
+    rootGroup = new THREE.Group();
+    scene.add(rootGroup);
+  }
+
+  function addPart(partId, geo, x, y, z, rx, rz, fixedColor) {
+    var mat = new THREE.MeshStandardMaterial({ color: fixedColor || 0x94a3b8, roughness: 0.55, metalness: 0.15 });
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    if (rx) m.rotation.x = rx;
+    if (rz) m.rotation.z = rz;
+    if (partId) {
+      m.userData.partId = partId;
+      (partGroups[partId] = partGroups[partId] || []).push(m);
+    }
+    rootGroup.add(m);
+    return m;
+  }
+
+  function buildSceneForAsset(assetId) {
+    while (rootGroup.children.length) rootGroup.remove(rootGroup.children[0]);
+    partGroups = {}; towerLamps = {};
+    animActors = { rollers: [], cartons: [], fanBlades: null, flowDots: [], breakerButtons: [], damper: null };
+
+    var floor = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.04, 3.2), new THREE.MeshStandardMaterial({ color: 0xd5dbe3 }));
+    floor.position.set(0.2, -0.02, 0); rootGroup.add(floor);
+
+    if (assetId === "barrier_gate_safetyDock_a02") {
+      camera.position.set(2.2, 2.3, 4.4); camera.lookAt(0.15, 0.65, 0);
+      addPart("sm_stand_a01_mesh_00", new THREE.BoxGeometry(0.45, 1.15, 0.45), -1.45, 0.58, 0, 0, 0);
+      var pivot = new THREE.Group(); pivot.position.set(-1.35, 0.95, 0);
+      var boom = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.14, 0.12), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.55, metalness: 0.15 }));
+      boom.position.set(1.5, 0, 0);
+      boom.userData.partId = "sm_barrier_gate_a01_mesh_00";
+      (partGroups.sm_barrier_gate_a01_mesh_00 = partGroups.sm_barrier_gate_a01_mesh_00 || []).push(boom);
+      pivot.add(boom);
+      var wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.16, 14), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(2.85, -0.22, 0);
+      wheel.userData.partId = "sm_wheel_a01_mesh_00";
+      (partGroups.sm_wheel_a01_mesh_00 = partGroups.sm_wheel_a01_mesh_00 || []).push(wheel);
+      pivot.add(wheel);
+      rootGroup.add(pivot);
+      animActors.gatePivot = pivot;
+    } else if (assetId === "conveyor_belt_a02") {
+      camera.position.set(2.4, 2.7, 4.8); camera.lookAt(0.15, 0.55, 0);
+      [-1.7, 1.7].forEach(function (x) {
+        [-0.36, 0.36].forEach(function (z) {
+          addPart(null, new THREE.BoxGeometry(0.08, 0.56, 0.08), x, 0.28, z, 0, 0, 0x526070);
+        });
+      });
+      for (var i = 0; i < 14; i++) {
+        var r = addPart("roller", new THREE.CylinderGeometry(0.06, 0.06, 0.74, 10), -1.6 + i * 0.246, 0.56, 0, Math.PI / 2, 0);
+        var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.76, 0.13), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+        r.add(stripe);
+        animActors.rollers.push(r);
+      }
+      addPart("belt", new THREE.BoxGeometry(3.8, 0.05, 0.78), 0, 0.65, 0, 0, 0);
+      for (var c = 0; c < 4; c++) {
+        var box = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.26, 0.42), new THREE.MeshStandardMaterial({ color: 0xc89b62, roughness: 0.85 }));
+        box.position.set(-1.5 + c * 0.9, 0.81, 0);
+        rootGroup.add(box);
+        animActors.cartons.push(box);
+      }
+      addPart("motor", new THREE.CylinderGeometry(0.26, 0.26, 0.62, 20), -2.25, 0.58, 0, 0, Math.PI / 2);
+      addPart("photo_eye", new THREE.BoxGeometry(0.20, 1.05, 0.20), 1.10, 0.52, -0.58, 0, 0);
+      addPart(null, new THREE.BoxGeometry(0.02, 0.02, 1.05), 1.10, 0.88, -0.05, 0, 0, 0xb3173a);
+    } else if (assetId === "warehouse_VentilationFan_wallMounted_a01") {
+      camera.position.set(1.9, 2.0, 3.6); camera.lookAt(0.15, 0.75, 0);
+      addPart("sm_base_a01_mesh_00", new THREE.BoxGeometry(1.5, 1.5, 0.48), 0, 0.82, 0, 0, 0);
+      addPart("motor", new THREE.CylinderGeometry(0.24, 0.24, 0.58, 20), 0, 0.82, -0.35, Math.PI / 2, 0);
+      var hub = new THREE.Group(); hub.position.set(0, 0.82, 0.28);
+      for (var b = 0; b < 6; b++) {
+        var blade = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.56, 0.03), new THREE.MeshStandardMaterial({ color: 0x0b7a55 }));
+        var ang = (b * Math.PI) / 3;
+        blade.position.set(Math.cos(ang) * 0.28, Math.sin(ang) * 0.28, 0);
+        blade.rotation.z = ang + Math.PI / 2;
+        blade.userData.partId = "sm_base_a01_mesh_01";
+        (partGroups.sm_base_a01_mesh_01 = partGroups.sm_base_a01_mesh_01 || []).push(blade);
+        hub.add(blade);
+      }
+      rootGroup.add(hub);
+      animActors.fanBlades = hub;
+      for (var f = 0; f < 6; f++) {
+        var dot = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), new THREE.MeshStandardMaterial({ color: 0x0f5f58 }));
+        dot.position.set(-0.35 + (f % 3) * 0.35, 0.55 + Math.floor(f / 3) * 0.45, 0.5 + f * 0.25);
+        rootGroup.add(dot); animActors.flowDots.push(dot);
+      }
+    } else if (assetId === "warehouse_EF_electricPanel_a01") {
+      camera.position.set(1.8, 1.9, 3.4); camera.lookAt(0.15, 0.75, 0);
+      addPart("part_base_01_mesh_00", new THREE.BoxGeometry(1.15, 1.55, 0.42), 0, 0.82, 0, 0, 0);
+      ["part_button_01_mesh_00", "part_button_02_mesh_00", "part_button_03_mesh_00"].forEach(function (pid, idx) {
+        var bt = addPart(pid, new THREE.BoxGeometry(0.22, 0.30, 0.16), -0.30 + idx * 0.30, 0.92, 0.25, 0, 0);
+        animActors.breakerButtons.push(bt);
+      });
+    } else {
+      camera.position.set(2.5, 2.5, 4.6); camera.lookAt(0.15, 0.7, 0);
+      addPart("body_01_mesh_00", new THREE.BoxGeometry(3.4, 0.72, 0.85), 0, 0.86, 0, 0, 0);
+      addPart("motor", new THREE.CylinderGeometry(0.32, 0.32, 0.75, 18), -1.95, 0.86, 0, 0, Math.PI / 2);
+      animActors.damper = addPart("damper", new THREE.BoxGeometry(0.08, 0.66, 0.78), -1.10, 0.86, 0, 0, 0);
+      for (var d = 0; d < 6; d++) {
+        var p = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), new THREE.MeshStandardMaterial({ color: 0x0f5f58 }));
+        p.position.set(-1.4 + d * 0.55, 0.86, 0.52);
+        rootGroup.add(p); animActors.flowDots.push(p);
+      }
+    }
+
+    // 共用三色燈柱
+    addPart("tower", new THREE.CylinderGeometry(0.05, 0.05, 1.15, 12), 2.05, 0.58, -0.45, 0, 0);
+    [["ok", 1.08], ["warn", 1.24], ["alert", 1.40]].forEach(function (pair) {
+      towerLamps[pair[0]] = addPart("tower", new THREE.CylinderGeometry(0.11, 0.11, 0.14, 16), 2.05, pair[1], -0.45, 0, 0);
+    });
+  }
+
+  function applyPose(stepDt) {
+    animState.t += stepDt;
+    if (currentAssetKey === "barrier_gate_safetyDock_a02") {
+      if (animActors.gatePivot) {
+        var wave = 0.5 - 0.5 * Math.cos(animState.t * animState.speedEff);
+        animActors.gatePivot.rotation.z = wave * 1.05;
+      }
+    } else if (currentAssetKey === "conveyor_belt_a02") {
+      animState.rollerAng += animState.speed0 * stepDt;
+      animState.beltDist += animState.speedEff * 0.04 * stepDt;
+      animActors.rollers.forEach(function (r) { r.rotation.y = -animState.rollerAng; });
+      animActors.cartons.forEach(function (c, i) {
+        var span = 3.4;
+        c.position.x = -1.7 + ((animState.beltDist + i * 0.85) % span);
+      });
+    } else if (currentAssetKey === "warehouse_VentilationFan_wallMounted_a01") {
+      if (animActors.fanBlades) animActors.fanBlades.rotation.z -= animState.speedEff * stepDt;
+      animActors.flowDots.forEach(function (dot, i) {
+        dot.position.z = 0.45 + ((animState.t * Math.max(0.15, animState.speedEff * 0.15) + i * 0.28) % 1.6);
+      });
+    } else if (currentAssetKey === "warehouse_EF_electricPanel_a01") {
+      animActors.breakerButtons.forEach(function (bt, i) {
+        bt.rotation.x = animState.isAlert && i === 2 ? -0.45 : 0;
+        bt.position.z = animState.isAlert && i === 2 ? 0.20 : 0.25;
+      });
+    } else {
+      if (animActors.damper) animActors.damper.rotation.y = animState.slip * 1.1;
+      animActors.flowDots.forEach(function (p, i) {
+        p.position.x = -1.5 + ((animState.t * Math.max(0.2, animState.speedEff * 0.4) + i * 0.55) % 3.2);
+      });
+    }
+    renderer.render(scene, camera);
+  }
+
+  var lastRaf = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.05, Math.max(0, (now - lastRaf) / 1000));
+    lastRaf = now;
+    if (motionRunning) applyPose(dt);
+    requestAnimationFrame(loop);
+  }
+
+  function render3d(model) {
+    var bindings = M.toSceneBindings(model);
+    var labels = curAsset().partLabels;
+    var towerBinding = null;
+    bindings.forEach(function (b) {
+      var list = partGroups[b.partId] || [];
+      list.forEach(function (m) { m.material.color.setHex(b.color); m.userData.status = b.status; });
+      if (b.partId === "tower") {
+        towerBinding = b;
+        Object.keys(towerLamps).forEach(function (k) {
+          towerLamps[k].material.color.setHex(k === b.status ? M.STATUS_HEX[k] : 0xcbd5e1);
+        });
+      }
+    });
+    animState.isAlert = !!(towerBinding && towerBinding.status === "alert");
+    $("partList").innerHTML = bindings.map(function (b) {
+      return '<li class="' + stClass(b.status) + '">' + (labels[b.partId] || b.name) + "：" + GLYPH[b.status] + "</li>";
+    }).join("");
+    applyPose(0);
+  }
+
+  function buildSlpZonesForAsset(a) {
+    var zNames = a.zones.map(function (z) { return z.name; });
+    return [
+      { key: "p-in",    cat: "warehouse", short: "B1進料端", name: "B1 進料緩衝／" + zNames[0] + " (Q505996)", rect_m: [0.0, 3.4, 4.6, 8.2] },
+      { key: "p-core",  cat: "process",   short: "P1主工站", name: "P1 核心工站／" + zNames[1] + " (" + a.wikidata_qcode + ")", rect_m: [4.8, 3.4, 14.8, 8.2] },
+      { key: "p-out",   cat: "warehouse", short: "B3出料口", name: "B3 出料貨架／" + zNames[2] + " (Q2637814)", rect_m: [15.0, 3.4, 20.0, 8.2] },
+      { key: "p-panel", cat: "utility",   short: "U1配電箱", name: "U1 背牆斷路源 (EF_electricPanel Q239001)", rect_m: [0.0, 0.0, 20.0, 3.0] },
+      { key: "p-aisle", cat: "warehouse", short: "B2巡檢道", name: "B2 維修與 AGV 安全通道 (" + zNames[3] + ")", rect_m: [0.0, 8.6, 20.0, 12.0] }
+    ];
+  }
+
+  function renderZones(model, res) {
+    var FP = window.BayFloorplan;
+    if (!FP) return;
+    var a = curAsset();
+    var slpZones = buildSlpZonesForAsset(a);
+    var worstRisk = Math.max.apply(null, res.zoneRisks);
+    var rPanel = a.asset_id === "warehouse_EF_electricPanel_a01" ? res.zoneRisks[1] : Math.min(100, Math.round(20 + worstRisk * 0.35));
+    var risks5 = [res.zoneRisks[0], res.zoneRisks[1], res.zoneRisks[2], rPanel, res.zoneRisks[3]];
+    var needLoto = lotoLocked || worstRisk >= 45;
+    var isOverhead = a.asset_id === "hvac_vent_system_a01";
+
+    var zoneModel = FP.render({
+      canvas: $("zoneMap"), svg: $("planOverlay"), model: model, zones: slpZones, risks: risks5,
+      frameLabel: "SLP 工站風險指數與 LOTO 隔離半徑",
+      isa95: "WORKUNIT / " + a.asset_id,
+      equipments: [
+        { rect_m: [1.2, 5.2, 2.6, 6.2], stroke: "#94a3b8" },
+        { rect_m: [5.6, 4.7, 14.0, 6.8], stroke: isOverhead ? "#fbbf24" : "#38bdf8", overhead: isOverhead },
+        { rect_m: [16.2, 4.4, 18.4, 7.2], stroke: "#34d399" },
+        { rect_m: [2.2, 0.7, 4.2, 1.8], stroke: "#cbd5e1" }
+      ],
+      flows: [[1.4, 5.8, 4.4, 5.8], [14.2, 5.8, 16.0, 5.8], [2.0, 10.3, 17.6, 10.3]],
+      loto: {
+        active: needLoto,
+        rect_m: [4.5, 3.2, 15.0, 8.4],
+        lock_from: [3.2, 1.8],
+        lock_to: [8.8, 4.7],
+        label: lotoLocked ? "LOTO 已上鎖斷電 (Q11019)" : "建議啟動 LOTO (Q11019)"
+      }
+    });
+    if (!zoneModel) return;
+    var lotoMsg = lotoLocked
+      ? "🔒 OSHA LOTO 已上鎖（safety_mobileShutoff_a01 Q11019 切斷配電盤 Q239001 動力源，防溢推車 Q106106 進場清拭；OntoPWA 備品 ITM-001 待命）"
+      : (worstRisk >= 45 ? "⚠️ 風險達門檻：平面圖已標示紅色 45° 斜線 LOTO 建議隔離圈，可點擊左上「🔒 LOTO 掛鎖維修」斷電處置" : "● EHS 待命：LOTO 鎖站 (Q11019) 與防溢推車 (Q106106) 維持低干擾待命邊界");
+    $("zoneList").innerHTML = zoneModel.entities.map(function (e) {
+      var st = M.entityStatus(zoneModel, e);
+      return '<li class="' + stClass(st) + '">' + e.name + "：" + e.values.risk_idx + " 分 " + GLYPH[st] + "｜" + ZONE_ACTION[st] + "</li>";
+    }).join("") +
+    '<li class="' + (lotoLocked ? "st-warn" : (worstRisk >= 45 ? "st-alert" : "st-ok")) + '">' + lotoMsg + "</li>";
+  }
+
+  function syncSlidersUI() {
+    ["sP1", "sP2", "sP3"].forEach(function (id) {
+      var el = $(id), pct = ((+el.value - +el.min) / (+el.max - +el.min)) * 100;
+      el.style.setProperty("--attr-min", el.min);
+      el.style.setProperty("--attr-max", el.max);
+      el.style.setProperty("--control-value", el.value);
+      el.style.setProperty("--slider-progress", pct.toFixed(1) + "%");
+    });
+  }
+
+  function configureAssetControls(resetDefaults) {
+    var a = curAsset();
+    [0, 1, 2].forEach(function (i) {
+      var sp = a.sliders[i], el = $("sP" + (i + 1));
+      $("lP" + (i + 1)).textContent = sp.label;
+      $("hP" + (i + 1)).textContent = sp.hint;
+      el.min = sp.min; el.max = sp.max; el.step = sp.step;
+      if (resetDefaults) el.value = sp.def;
+    });
+    document.querySelectorAll(".preset-btn").forEach(function (btn, idx) {
+      btn.textContent = a.presetNames[idx] || btn.textContent;
+    });
+    var meta = liveMetaCache[a.asset_id];
+    var qcode = (meta && meta.wikidata_qcode) || a.wikidata_qcode;
+    var partsN = (meta && meta.parts && meta.parts.length) || a.parts_count;
+    var jointsN = (meta && meta.physics && meta.physics.revolute_joints !== undefined) ? meta.physics.revolute_joints : a.joints;
+    $("chipAsset").textContent = a.asset_id;
+    $("chipQcode").textContent = qcode;
+    $("chipKb").textContent = a.physics_kb.toFixed(2) + " KB";
+    $("chipJoints").textContent = partsN + " parts / " + jointsN + " joints";
+  }
+
+  function updatePresetButtons(v1, v2, v3) {
+    var a = curAsset();
+    document.querySelectorAll(".preset-btn").forEach(function (btn) {
+      var p = a.presets[btn.dataset.preset];
+      var match = p && Math.abs(p[0] - v1) < 0.005 && Math.abs(p[1] - v2) < 0.5 && Math.abs(p[2] - v3) < 0.5;
+      btn.setAttribute("aria-pressed", match ? "true" : "false");
+    });
+  }
+
+  function update() {
+    var a = curAsset();
+    var v1 = parseFloat($("sP1").value), v2 = parseFloat($("sP2").value), v3 = parseFloat($("sP3").value);
+    $("oP1").textContent = v1.toFixed(a.sliders[0].dec);
+    $("oP2").textContent = v2.toFixed(a.sliders[1].dec);
+    $("oP3").textContent = v3.toFixed(a.sliders[2].dec);
+    syncSlidersUI();
+    updatePresetButtons(v1, v2, v3);
+
+    var res = a.compute(v1, v2, v3);
+    animState.speed0 = lotoLocked ? 0 : res.animSpeed0;
+    animState.speedEff = lotoLocked ? 0 : res.animSpeedEff;
+    animState.slip = res.slip;
+    $("btnLoto").setAttribute("aria-pressed", lotoLocked ? "true" : "false");
+
+    var model = {
+      schema: "atlas_model/1",
+      meta: { asset: a.asset_id, wikidata_qcode: a.wikidata_qcode, physics_kb: a.physics_kb },
+      metrics: res.metrics,
+      entities: res.entities
+    };
+
+    $("procSummary").innerHTML = model.entities.map(function (e) {
+      var st = M.entityStatus(model, e);
+      return '<li class="' + stClass(st) + '">' + e.name + "：" + GLYPH[st] + "</li>";
+    }).join("");
+
+    $("kinReadout").innerHTML =
+      "<div><strong>閉式物理即時輸出（" + a.wikidata_qcode + (lotoLocked ? " · 🔒 LOTO 斷電鎖定態" : "") + "）</strong></div>" +
+      res.readout.map(function (line) { return "<div>" + line + "</div>"; }).join("");
+
+    renderChart(model, res.chartKeys);
+    renderCausalMap(model);
+    render3d(model);
+    renderZones(model, res);
+
+    document.body.dataset.summary = model.entities.map(function (e) { return e.id + ":" + M.entityStatus(model, e); }).join(",");
+  }
+
+  function loadRealMeta(assetId) {
+    if (liveMetaCache[assetId] || window.location.protocol === "file:") return;
+    fetch(META_BASE + encodeURIComponent(assetId) + ".meta.json")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (m) {
+        if (!m) return;
+        liveMetaCache[assetId] = m;
+        if (currentAssetKey === assetId) configureAssetControls(false);
+      })
+      .catch(function () {});
+  }
+
+  function switchAsset(assetId, keepValues) {
+    currentAssetKey = ASSETS[assetId] ? assetId : "conveyor_belt_a02";
+    $("sAsset").value = currentAssetKey;
+    configureAssetControls(!keepValues);
+    buildSceneForAsset(currentAssetKey);
+    loadRealMeta(currentAssetKey);
+    update();
+  }
+
+  function applyQueryParams() {
+    var q = new URLSearchParams(window.location.search);
+    if (q.has("asset") && ASSETS[q.get("asset")]) currentAssetKey = q.get("asset");
+    $("sAsset").value = currentAssetKey;
+    configureAssetControls(true);
+    buildSceneForAsset(currentAssetKey);
+    loadRealMeta(currentAssetKey);
+    var a = curAsset();
+    var preset = q.get("preset");
+    if (preset && a.presets[preset]) {
+      $("sP1").value = a.presets[preset][0];
+      $("sP2").value = a.presets[preset][1];
+      $("sP3").value = a.presets[preset][2];
+    }
+    if (q.has("mu"))  $("sP1").value = Math.min(a.sliders[0].max, Math.max(a.sliders[0].min, parseFloat(q.get("mu")) || a.sliders[0].def));
+    if (q.has("rpm")) $("sP2").value = Math.min(a.sliders[1].max, Math.max(a.sliders[1].min, parseFloat(q.get("rpm")) || a.sliders[1].def));
+    if (q.has("dt"))  $("sP3").value = Math.min(a.sliders[2].max, Math.max(a.sliders[2].min, parseFloat(q.get("dt")) || a.sliders[2].def));
+    if (q.get("loto") === "1") lotoLocked = true;
+  }
+
+  init3d();
+  applyQueryParams();
+  $("btnMotion").textContent = motionRunning ? "暫停動畫" : "播放動畫";
+  $("btnMotion").addEventListener("click", function () {
+    motionRunning = !motionRunning;
+    $("btnMotion").textContent = motionRunning ? "暫停動畫" : "播放動畫";
+    var cSvg = $("causalMap");
+    if (cSvg && cSvg.pauseAnimations) {
+      if (motionRunning) cSvg.unpauseAnimations(); else cSvg.pauseAnimations();
+    }
+  });
+  $("btnLoto").addEventListener("click", function () {
+    lotoLocked = !lotoLocked;
+    update();
+  });
+  $("sAsset").addEventListener("change", function () { switchAsset($("sAsset").value, false); });
+  ["sP1", "sP2", "sP3"].forEach(function (id) { $(id).addEventListener("input", update); });
+  document.querySelectorAll(".preset-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var p = curAsset().presets[btn.dataset.preset];
+      if (!p) return;
+      $("sP1").value = p[0]; $("sP2").value = p[1]; $("sP3").value = p[2];
+      update();
+    });
+  });
+  update();
+  document.body.dataset.ready = "1";
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

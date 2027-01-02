@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIGNAL THROUGHPUT MATRIX · 主視覺＋周邊組合範本（OmniQuant 借鏡，模擬資料）</title>
+<style>
+:root{
+  --bg:#05080f;--surface:#0b111d;--line:#1e293b;--ink:#f1f5f9;--dim:#94a3b8;
+  --accent:#06b6d4;--up:#22c55e;--down:#ef4444;--radius:8px;
+  --mono:ui-monospace,Consolas,"Microsoft JhengHei",monospace;
+}
+/* 方案 2：儀器風主題——只換變數 */
+body.instrument{--bg:#000;--surface:#000;--line:#2a2a2a;--ink:#e5e5e5;--dim:#7a7a7a;--accent:#e11d2a;--radius:0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:12px/1.4 var(--mono)}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-bottom:1px solid var(--accent)}
+header b{letter-spacing:.08em}
+header button{background:none;border:1px solid var(--line);color:var(--ink);font:inherit;padding:4px 8px;border-radius:var(--radius);cursor:pointer}
+.desk{position:relative;display:grid;grid-template-columns:200px 1fr 240px;grid-template-rows:auto 1fr auto;gap:8px;padding:8px;height:calc(100vh - 40px)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:8px;position:relative;z-index:2}
+.panel h4{margin:0 0 8px;font-size:10px;color:var(--dim);letter-spacing:.1em;font-weight:400}
+.kpis{grid-column:1/4;display:flex;gap:8px}
+.kpi{flex:1}.kpi .v{font-size:22px}.kpi .s{color:var(--dim);font-size:10px}
+.left,.right{display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.hero{position:relative;z-index:1;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.hero canvas{display:block;width:100%;height:100%}
+.hero .tag{position:absolute;left:8px;top:8px;color:var(--dim);font-size:10px}
+.bottom{grid-column:1/4;display:flex;gap:8px}
+.bottom .panel{flex:1}
+svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+svg.links path{fill:none;stroke:var(--accent);stroke-width:1;opacity:.55;stroke-dasharray:3 3}
+#feed>div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:2px 0}
+.up{color:var(--up)}.down{color:var(--down)}
+.bar{height:8px;background:var(--line);margin:4px 0}.bar i{display:block;height:100%;background:var(--accent)}
+</style>
+</head>
+<body>
+<header><b>SIGNAL DESK / LIVE · SIGNAL THROUGHPUT MATRIX</b><span>SYSTEM / ACTIVE　<button id="theme">切換儀器風</button></span></header>
+<div class="desk" id="desk">
+  <div class="kpis">
+    <div class="panel kpi"><h4>FILL RATE</h4><div class="v" id="k1">49.8%</div><div class="s">模擬資料</div></div>
+    <div class="panel kpi"><h4>SIGNALS / MIN</h4><div class="v" id="k2">395</div><div class="s">輸入訊號</div></div>
+    <div class="panel kpi"><h4>SPREAD Z</h4><div class="v" id="k3">+0.82</div><div class="s">合成價差</div></div>
+    <div class="panel kpi"><h4>LATENCY</h4><div class="v">1.77s</div><div class="s">平均成交延遲</div></div>
+  </div>
+  <div class="left">
+    <div class="panel" id="pSrc"><h4>INPUT SIGNALS</h4><svg id="srcBars" width="100%" height="120"></svg></div>
+    <div class="panel" id="pZ"><h4>SPREAD Z-SCORE</h4><svg id="zLine" width="100%" height="90"></svg></div>
+  </div>
+  <div class="hero" id="hero"><span class="tag">訊號收斂漏斗 · 粒子＝訊號，底部光環＝成交</span></div>
+  <div class="right">
+    <div class="panel" id="pHist"><h4>FILL DISTRIBUTION</h4><svg id="hist" width="100%" height="120"></svg></div>
+    <div class="panel feed" id="pFeed"><h4>EVENT FEED</h4><div id="feed"></div></div>
+  </div>
+  <div class="bottom">
+    <div class="panel" id="pCap"><h4>CAPACITY CONTROL</h4><div id="cap"></div></div>
+    <div class="panel"><h4>SET ASSEMBLY</h4><div id="sets"></div></div>
+  </div>
+  <svg class="links" id="links"></svg>
+</div>
+<script src="../gallery/vendor/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), R=Math.random;
+$('theme').onclick=()=>{document.body.classList.toggle('instrument');$('theme').textContent=document.body.classList.contains('instrument')?'切換預設風':'切換儀器風';};
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+
+/* 方案 3：收斂漏斗 3D */
+const hero=$('hero'), scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(45,1,.1,100);
+cam.position.set(0,3.2,6.5);cam.lookAt(0,-.4,0);
+const rdr=new THREE.WebGLRenderer({antialias:true,alpha:true});hero.appendChild(rdr.domElement);
+const bowl=new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.SphereGeometry(2.2,24,12,0,Math.PI*2,Math.PI/2,Math.PI/2)),new THREE.LineBasicMaterial({transparent:true,opacity:.18}));
+scene.add(bowl);
+const rings=[0.25,0.45,0.65].map(r=>{const m=new THREE.Mesh(new THREE.RingGeometry(r,r+.02,64),new THREE.MeshBasicMaterial({side:2,transparent:true,opacity:.8}));m.rotation.x=-Math.PI/2;m.position.y=-2.15;scene.add(m);return m;});
+const N=1400,pos=new Float32Array(N*3),st=[];
+for(let i=0;i<N;i++)st.push({a:R()*Math.PI*2,t:R(),sp:.002+R()*.004,w:.6+R()*.8});
+const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+const pts=new THREE.Points(pg,new THREE.PointsMaterial({size:.035,transparent:true,opacity:.85}));scene.add(pts);
+let fills=0;
+function recolor(){const c=new THREE.Color(css('--accent'));bowl.material.color=new THREE.Color(css('--ink'));pts.material.color=new THREE.Color(css('--ink'));rings.forEach(r=>r.material.color=c);}
+function size(){const w=hero.clientWidth,h=hero.clientHeight;rdr.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();drawLinks();}
+function loop(){
+  for(let i=0;i<N;i++){const s=st[i];s.t+=s.sp;if(s.t>=1){s.t=0;s.a=R()*Math.PI*2;fills++;}
+    const r=2.2*(1-s.t)*s.w+.05, y=-2.15+2.2*(1-s.t)*(1-s.t)+ .6*(1-s.t);
+    const a=s.a+s.t*2.5;pos[i*3]=Math.cos(a)*r;pos[i*3+1]=Math.min(y,1.6);pos[i*3+2]=Math.sin(a)*r;}
+  pg.attributes.position.needsUpdate=true;bowl.rotation.y+=.002;
+  rings.forEach((m,k)=>m.scale.setScalar(1+.08*Math.sin(Date.now()/300+k)));
+  rdr.render(scene,cam);requestAnimationFrame(loop);}
+
+/* 周邊元件（模擬資料） */
+function bars(){const s=$('srcBars'),w=s.clientWidth,n=10;s.innerHTML='';for(let i=0;i<n;i++){const h=20+R()*90;s.innerHTML+=`<rect x="${i*w/n+2}" y="${120-h}" width="${w/n-4}" height="${h}" fill="${css('--accent')}" opacity=".7"/>`;}}
+const zs=Array.from({length:60},()=>0);
+function zline(){zs.shift();zs.push(Math.max(-2,Math.min(2,zs[zs.length-1]+(R()-.5)*.5)));const s=$('zLine'),w=s.clientWidth,y=v=>45-v*18;
+  s.innerHTML=`<rect x="0" y="${y(1)}" width="${w}" height="${y(-1)-y(1)}" fill="${css('--accent')}" opacity=".08"/><polyline fill="none" stroke="${css('--ink')}" stroke-width="1" points="${zs.map((v,i)=>`${i*w/59},${y(v)}`).join(' ')}"/>`;
+  $('k3').textContent=(zs[59]>=0?'+':'')+zs[59].toFixed(2);}
+function hist(){const s=$('hist'),w=s.clientWidth,n=14;s.innerHTML='';for(let i=0;i<n;i++){const h=10+100*Math.exp(-((i-6.5)**2)/8)*(0.8+R()*.3);s.innerHTML+=`<rect x="${i*w/n+1}" y="${120-h}" width="${w/n-2}" height="${h}" fill="${i<5?css('--down'):i>9?css('--up'):css('--accent')}" opacity=".8"/>`;}}
+function feed(){const f=$('feed'),up=R()>.45,d=document.createElement('div');d.innerHTML=`<span>FILL #${fills}</span><span class="${up?'up':'down'}">${up?'+':'-'}${(R()*3).toFixed(2)}</span>`;f.prepend(d);while(f.children.length>8)f.lastChild.remove();}
+function cap(){$('cap').innerHTML=['MAKER','TAKER','HEDGE'].map(k=>{const p=30+R()*60|0;return `${k} ${p}%<div class="bar"><i style="width:${p}%"></i></div>`}).join('');
+  $('sets').innerHTML=['UP','DOWN','FLAT'].map(k=>`${k} · ${(R()*40|0)} sets`).join('<br>');$('k1').textContent=(45+R()*10).toFixed(1)+'%';$('k2').textContent=380+(R()*30|0);}
+
+/* 方案 1：主視覺→周邊連線 */
+function drawLinks(){const L=$('links'),D=$('desk').getBoundingClientRect(),H=hero.getBoundingClientRect();
+  const cx=H.left+H.width/2-D.left, cy=H.top+H.height*.75-D.top;
+  L.innerHTML=['pSrc','pZ','pHist','pFeed','pCap'].map(id=>{const b=$(id).getBoundingClientRect();
+    const right=b.left>H.left, x=(right?b.left:b.right)-D.left, y=b.top+b.height/2-D.top;
+    return `<path d="M${cx},${cy} C${(cx+x)/2},${cy} ${(cx+x)/2},${y} ${x},${y}"/>`;}).join('');}
+
+function refresh(){bars();hist();cap();}
+recolor();size();refresh();loop();
+addEventListener('resize',size);
+$('theme').addEventListener('click',()=>{recolor();refresh();zline();});
+setInterval(zline,400);setInterval(feed,700);setInterval(refresh,2500);
+</script>
+</body>
+</html>

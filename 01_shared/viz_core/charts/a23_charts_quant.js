@@ -1712,15 +1712,23 @@
     }, o);
   }
 
-  /* #73 狀態轉移鏈 (Direction State Chain)：3 狀態馬可夫鏈，箭頭粗細＝轉移機率，右側轉移矩陣（理論＋實測） */
-  function stateChain(cv, _data, opt) {
+  /* #73 狀態轉移鏈 (Direction State Chain)：3 狀態馬可夫鏈，箭頭粗細＝轉移機率，右側轉移矩陣（理論＋實測）
+   * data 可注入 { matrix: 3x3, labels: [s0,s1,s2], seq: [0|1|2,...], title }；缺省回退預設馬可夫序列。 */
+  function stateChain(cv, data, opt) {
     var TX = g.A23Tex;
     if (!TX) return qntNoTexLegacy(cv, opt);
     var o = opt || {};
     var K = TX.kit(TX.theme(QNT_ACC)), V = K.V, tx = K.tx;
-    var P = [[0.52, 0.30, 0.18], [0.33, 0.38, 0.29], [0.20, 0.31, 0.49]];
-    var NM = ["UP", "FLAT", "DOWN"], SCOL = [EMERALD, V.acc3, RED], NF = 200, seq = [1];
-    for (var i = 1; i <= NF; i++) { var r = K.hh(i, 29), a0 = seq[i - 1]; seq.push(r < P[a0][0] ? 0 : (r < P[a0][0] + P[a0][1] ? 1 : 2)); }
+    var P = (data && Array.isArray(data.matrix) && data.matrix.length === 3) ? data.matrix : [[0.52, 0.30, 0.18], [0.33, 0.38, 0.29], [0.20, 0.31, 0.49]];
+    var NM = (data && Array.isArray(data.labels) && data.labels.length === 3) ? data.labels : ["UP", "FLAT", "DOWN"];
+    var SCOL = [EMERALD, V.acc3, RED];
+    var customSeq = (data && Array.isArray(data.seq) && data.seq.length >= 2) ? data.seq : null;
+    var NF = customSeq ? (customSeq.length - 1) : 200;
+    var seq = customSeq ? customSeq.slice() : [1];
+    if (!customSeq) {
+      for (var i = 1; i <= NF; i++) { var r = K.hh(i, 29), a0 = seq[i - 1]; seq.push(r < P[a0][0] ? 0 : (r < P[a0][0] + P[a0][1] ? 1 : 2)); }
+    }
+    var hdrTitle = (data && data.title) ? data.title : "DIRECTION CHAIN · 狀態轉移鏈";
     function argmax(rw) { return rw[0] >= rw[1] && rw[0] >= rw[2] ? 0 : (rw[1] >= rw[2] ? 1 : 2); }
     return driver(NF, function (t) {
       var s = fit(cv), c = s.c, w = s.w, h = s.h, compact = w < 420;
@@ -1731,7 +1739,7 @@
       for (var j = 1; j <= step; j++) { if (argmax(P[seq[j - 1]]) === seq[j]) hit++; cnt[seq[j - 1]][seq[j]]++; tot[seq[j - 1]]++; }
       var Y = qntLay(w, h, f, compact, 0.56, 0.52), pad = Y.pad, L = Y.L, R1 = Y.R1, R2 = Y.R2;
       K.dotGrid(c, 0, 0, w, h, compact ? 10 : 14, V.dot);
-      tx(c, compact ? "STATE CHAIN" : "DIRECTION CHAIN · 狀態轉移鏈", pad, Y.hy, f + 1, V.ink, "left", "700");
+      tx(c, compact ? "STATE CHAIN" : hdrTitle, pad, Y.hy, f + 1, V.ink, "left", "700");
       tx(c, NM[prev] + " → " + NM[cur], w - pad, Y.hy, f, SCOL[cur], "right", "700");
 
       /* 左：三狀態節點＋雙向弧（粗細＝機率）＋自迴圈＋底部方向帶 */

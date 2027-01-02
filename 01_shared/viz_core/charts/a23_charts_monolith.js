@@ -315,6 +315,533 @@
     }, o);
   }
 
+  /* ── Anti-Corruption Layer: 離屏 WebGL GLSL 粒子池＋Noise Mask 消散引擎 ── */
+  var _dissolveGL = null;
+  function createDissolveACL() {
+    if (_dissolveGL) return _dissolveGL;
+    var off = document.createElement("canvas");
+    off.width = 480; off.height = 360;
+    var gl = null;
+    try {
+      gl = off.getContext("webgl", { alpha: true, antialias: true, preserveDrawingBuffer: true, premultipliedAlpha: false }) ||
+           off.getContext("experimental-webgl", { alpha: true, antialias: true, preserveDrawingBuffer: true, premultipliedAlpha: false });
+    } catch (_e) { gl = null; }
+    if (!gl) {
+      _dissolveGL = { backend: "2D-FALLBACK", render: null };
+      return _dissolveGL;
+    }
+
+    function compile(type, src) {
+      var sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        gl.deleteShader(sh);
+        return null;
+      }
+      return sh;
+    }
+    function link(vsSrc, fsSrc) {
+      var vs = compile(gl.VERTEX_SHADER, vsSrc), fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+      if (!vs || !fs) return null;
+      var p = gl.createProgram();
+      gl.attachShader(p, vs); gl.attachShader(p, fs);
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+      return p;
+    }
+
+    var VS_CARD = [
+      "attribute vec2 aPos;",
+      "attribute vec2 aUv;",
+      "uniform vec2 uPtr;",
+      "uniform float uRadius;",
+      "uniform float uStrength;",
+      "uniform float uPhase;",
+      "uniform float uAspect;",
+      "varying vec2 vUv;",
+      "varying float vDisp;",
+      "float hash2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }",
+      "float vnoise(vec2 p){",
+      "  vec2 i = floor(p), f = fract(p);",
+      "  vec2 u = f * f * (3.0 - 2.0 * f);",
+      "  return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), u.x),",
+      "             mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), u.x), u.y);",
+      "}",
+      "void main(){",
+      "  vUv = aUv;",
+      "  vec2 dVec = (aUv - uPtr) * vec2(uAspect, 1.0);",
+      "  float d = length(dVec);",
+      "  float m = smoothstep(uRadius, 0.0, d) * uStrength;",
+      "  float n = vnoise(aUv * 7.5 + vec2(uPhase * 0.4, -uPhase * 0.3));",
+      "  vDisp = m;",
+      "  vec2 dir = d > 0.0001 ? normalize(dVec) : vec2(0.0, 1.0);",
+      "  vec2 displaced = aPos + dir * m * (0.045 + 0.04 * n);",
+      "  gl_Position = vec4(displaced, 0.0, 1.0);",
+      "}"
+    ].join("\n");
+
+    var FS_CARD = [
+      "precision mediump float;",
+      "varying vec2 vUv;",
+      "varying float vDisp;",
+      "uniform vec2 uPtr;",
+      "uniform float uRadius;",
+      "uniform float uStrength;",
+      "uniform float uPhase;",
+      "uniform float uScale;",
+      "uniform float uAspect;",
+      "uniform vec3 uColAcc;",
+      "uniform vec3 uColEmber;",
+      "uniform vec3 uColBg;",
+      "float hash2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }",
+      "float vnoise(vec2 p){",
+      "  vec2 i = floor(p), f = fract(p);",
+      "  vec2 u = f * f * (3.0 - 2.0 * f);",
+      "  return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), u.x),",
+      "             mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), u.x), u.y);",
+      "}",
+      "float fbm(vec2 p){",
+      "  float v = 0.0, a = 0.55;",
+      "  for(int i = 0; i < 3; i++){ v += a * vnoise(p); p = p * 2.03 + vec2(17.3, 9.1); a *= 0.48; }",
+      "  return v;",
+      "}",
+      "void main(){",
+      "  vec2 p = vUv * vec2(uAspect, 1.0);",
+      "  float n = fbm(vUv * uScale + vec2(uPhase * 0.22, -uPhase * 0.14));",
+      "  float d = length((vUv - uPtr) * vec2(uAspect, 1.0));",
+      "  float field = smoothstep(uRadius, 0.0, d) * uStrength;",
+      "  float thresh = field * 1.12;",
+      "  if(n < thresh) discard;",
+      "  // 程序化戰術晶格面板紋理",
+      "  vec2 g = abs(fract(vUv * vec2(14.0, 9.0) - 0.5) - 0.5) / 0.04;",
+      "  float gridLine = 1.0 - min(min(g.x, g.y), 1.0);",
+      "  float ring = smoothstep(0.015, 0.0, abs(length((vUv - vec2(0.5)) * vec2(uAspect, 1.0)) - 0.34));",
+      "  float diag = smoothstep(0.45, 0.55, sin((vUv.x * 3.0 + vUv.y * 2.0 - uPhase * 0.6) * 6.2831));",
+      "  float border = step(0.02, vUv.x) * step(0.02, vUv.y) * step(vUv.x, 0.98) * step(vUv.y, 0.98);",
+      "  vec3 base = mix(uColBg * 1.45, uColAcc * 0.28, 0.35 + 0.35 * diag);",
+      "  base += uColAcc * (0.24 * gridLine + 0.45 * ring);",
+      "  base = mix(uColAcc * 0.65, base, border);",
+      "  float lit = smoothstep(uRadius * 1.9, uRadius * 0.6, d) * uStrength;",
+      "  base *= 0.6 + 0.75 * lit; // polish S3: wall dim 40%, hover-radius lit",
+      "  float edgeBand = 1.0 - smoothstep(0.0, 0.14, n - thresh);",
+      "  float hotMask = step(0.02, thresh);",
+      "  vec3 ember = mix(uColAcc, uColEmber, smoothstep(0.25, 0.85, edgeBand));",
+      "  vec3 col = mix(base, ember * 1.55, edgeBand * hotMask);",
+      "  gl_FragColor = vec4(col, 0.95);",
+      "}"
+    ].join("\n");
+
+    var VS_PTS = [
+      "attribute vec4 aSeed;",
+      "attribute vec2 aOrig;",
+      "uniform float uPhase;",
+      "uniform float uMode;",
+      "uniform float uRadius;",
+      "uniform float uStrength;",
+      "uniform float uAspect;",
+      "uniform float uDpr;",
+      "varying float vLife;",
+      "varying float vKind;",
+      "vec2 autoPtr(float ph){",
+      "  float a = ph * 6.2831853;",
+      "  return vec2(0.5 + 0.30 * cos(a), 0.5 + 0.22 * sin(a * 2.0));",
+      "}",
+      "void main(){",
+      "  float age;",
+      "  vec2 birth;",
+      "  if(uMode > 0.5){",
+      "    age = clamp((uPhase - aSeed.z), 0.0, 1.0);",
+      "    birth = aOrig;",
+      "  } else {",
+      "    age = fract(uPhase * (0.75 + 0.5 * aSeed.w) + aSeed.z);",
+      "    float emitPh = uPhase - age * 0.22;",
+      "    birth = autoPtr(emitPh) + (aOrig - 0.5) * uRadius * 0.85;",
+      "  }",
+      "  float ang = aSeed.x * 6.2831853 + age * (2.6 * (aSeed.y - 0.5));",
+      "  float spd = (0.08 + 0.22 * aSeed.w) * uStrength;",
+      "  vec2 drift = vec2(cos(ang), sin(ang)) * age * spd + vec2(0.0, age * 0.07);",
+      "  vec2 uv = birth + vec2(drift.x / uAspect, drift.y);",
+      "  vec2 ndc = uv * 2.0 - 1.0;",
+      "  gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);",
+      "  float life = sin(age * 3.14159265);",
+      "  vLife = (age >= 0.99 || age <= 0.001) ? 0.0 : life;",
+      "  vKind = aSeed.y;",
+      "  gl_PointSize = clamp((2.2 + 5.2 * aSeed.w) * life * uDpr, 0.0, 14.0);",
+      "}"
+    ].join("\n");
+
+    var FS_PTS = [
+      "precision mediump float;",
+      "varying float vLife;",
+      "varying float vKind;",
+      "uniform vec3 uColAcc;",
+      "uniform vec3 uColEmber;",
+      "void main(){",
+      "  if(vLife <= 0.01) discard;",
+      "  vec2 c = gl_PointCoord - 0.5;",
+      "  float r = length(c);",
+      "  if(r > 0.5) discard;",
+      "  float glow = pow(1.0 - r * 2.0, 1.8);",
+      "  vec3 col = mix(uColAcc, uColEmber, smoothstep(0.35, 0.85, vKind));",
+      "  gl_FragColor = vec4(col * 1.4, glow * vLife * 0.92);",
+      "}"
+    ].join("\n");
+
+    var progCard = link(VS_CARD, FS_CARD);
+    var progPts = link(VS_PTS, FS_PTS);
+    if (!progCard || !progPts) {
+      _dissolveGL = { backend: "2D-FALLBACK", render: null };
+      return _dissolveGL;
+    }
+
+    /* Card subdivided grid 24x16 */
+    var GX = 24, GY = 16, vArr = [], idxArr = [];
+    for (var iy = 0; iy <= GY; iy++) {
+      for (var ix = 0; ix <= GX; ix++) {
+        var u = ix / GX, v = iy / GY;
+        var px = (u - 0.5) * 1.68, py = (0.5 - v) * 1.48;
+        vArr.push(px, py, u, v);
+      }
+    }
+    for (var jy = 0; jy < GY; jy++) {
+      for (var jx = 0; jx < GX; jx++) {
+        var a = jy * (GX + 1) + jx, b = a + 1, c0 = a + GX + 1, d0 = c0 + 1;
+        idxArr.push(a, b, c0, b, d0, c0);
+      }
+    }
+    var cardVBO = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, cardVBO);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vArr), gl.STATIC_DRAW);
+    var cardIBO = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, cardIBO);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idxArr), gl.STATIC_DRAW);
+    var cardCount = idxArr.length;
+
+    /* Recycled GPU Point Pool (512 motes) */
+    var POOL = 512, seedArr = new Float32Array(POOL * 4), origArr = new Float32Array(POOL * 2);
+    function hh0(i, s) { var x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); }
+    for (var pi = 0; pi < POOL; pi++) {
+      seedArr[pi * 4] = hh0(pi, 11);
+      seedArr[pi * 4 + 1] = hh0(pi, 23);
+      seedArr[pi * 4 + 2] = pi / POOL;
+      seedArr[pi * 4 + 3] = hh0(pi, 37);
+      var ang0 = hh0(pi, 41) * Math.PI * 2, rad0 = Math.sqrt(hh0(pi, 53));
+      origArr[pi * 2] = 0.5 + 0.5 * Math.cos(ang0) * rad0;
+      origArr[pi * 2 + 1] = 0.5 + 0.5 * Math.sin(ang0) * rad0;
+    }
+    var seedVBO = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, seedVBO);
+    gl.bufferData(gl.ARRAY_BUFFER, seedArr, gl.DYNAMIC_DRAW);
+    var origVBO = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, origVBO);
+    gl.bufferData(gl.ARRAY_BUFFER, origArr, gl.DYNAMIC_DRAW);
+
+    function locMap(prog, unifs, attrs) {
+      var o = { u: {}, a: {} };
+      unifs.forEach(function (k) { o.u[k] = gl.getUniformLocation(prog, k); });
+      attrs.forEach(function (k) { o.a[k] = gl.getAttribLocation(prog, k); });
+      return o;
+    }
+    var lc = locMap(progCard, ["uPtr", "uRadius", "uStrength", "uPhase", "uScale", "uAspect", "uColAcc", "uColEmber", "uColBg"], ["aPos", "aUv"]);
+    var lp = locMap(progPts, ["uPhase", "uMode", "uRadius", "uStrength", "uAspect", "uDpr", "uColAcc", "uColEmber"], ["aSeed", "aOrig"]);
+
+    _dissolveGL = {
+      backend: "WEBGL-GLSL",
+      POOL: POOL,
+      canvas: off,
+      seedArr: seedArr,
+      origArr: origArr,
+      render: function (w, h, o) {
+        var dpr = Math.min(2, g.devicePixelRatio || 1);
+        var pw = Math.max(64, Math.round(w * dpr)), ph = Math.max(64, Math.round(h * dpr));
+        if (off.width !== pw || off.height !== ph) { off.width = pw; off.height = ph; }
+        gl.viewport(0, 0, pw, ph);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.enable(gl.BLEND);
+
+        var asp = w / Math.max(1, h);
+        /* Pass 1: Surface Dissolve Shader */
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.useProgram(progCard);
+        gl.bindBuffer(gl.ARRAY_BUFFER, cardVBO);
+        gl.enableVertexAttribArray(lc.a.aPos);
+        gl.vertexAttribPointer(lc.a.aPos, 2, gl.FLOAT, false, 16, 0);
+        gl.enableVertexAttribArray(lc.a.aUv);
+        gl.vertexAttribPointer(lc.a.aUv, 2, gl.FLOAT, false, 16, 8);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, cardIBO);
+
+        gl.uniform2f(lc.u.uPtr, o.ptrX, o.ptrY);
+        gl.uniform1f(lc.u.uRadius, o.radius);
+        gl.uniform1f(lc.u.uStrength, o.strength);
+        gl.uniform1f(lc.u.uPhase, o.phase);
+        gl.uniform1f(lc.u.uScale, o.noiseScale);
+        gl.uniform1f(lc.u.uAspect, asp);
+        gl.uniform3f(lc.u.uColAcc, o.colAcc[0], o.colAcc[1], o.colAcc[2]);
+        gl.uniform3f(lc.u.uColEmber, o.colEmber[0], o.colEmber[1], o.colEmber[2]);
+        gl.uniform3f(lc.u.uColBg, o.colBg[0], o.colBg[1], o.colBg[2]);
+        gl.drawElements(gl.TRIANGLES, cardCount, gl.UNSIGNED_SHORT, 0);
+
+        /* Pass 2: Recycled GPU Point Pool */
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        gl.useProgram(progPts);
+        gl.bindBuffer(gl.ARRAY_BUFFER, seedVBO);
+        if (o.interactive) {
+          gl.bufferData(gl.ARRAY_BUFFER, o.ringSeeds, gl.DYNAMIC_DRAW);
+        } else {
+          gl.bufferData(gl.ARRAY_BUFFER, seedArr, gl.DYNAMIC_DRAW);
+        }
+        gl.enableVertexAttribArray(lp.a.aSeed);
+        gl.vertexAttribPointer(lp.a.aSeed, 4, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, origVBO);
+        if (o.interactive) {
+          gl.bufferData(gl.ARRAY_BUFFER, o.ringOrigs, gl.DYNAMIC_DRAW);
+        } else {
+          gl.bufferData(gl.ARRAY_BUFFER, origArr, gl.DYNAMIC_DRAW);
+        }
+        gl.enableVertexAttribArray(lp.a.aOrig);
+        gl.vertexAttribPointer(lp.a.aOrig, 2, gl.FLOAT, false, 0, 0);
+
+        gl.uniform1f(lp.u.uPhase, o.interactive ? o.liveAge : o.phase);
+        gl.uniform1f(lp.u.uMode, o.interactive ? 1.0 : 0.0);
+        gl.uniform1f(lp.u.uRadius, o.radius);
+        gl.uniform1f(lp.u.uStrength, o.strength);
+        gl.uniform1f(lp.u.uAspect, asp);
+        gl.uniform1f(lp.u.uDpr, dpr);
+        gl.uniform3f(lp.u.uColAcc, o.colAcc[0], o.colAcc[1], o.colAcc[2]);
+        gl.uniform3f(lp.u.uColEmber, o.colEmber[0], o.colEmber[1], o.colEmber[2]);
+        gl.drawArrays(gl.POINTS, 0, POOL);
+
+        return off;
+      }
+    };
+    return _dissolveGL;
+  }
+
+  /* ── #82 hoverParticleDissolve：GPU 粒子池 × Noise Mask 懸停消散戰情組件 ── */
+  function hoverParticleDissolve(cv, _data, opt) {
+    var TX = g.A23Tex; if (!TX) throw new Error("A23Tex missing");
+    var K = TX.kit(TX.theme("#38bdf8")), V = K.V, EMBER = "#f59e0b";
+    var o = opt || {}, nFrames = 90, POOL = 512;
+    var acl = createDissolveACL();
+
+    /* 環形粒子緩衝池（Interactive Hover 模式專用，零 GC 配置） */
+    var ringSeeds = new Float32Array(POOL * 4), ringOrigs = new Float32Array(POOL * 2);
+    for (var ri0 = 0; ri0 < POOL; ri0++) {
+      ringSeeds[ri0 * 4] = K.hh(ri0, 11);
+      ringSeeds[ri0 * 4 + 1] = K.hh(ri0, 23);
+      ringSeeds[ri0 * 4 + 2] = -99.0;
+      ringSeeds[ri0 * 4 + 3] = K.hh(ri0, 37);
+      ringOrigs[ri0 * 2] = 0.5;
+      ringOrigs[ri0 * 2 + 1] = 0.5;
+    }
+
+    var hover = { active: false, uvX: 0.5, uvY: 0.5, lastX: 0.5, lastY: 0.5, ringIdx: 0, liveAge: 0, emitted: 0, vp: null };
+    var ctlRef = null;
+
+    function emitRing(ux, uy, count) {
+      for (var k = 0; k < count; k++) {
+        var idx = hover.ringIdx;
+        var jitA = K.hh(idx + hover.emitted, 71) * Math.PI * 2;
+        var jitR = 0.02 + 0.09 * K.hh(idx + hover.emitted, 83);
+        ringOrigs[idx * 2] = K.clamp(ux + Math.cos(jitA) * jitR, 0.03, 0.97);
+        ringOrigs[idx * 2 + 1] = K.clamp(uy + Math.sin(jitA) * jitR, 0.03, 0.97);
+        ringSeeds[idx * 4 + 2] = hover.liveAge;
+        hover.ringIdx = (idx + 1) % POOL;
+        hover.emitted++;
+      }
+    }
+
+    if (o.interactive !== false && !cv.__dissolveBound) {
+      cv.__dissolveBound = true;
+      cv.style.cursor = "crosshair";
+      cv.addEventListener("pointermove", function (e) {
+        if (!hover.vp) return;
+        var rect = cv.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var scaleX = (+cv.dataset.w || rect.width) / rect.width;
+        var scaleY = (+cv.dataset.h || rect.height) / rect.height;
+        var cx = (e.clientX - rect.left) * scaleX;
+        var cy = (e.clientY - rect.top) * scaleY;
+        var vp = hover.vp;
+        var ux = K.clamp((cx - vp.x) / Math.max(1, vp.w), 0.02, 0.98);
+        var uy = K.clamp((cy - vp.y) / Math.max(1, vp.h), 0.02, 0.98);
+        hover.active = true;
+        var dist = Math.hypot(ux - hover.lastX, uy - hover.lastY);
+        if (dist >= 0.006 || hover.emitted === 0) {
+          var burst = Math.min(24, Math.max(4, Math.round(dist * 260)));
+          hover.liveAge += 0.035;
+          emitRing(ux, uy, burst);
+          hover.lastX = ux; hover.lastY = uy;
+        }
+        hover.uvX = ux; hover.uvY = uy;
+        if (ctlRef && !ctlRef.playing) ctlRef.redraw();
+      });
+      cv.addEventListener("pointerleave", function () {
+        hover.active = false;
+        if (ctlRef && !ctlRef.playing) ctlRef.redraw();
+      });
+    }
+
+    function hexToVec(h) {
+      h = h.replace("#", "");
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255];
+    }
+    var colAcc = hexToVec(V.acc), colEmber = hexToVec(EMBER), colBg = hexToVec(V.bg);
+
+    function drawFallback2D(c, vp, ph, ptrX, ptrY, rad, str) {
+      c.save(); c.beginPath(); c.rect(vp.x, vp.y, vp.w, vp.h); c.clip();
+      var cols = 22, rows = 14, cw = vp.w / cols, ch = vp.h / rows;
+      for (var r0 = 0; r0 < rows; r0++) {
+        for (var c0 = 0; c0 < cols; c0++) {
+          var u = (c0 + 0.5) / cols, v = (r0 + 0.5) / rows;
+          var n = K.hh(c0 * 31 + r0, Math.floor(ph * 12));
+          var d = Math.hypot((u - ptrX) * (vp.w / Math.max(1, vp.h)), v - ptrY);
+          var f = K.clamp(1 - d / rad, 0, 1) * str;
+          if (n < f * 1.1) continue;
+          var edge = n < f * 1.1 + 0.16 && f > 0.04;
+          var lit = K.clamp(1 - d / (rad * 1.9), 0, 1) * str; /* polish S3: dim wall, lit near hover */
+          c.fillStyle = edge ? K.rgba(EMBER, 0.9) : K.rgba(V.acc, (0.13 + 0.18 * n) * (1 + 1.6 * lit));
+          c.fillRect(vp.x + c0 * cw + 1, vp.y + r0 * ch + 1, Math.max(1, cw - 2), Math.max(1, ch - 2));
+        }
+      }
+      var gx = vp.x + ptrX * vp.w, gy = vp.y + ptrY * vp.h, gr0 = Math.max(vp.w, vp.h) * rad * 0.9;
+      var gg = c.createRadialGradient(gx, gy, 0, gx, gy, gr0);
+      gg.addColorStop(0, K.rgba(EMBER, 0.28 * str)); gg.addColorStop(1, K.rgba(EMBER, 0));
+      c.globalCompositeOperation = "lighter";
+      c.fillStyle = gg; c.fillRect(gx - gr0, gy - gr0, gr0 * 2, gr0 * 2);
+      for (var pi = 0; pi < 96; pi++) {
+        var age = (ph * 1.5 + pi / 96) % 1;
+        var ang = K.hh(pi, 11) * Math.PI * 2 + age * 2.2;
+        var px = vp.x + (ptrX + Math.cos(ang) * age * 0.18) * vp.w;
+        var py = vp.y + (ptrY + Math.sin(ang) * age * 0.18 - age * 0.06) * vp.h;
+        c.fillStyle = K.rgba(pi % 3 === 0 ? EMBER : V.acc3, Math.sin(age * Math.PI) * 0.85);
+        c.beginPath(); c.arc(px, py, 1.5 + 2 * Math.sin(age * Math.PI), 0, Math.PI * 2); c.fill();
+      }
+      c.globalCompositeOperation = "source-over";
+      c.restore();
+    }
+
+    ctlRef = driver(nFrames, function (t) {
+      var s = fit(cv, V.bg), c = s.c, w = s.w, h = s.h, compact = w < 380;
+      var f = K.infoFont(w), F = compact ? f + 2 : f, pad = compact ? 6 : 10, gap = compact ? 5 : 8, topH = compact ? 16 : 22;
+      var u = K.clamp(t / (nFrames - 1), 0, 1);
+      var ph = u * 2.0;
+      if (hover.active) hover.liveAge += 0.022;
+
+      K.dotGrid(c, 0, 0, w, h, compact ? 6 : 8, V.dot);
+      K.tx(c, K.fitM(c, compact ? "SHADER · PARTICLE DISSOLVE" : "SHADER · HOVER PARTICLE DISSOLVE · GPU POOL + NOISE MASK", w * 0.68, F, "700"), pad, topH * 0.5, F, V.dim, "left", "700");
+      K.tx(c, hover.active ? "HOVER ACTIVE" : acl.backend, w - pad, topH * 0.5, F, hover.active ? EMBER : V.acc2, "right", "700");
+
+      function head(b, l, r) {
+        K.pane(c, b); K.specEdge(c, b.x + 3, b.y + 1, b.w - 6);
+        var hy = b.y + 4 + F * 0.5;
+        K.tx(c, K.fitM(c, l, b.w * (r ? 0.58 : 0.9), F, "700"), b.x + 6, hy, F, V.dim, "left", "700");
+        if (r) K.tx(c, K.fitM(c, r, b.w * 0.4, F, "700"), b.x + b.w - 6, hy, F, V.acc2, "right", "700");
+        return b.y + F + 8;
+      }
+
+      var bodyY = topH + 2, bodyH = h - bodyY - pad, bodyW = w - pad * 2;
+      var leftW = compact ? bodyW : Math.round(bodyW * 0.61), rightX = pad + leftW + gap, rightW = bodyW - leftW - gap;
+      var bV = { x: pad, y: bodyY, w: leftW, h: compact ? Math.round(bodyH * 0.64) : bodyH };
+      var bM = compact ? { x: pad, y: bV.y + bV.h + gap, w: bodyW, h: bodyH - bV.h - gap } : { x: rightX, y: bodyY, w: rightW, h: Math.round(bodyH * 0.34) };
+      var bP = compact ? null : { x: rightX, y: bM.y + bM.h + gap, w: rightW, h: Math.round(bodyH * 0.24) };
+      var bK = compact ? null : { x: rightX, y: bP.y + bP.h + gap, w: rightW, h: bodyY + bodyH - (bP.y + bP.h + gap) };
+
+      /* ── 01 SHADER VIEWPORT：WebGL 粒子池與 Noise Mask 消散主視口 ── */
+      var vTop = head(bV, compact ? "01 DISSOLVE" : "01 SHADER · GPU DISSOLVE", hover.active ? "POINTER LOCK" : "AUTO SCAN");
+      var vp = { x: bV.x + 6, y: vTop + 2, w: bV.w - 12, h: bV.y + bV.h - vTop - 8 };
+      hover.vp = vp;
+      var autoA = ph * Math.PI * 2;
+      var ptrX = hover.active ? hover.uvX : (0.5 + 0.30 * Math.cos(autoA));
+      var ptrY = hover.active ? hover.uvY : (0.5 + 0.22 * Math.sin(autoA * 2.0));
+      var radius = 0.34, strength = hover.active ? 1.0 : (0.78 + 0.22 * Math.sin(ph * Math.PI * 4)), noiseScale = 6.5;
+
+      if (acl.render) {
+        var glCanvas = acl.render(vp.w, vp.h, {
+          ptrX: ptrX, ptrY: ptrY, radius: radius, strength: strength, phase: ph, noiseScale: noiseScale,
+          colAcc: colAcc, colEmber: colEmber, colBg: colBg,
+          interactive: hover.active, liveAge: hover.liveAge, ringSeeds: ringSeeds, ringOrigs: ringOrigs
+        });
+        c.drawImage(glCanvas, vp.x, vp.y, vp.w, vp.h);
+      } else {
+        drawFallback2D(c, vp, ph, ptrX, ptrY, radius, strength);
+      }
+
+      /* 游標鎖定準星與消散影響圈（疊加於主畫布 2D 層） */
+      var pxX = vp.x + ptrX * vp.w, pxY = vp.y + ptrY * vp.h, pxR = radius * vp.h;
+      c.save(); c.beginPath(); c.rect(vp.x, vp.y, vp.w, vp.h); c.clip();
+      c.setLineDash([3, 3]); c.strokeStyle = hover.active ? K.rgba(EMBER, 0.78) : K.rgba(V.acc2, 0.45);
+      c.lineWidth = 1; c.beginPath(); c.arc(pxX, pxY, pxR, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = hover.active ? EMBER : V.acc3; c.lineWidth = 1.2;
+      K.ln(c, pxX - 8, pxY, pxX + 8, pxY); K.ln(c, pxX, pxY - 8, pxX, pxY + 8);
+      if (!compact) {
+        K.tx(c, "UV(" + ptrX.toFixed(2) + "," + ptrY.toFixed(2) + ")", K.clamp(pxX + 10, vp.x + 4, vp.x + vp.w - 86), K.clamp(pxY - 10, vp.y + 10, vp.y + vp.h - 10), F, hover.active ? EMBER : V.acc3, "left", "600");
+      }
+      c.restore();
+      if (!compact) {
+        K.tx(c, hover.active ? "移動游標觸發即時消散" : "懸停此視口可接管消散場", vp.x + 6, vp.y + vp.h - F * 0.65, F, V.dim, "left", "600");
+      }
+
+      /* ── 02 NOISE MASK：FBM 閾值剖面與顯影曲線 ── */
+      var mTop = head(bM, compact ? "02 NOISE MASK" : "02 FBM NOISE MASK", "SCALE " + noiseScale.toFixed(1));
+      var mi = { x: bM.x + 8, y: mTop + 2, w: bM.w - 16, h: bM.y + bM.h - mTop - 8 };
+      var discardPct = Math.round(K.clamp(strength * 0.38, 0, 0.95) * 100);
+      K.activeHalo(c, bM.x + 4, bM.y + 4, bM.w - 8, bM.h - 8, hover.active ? 14 : 7);
+      K.develop(c, mi, K.clamp(0.35 + 0.65 * Math.abs(Math.sin(ph * Math.PI)), 0, 1), function (cx, col, lit) {
+        var cutY = mi.y + mi.h * (1 - strength * 0.52);
+        cx.strokeStyle = EMBER; cx.lineWidth = 1; cx.setLineDash([2, 2]);
+        K.ln(cx, mi.x, cutY, mi.x + mi.w, cutY); cx.setLineDash([]);
+        cx.strokeStyle = col; cx.lineWidth = lit ? 1.6 : 1; cx.beginPath();
+        for (var xi = 0; xi <= 48; xi++) {
+          var xx = xi / 48;
+          var ny = 0.5 + 0.34 * Math.sin(xx * 11 + ph * 4) + 0.14 * Math.cos(xx * 23 - ph * 6);
+          var py = mi.y + mi.h * (1 - K.clamp(ny, 0.05, 0.95));
+          if (xi) cx.lineTo(mi.x + mi.w * xx, py); else cx.moveTo(mi.x + mi.w * xx, py);
+        }
+        cx.stroke();
+      });
+      if (!compact) {
+        K.tx(c, "DISCARD < THRESH", mi.x + 4, mi.y + F * 0.6, F, EMBER, "left", "600");
+        K.tx(c, discardPct + "% MASKED", mi.x + mi.w - 4, mi.y + F * 0.6, F, V.ink, "right", "600");
+      }
+
+      /* ── 03 GPU POINT POOL：環形緩衝粒子池狀態 ── */
+      if (bP && bP.h > F * 3) {
+        var pTop = head(bP, "03 GPU POINT POOL", POOL + " RING");
+        var activeCount = hover.active ? Math.min(POOL, Math.max(32, Math.round(POOL * 0.62))) : Math.round(POOL * (0.45 + 0.35 * strength));
+        var ratio = activeCount / POOL;
+        var barX = bP.x + 10, barW = bP.w - 20, barY = pTop + 6, barH = Math.max(8, Math.round(F * 0.95));
+        K.roundRect(c, barX, barY, barW, barH, 3); c.fillStyle = V.track; c.fill();
+        K.roundRect(c, barX, barY, Math.max(4, barW * ratio), barH, 3); c.fillStyle = hover.active ? EMBER : V.acc; c.fill();
+        K.kvPort(c, bP.x + 0.5, barY + barH * 0.5, true);
+        var lY = barY + barH + F + 4;
+        if (lY < bP.y + bP.h - 4) K.leader(c, "ACTIVE MOTES", activeCount + " / " + POOL, barX, bP.x + bP.w - 8, lY, F, hover.active);
+        if (lY + F + 4 < bP.y + bP.h - 2) K.leader(c, "RECYCLE", "BUFFER SUBDATA", barX, bP.x + bP.w - 8, lY + F + 4, F, false);
+      }
+
+      /* ── 04 TELEMETRY：Shader 管線遙測鍵值 ── */
+      if (bK && bK.h > F * 3) {
+        var kTop = head(bK, "04 SHADER TELEMETRY", null);
+        K.kvBlock(c, { x: bK.x + 3, y: kTop, w: bK.w - 6, h: bK.y + bK.h - kTop - 2 }, [
+          ["BACKEND", acl.backend, acl.render != null],
+          ["POOL", POOL + " GPU PTS", false],
+          ["RADIUS", (radius * 100).toFixed(0) + "% UV", hover.active],
+          ["MASK", "3-OCTAVE FBM", false],
+          ["VERTEX", "24×16 GRID DISP", false],
+          ["MODE", hover.active ? "LIVE HOVER" : "SEEK SYNC", hover.active]
+        ], F, bK.x + 0.5);
+      }
+
+      return "Frame " + (Math.round(t) + 1) + "/" + nFrames;
+    }, o);
+    return ctlRef;
+  }
+
   A23.glassMonolith = glassMonolith;
+  A23.hoverParticleDissolve = hoverParticleDissolve;
   g.A23Charts = A23;
 })(window);

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>UI 意圖查詢｜412 元件</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔍</text></svg>">
+<link rel="stylesheet" href="#vault-only">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: var(--cis-bg, #0d1117); --panel: var(--cis-surface, #161b22); --line: var(--cis-border, #30363d);
+    --ink: var(--cis-ink, #e6edf3); --mute: var(--cis-ink-muted, #8b949e);
+    --acc: var(--cis-acc-ink, #58a6ff); --acc-bg: var(--cis-acc-bg, rgba(88, 166, 255, 0.14));
+    --warn: var(--cis-warn-ink, #d29922); --warn-bg: var(--cis-warn-bg, rgba(210, 153, 34, 0.15));
+    --ok: var(--cis-ok-ink, #3fb950); --ok-bg: var(--cis-ok-bg, rgba(63, 185, 80, 0.14));
+    accent-color: var(--acc);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  header { padding: 12px 16px 4px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; }
+  .hdr-total { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; color: var(--acc); background: var(--acc-bg); border: 1px solid rgba(88, 166, 255, 0.4); border-radius: 999px; padding: 4px 8px; white-space: nowrap; }
+  header a { color: var(--acc); text-decoration: none; font-size: 13px; }
+  body.embed header { display: none; }
+  .wrap { padding: 8px 16px 24px; }
+  .seg { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+  .seg button, .chip { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; font: inherit; }
+  .seg button[aria-pressed="true"] { border-color: var(--acc); background: var(--acc-bg); color: var(--acc); }
+  .seg button small, .opt small { color: var(--mute); margin-left: 4px; }
+  .facets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  details.fd { position: relative; }
+  details.fd summary { list-style: none; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 4px 8px; cursor: pointer; user-select: none; }
+  details.fd summary::-webkit-details-marker { display: none; }
+  details.fd[open] summary, details.fd.has summary { border-color: var(--acc); color: var(--acc); }
+  .menu { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 180px; max-height: 320px; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+  .opt { display: flex; align-items: center; gap: 4px; padding: 4px 4px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+  .opt:hover { background: rgba(255, 255, 255, 0.05); }
+  .opt.zero { opacity: 0.38; cursor: not-allowed; }
+  .opt .x { margin-left: auto; color: var(--mute); font-size: 12px; }
+  .qrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+  .qrow input { flex: 1 1 240px; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); padding: 8px 8px; font: inherit; }
+  .qrow input:focus { outline: 2px solid var(--acc); outline-offset: -1px; }
+  .qrow button { border: 1px solid var(--line); background: var(--panel); color: var(--mute); border-radius: 8px; padding: 4px 12px; min-inline-size: 24px; min-block-size: 32px; cursor: pointer; font: inherit; }
+  .qrow button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .qrow button.spec-btn { border-color: var(--acc); background: var(--acc-bg); color: var(--acc); font-weight: 700; }
+  .qrow button.spec-btn:hover:not(:disabled) { background: var(--acc); color: var(--bg); }
+  .qrow button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .spec-status { font-size: 12px; color: var(--ok); opacity: 0; transition: opacity 150ms ease; min-height: 18px; }
+  .spec-status.show { opacity: 1; }
+  .spec-status.err { color: var(--warn); }
+  @media (prefers-reduced-motion: reduce) { .spec-status { transition: none; } }
+  .sel { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; min-height: 28px; margin-bottom: 8px; color: var(--mute); }
+  .chip { padding: 4px 8px; font-size: 13px; }
+  .chip.neg { border-color: var(--warn); color: var(--warn); }
+  .stat { color: var(--mute); margin: 4px 0 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 8px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .card h3 { margin: 0; font-size: 15px; min-width: 0; }
+  .card h3 a { color: var(--ink); text-decoration: none; }
+  .card h3 a:hover { color: var(--acc); }
+  .pick-btn { display: inline-flex; align-items: center; gap: 4px; flex: none; border: 1px solid var(--acc); background: var(--acc-bg); color: var(--acc); border-radius: 6px; padding: 4px 8px; min-inline-size: 24px; min-block-size: 28px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .pick-btn:hover { background: var(--acc); color: var(--bg); }
+  .pick-btn:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  body.embed #clearPickBtn { display: none; }
+  .pick-btn.picked { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); }
+  .card .zh { color: var(--mute); font-size: 13px; }
+  .card .d { color: var(--mute); font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tag { font-size: 11px; border-radius: 4px; padding: 4px 4px; background: rgba(255, 255, 255, 0.06); color: var(--mute); }
+  .tag.src { background: var(--acc-bg); color: var(--acc); }
+  .tag.nr { background: var(--warn-bg); color: var(--warn); }
+  .empty { color: var(--mute); padding: 24px 0; }
+  .gaphd { grid-column: 1 / -1; color: var(--warn); font-size: 13px; }
+  .tag.gap { background: var(--warn-bg); color: var(--warn); }
+  .tag.ok { background: var(--ok-bg); color: var(--ok); }
+</style>
+<style id="publish-a23">a[href="#vault-only"]{display:none!important}#islandNav:not(:has(a:not([href="#vault-only"]))),#islandNav .isn-row1:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd-sep:not(:has(~ a:not([href="#vault-only"]))){display:none!important}</style>
+</head>
+<body>
+<header>
+  <h1>🔍 UI 意圖查詢</h1>
+  <span id="hdrTotal" class="hdr-total" aria-live="polite"></span>
+  <span id="meta" class="stat"></span>
+  <a href="chart_grid.html#tab=base">📊 型錄 chart_grid →</a>
+  <a href="#vault-only">📐 設計指引 →</a>
+</header>
+<div class="wrap">
+  <div class="seg" id="ioSeg" role="group" aria-label="輸入／處理／輸出"></div>
+  <div class="facets" id="facets"></div>
+  <div class="qrow">
+    <input id="q" list="qList" placeholder="打名稱、中文或同義詞：甘特、Gantt、流動性、上傳…（Enter 轉成條件）" autocomplete="off" aria-label="自由查詢">
+    <datalist id="qList"></datalist>
+    <button type="button" id="clearBtn" title="清除篩選條件（保留已選原語）">清除篩選</button>
+    <button type="button" id="exportSpecBtn" class="spec-btn" disabled title="複製已選原語的 M2M JSON 契約">匯出原語 Spec (0)</button>
+    <button type="button" id="clearPickBtn" disabled title="清空已選原語">清空已選</button>
+    <button type="button" id="missBtn" title="匯出查無結果的詞（localStorage）">匯出未命中</button>
+    <span id="specStatus" class="spec-status" role="status"></span>
+  </div>
+  <div class="sel" id="sel"></div>
+  <div class="stat" id="stat"></div>
+  <div class="grid" id="grid"></div>
+</div>
+<script src="ui_intent_index.js"></script>
+<script src="supply_gap_index.js"></script>
+<script>
+(function () {
+  var D = window.A23_UI_INTENT;
+  var $ = function (id) { return document.getElementById(id); };
+  var isEmbed = /[?&]embed=1/.test(location.search);
+  if (isEmbed) document.body.classList.add('embed');
+  var pickSet = {};
+  if (!D) { $('grid').innerHTML = '<div class="empty">找不到 ui_intent_index.js，請先跑 ui_intent_index_build.py --build</div>'; return; }
+  var MISS_KEY = 'a23_ui_intent_miss';
+  var STATE_KEY = 'a23_ui_search_state_v1';
+  var SEC = ['data', 'task', 'form', 'scene', 'interact', 'anim', 'load_cog', 'load_render', 'avail', 'tech'];
+  var want = {}, neg = {}, text = '';
+  var parentTargetOrigin = /^https?:$/.test(location.protocol) ? location.origin : '*';
+  var lastStatusMsg = '', statusTimer = null;
+
+  function saveState() {
+    try {
+      sessionStorage.setItem(STATE_KEY, JSON.stringify({
+        want: want, neg: neg, text: text, pickKeys: Object.keys(pickSet)
+      }));
+    } catch (e) { /* storage blocked */ }
+  }
+  function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function cleanMap(m) {
+    var o = {};
+    Object.keys(m).forEach(function (fc) {
+      if (!own(D.facets, fc) || !Array.isArray(m[fc])) return;
+      var a = m[fc].filter(function (c) { return typeof c === 'string' && own(D.facets[fc].values, c); });
+      if (a.length) o[fc] = a;
+    });
+    return o;
+  }
+  function addPickKeys(keys) {
+    var known = Object.create(null);
+    D.items.forEach(function (x, idx) { known[String(x.k || x.id || x.n || idx)] = 1; });
+    keys.forEach(function (k) { if (typeof k === 'string' && known[k]) pickSet[k] = 1; });
+  }
+  function loadState() {
+    try {
+      var raw = sessionStorage.getItem(STATE_KEY);
+      if (!raw) return;
+      var s = JSON.parse(raw);
+      if (s && typeof s === 'object') {
+        if (s.want && typeof s.want === 'object') want = cleanMap(s.want);
+        if (s.neg && typeof s.neg === 'object') neg = cleanMap(s.neg);
+        if (typeof s.text === 'string') { text = s.text; if ($('q')) $('q').value = text; }
+        if (Array.isArray(s.pickKeys)) addPickKeys(s.pickKeys);
+      }
+    } catch (e) { /* ignore malformed state */ }
+  }
+  loadState();
+
+  function isTrustedParentMessage(ev) {
+    if (ev.source !== window.parent) return false;
+    if (!/^https?:$/.test(location.protocol)) return true;
+    try {
+      if ('Origin' in globalThis) {
+        var sender = null;
+        try { sender = Origin.from(ev); } catch (_) { sender = Origin.from(ev.origin); }
+        return sender.isSameOrigin(Origin.from(self));
+      }
+      var u = new URL(ev.origin);
+      return u.origin !== 'null' && u.origin === location.origin;
+    } catch (e) { return false; }
+  }
+
+  function updatePickControls() {
+    var n = Object.keys(pickSet).length;
+    if ($('exportSpecBtn')) {
+      $('exportSpecBtn').textContent = '匯出原語 Spec (' + n + ')';
+      $('exportSpecBtn').disabled = n === 0;
+    }
+    if ($('clearPickBtn')) $('clearPickBtn').disabled = n === 0;
+  }
+
+  function reportStatus(msg, ok) {
+    var el = $('specStatus');
+    if (!el) return;
+    clearTimeout(statusTimer);
+    if (msg === lastStatusMsg) msg += '\u00A0';
+    lastStatusMsg = msg;
+    el.classList.remove('show', 'err');
+    el.textContent = '';
+    if (!ok) el.classList.add('err');
+    requestAnimationFrame(function () {
+      el.textContent = msg;
+      el.classList.add('show');
+    });
+    statusTimer = setTimeout(function () {
+      el.classList.remove('show', 'err');
+      el.textContent = '';
+    }, 2400);
+  }
+
+  function legacyCopy(str) {
+    var prev = document.activeElement;
+    var ta = document.createElement('textarea');
+    ta.value = str;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { return document.execCommand('copy'); }
+    catch (e) { return false; }
+    finally {
+      ta.remove();
+      if (prev && typeof prev.focus === 'function') prev.focus({ preventScroll: true });
+    }
+  }
+
+  function buildPrimitiveSpec() {
+    var keys = Object.keys(pickSet);
+    var list = [];
+    keys.forEach(function (k) {
+      var it = D.items.find(function (x, idx) { return String(x.k || x.id || x.n || idx) === k; });
+      if (!it) return;
+      var href = it.u || ('chart_grid.html#tab=' + D.src_tab[it.s]);
+      var facets = {};
+      ['io', 'task', 'data', 'scene', 'interact', 'load_render'].forEach(function (fc) {
+        var v = vals(it, fc);
+        if (v.length) facets[fc] = v;
+      });
+      list.push({
+        id: it.k || it.id || k,
+        name: it.n || '',
+        zh: it.z || '',
+        src: D.src_label[it.s] || it.s || '',
+        facets: facets,
+        url: href
+      });
+    });
+    return {
+      schema: 'a23.ui_primitive_spec.v1',
+      index_built_at: D.built_at || '',
+      count: list.length,
+      primitives: list
+    };
+  }
+  var srcCounts = {};
+  D.items.forEach(function (it) { srcCounts[it.s] = (srcCounts[it.s] || 0) + 1; });
+  var srcSummary = Object.keys(D.src_label).map(function (k) { return D.src_label[k] + ' ' + (srcCounts[k] || 0); }).join(' · ');
+  if ($('hdrTotal')) {
+    $('hdrTotal').textContent = '總計 ' + D.total + ' 元件';
+    $('hdrTotal').title = srcSummary;
+  }
+  $('meta').textContent = srcSummary + '｜建置 ' + D.built_at;
+  document.title = 'UI 意圖查詢｜' + D.total + ' 元件';
+
+  function vals(it, fc) { var v = it.f[fc]; return v == null ? [] : (Array.isArray(v) ? v : [v]); }
+  function lbl(fc, code) { return (D.facets[fc].values[code] || code); }
+  function match(it, skip) {
+    for (var fc in want) {
+      if (fc === skip || !want[fc].length) continue;
+      var iv = vals(it, fc), ok = false;
+      for (var i = 0; i < want[fc].length; i++) if (iv.indexOf(want[fc][i]) >= 0) { ok = true; break; }
+      if (!ok) return false;
+    }
+    for (var nf in neg) for (var j = 0; j < neg[nf].length; j++) if (vals(it, nf).indexOf(neg[nf][j]) >= 0) return false;
+    if (text) {
+      var hay = (it.n + ' ' + it.z + ' ' + it.d + ' ' + (it.kw || []).join(' ') + ' ' + it.c).toLowerCase();
+      if (hay.indexOf(text) < 0) return false;
+    }
+    return true;
+  }
+  function countFor(fc, code) {
+    var n = 0;
+    D.items.forEach(function (it) { if (match(it, fc) && vals(it, fc).indexOf(code) >= 0) n++; });
+    return n;
+  }
+  function toggle(map, fc, code) {
+    var a = map[fc] || (map[fc] = []), i = a.indexOf(code);
+    if (i >= 0) a.splice(i, 1); else a.push(code);
+    if (!a.length) delete map[fc];
+  }
+  function resolve(q) {
+    var ql = q.trim().toLowerCase();
+    for (var s in D.synonyms) if (s.toLowerCase() === ql) return D.synonyms[s];
+    for (var fc in D.facets) for (var c in D.facets[fc].values) {
+      if (c.toLowerCase() === ql || D.facets[fc].values[c].toLowerCase() === ql) return fc + ':' + c;
+    }
+    return null;
+  }
+  function logMiss(q) {
+    try {
+      var m = JSON.parse(localStorage.getItem(MISS_KEY) || '{}');
+      m[q] = (m[q] || 0) + 1;
+      localStorage.setItem(MISS_KEY, JSON.stringify(m));
+    } catch (e) { /* storage blocked */ }
+  }
+
+  function renderIo() {
+    var html = '';
+    Object.keys(D.facets.io.values).forEach(function (c) {
+      var on = (want.io || []).indexOf(c) >= 0;
+      html += '<button type="button" data-c="' + c + '" aria-pressed="' + on + '">' + lbl('io', c) + '<small>' + countFor('io', c) + '</small></button>';
+    });
+    $('ioSeg').innerHTML = html;
+  }
+  function renderFacets() {
+    var openFc = (document.querySelector('details.fd[open]') || {}).dataset;
+    openFc = openFc ? openFc.fc : null;
+    var html = '';
+    SEC.forEach(function (fc) {
+      var F = D.facets[fc], has = (want[fc] || []).length + (neg[fc] || []).length;
+      html += '<details class="fd' + (has ? ' has' : '') + '" data-fc="' + fc + '"' + (fc === openFc ? ' open' : '') + '><summary title="' + (F.def || '') + '">' + F.label + (has ? '（' + has + '）' : '') + ' ▾</summary><div class="menu">';
+      Object.keys(F.values).forEach(function (c) {
+        var n = countFor(fc, c), on = (want[fc] || []).indexOf(c) >= 0, ng = (neg[fc] || []).indexOf(c) >= 0;
+        html += '<label class="opt' + (n || on ? '' : ' zero') + '"><input type="checkbox" data-fc="' + fc + '" data-c="' + c + '"' + (on ? ' checked' : '') + (n || on ? '' : ' disabled') + '>' + F.values[c] + '<small>' + n + '</small><span class="x" data-neg="' + fc + ':' + c + '" title="排除">' + (ng ? '已排除' : '排除') + '</span></label>';
+      });
+      html += '</div></details>';
+    });
+    $('facets').innerHTML = html;
+  }
+  function renderSel() {
+    var html = '';
+    Object.keys(want).forEach(function (fc) { want[fc].forEach(function (c) { html += '<button type="button" class="chip" data-rm="w|' + fc + '|' + c + '">' + D.facets[fc].label + '=' + lbl(fc, c) + ' ×</button>'; }); });
+    Object.keys(neg).forEach(function (fc) { neg[fc].forEach(function (c) { html += '<button type="button" class="chip neg" data-rm="n|' + fc + '|' + c + '">排除 ' + lbl(fc, c) + ' ×</button>'; }); });
+    if (text) html += '<button type="button" class="chip" data-rm="t">全文「' + text + '」 ×</button>';
+    $('sel').innerHTML = html || '尚未選條件';
+  }
+  function aliasTargets(q) {
+    var ql = (q || '').trim().toLowerCase(), al = D.aliases || {};
+    for (var k in al) if (k.toLowerCase() === ql) return Array.isArray(al[k]) ? al[k] : [al[k]];
+    return null;
+  }
+  function renderGrid() {
+    var hits = D.items.filter(function (it) { return match(it, null); });
+    var hasFacet = Object.keys(want).some(function (fc) { return (want[fc] || []).length > 0; }) || Object.keys(neg).some(function (fc) { return (neg[fc] || []).length > 0; });
+    var pageHits = (!hasFacet && text && D.pages) ? D.pages.filter(function (p) {
+      var hay = (p.n + ' ' + p.d + ' ' + (p.kw || []).join(' ') + ' ' + p.c).toLowerCase();
+      return hay.indexOf(text) >= 0;
+    }) : [];
+    var al = aliasTargets(text);
+    if (al && hits.length > 1) {
+      hits.sort(function (a, b) {
+        var ia = al.indexOf(a.k), ib = al.indexOf(b.k);
+        if (ia < 0 && ib < 0) return 0;
+        if (ia < 0) return 1;
+        if (ib < 0) return -1;
+        return ia - ib;
+      });
+    }
+    $('stat').textContent = '結果 ' + hits.length + ' / ' + D.total + '（跨 5 來源）' + (pageHits.length ? '｜完整頁面 ' + pageHits.length : '');
+    if (!hits.length && !pageHits.length) { var gh = gapCards(); $('grid').innerHTML = gh || '<div class="empty">0 筆。移除部分條件，或改用其他詞。</div>'; return; }
+    var itemHtml = hits.map(function (it, idx) {
+      var href = it.u || ('chart_grid.html#tab=' + D.src_tab[it.s]);
+      var tags = '<span class="tag src">' + D.src_label[it.s] + '</span>';
+      ['io', 'task', 'data', 'scene', 'load_render'].forEach(function (fc) {
+        vals(it, fc).forEach(function (c) { tags += '<span class="tag">' + lbl(fc, c) + '</span>'; });
+      });
+      if (it.nr && it.nr.length) tags += '<span class="tag nr" title="LLM 未能從詞表選出：' + it.nr.join(',') + '">待複核</span>';
+      var itemKey = String(it.k || it.id || it.n || idx);
+      var isPicked = !!pickSet[itemKey];
+      var pickTxt = isEmbed ? (isPicked ? '✓ 已帶入' : '➕ 帶入') : (isPicked ? '✓ 已選' : '＋ 選取');
+      var pickBtn = '<button type="button" class="pick-btn' + (isPicked ? ' picked' : '') + '" data-pick-key="' + itemKey.replace(/"/g, '&quot;') + '" aria-pressed="' + isPicked + '" aria-label="' + (isEmbed ? '帶入 ' : '選取 ') + String(it.n || '').replace(/"/g, '&quot;') + '">' + pickTxt + '</button>';
+      return '<div class="card"><div class="card-head"><h3><a href="' + href + '" target="_blank" rel="noopener">' + it.n + '</a></h3>' + pickBtn + '</div>' +
+        (it.z && it.z !== it.n ? '<div class="zh">' + it.z + '</div>' : '') +
+        (it.d ? '<div class="d">' + it.d + '</div>' : '') + '<div class="tags">' + tags + '</div></div>';
+    }).join('');
+    var pageHtml = pageHits.map(function (p) {
+      return '<div class="card"><div class="card-head"><h3><a href="' + p.href + '" target="_blank" rel="noopener">' + p.n + '</a></h3></div>' +
+        (p.d ? '<div class="d">' + p.d + '</div>' : '') + '<div class="tags"><span class="tag src">完整頁面</span></div></div>';
+    }).join('');
+    $('grid').innerHTML = itemHtml + pageHtml;
+  }
+  // 查無結果對照：比對 supply 缺口待辦（supply_gap_index.js）
+  function gapCards() {
+    var G = window.A23_UI_GAP; if (!G || !text) return '';
+    var q = text.toLowerCase(), hit = G.items.filter(function (g) {
+      if (g.st === 'done') return false; // 已併入 ui_intent_index（sg.*），只列待辦
+      if ((g.n + ' ' + g.z).toLowerCase().indexOf(q) >= 0) return true;
+      return (g.kw || []).some(function (k) { k = k.toLowerCase(); return k.indexOf(q) >= 0 || ((k.length >= 4 || /[^\x00-\x7f]/.test(k)) && q.indexOf(k) >= 0); });
+    });
+    if (!hit.length) return '';
+    return '<div class="gaphd">' + D.total + ' 元件查無「' + text + '」；命中 supply 補缺清單 ' + hit.length + ' 項：</div>' + hit.map(function (g) {
+      var done = g.st === 'done';
+      return '<div class="card"><h3><a href="' + G.page + '#' + g.id + '" target="_blank" rel="noopener">' + g.n + '</a></h3><div class="zh">' + g.z + '</div>' +
+        (g.near ? '<div class="d">近似既有：' + g.near + '</div>' : '') + '<div class="tags"><span class="tag gap">補缺 ' + g.g + ' 級</span>' +
+        (done ? '<span class="tag ok">已自製</span>' : '<span class="tag nr">待辦</span>') + '</div></div>';
+    }).join('');
+  }
+  function render() { saveState(); renderIo(); renderFacets(); renderSel(); renderGrid(); updatePickControls(); }
+
+  // datalist：同義詞＋詞表 label＋名稱
+  (function () {
+    var seen = {}, opts = [];
+    function add(v) { if (v && !seen[v]) { seen[v] = 1; opts.push('<option value="' + String(v).replace(/"/g, '&quot;') + '">'); } }
+    Object.keys(D.synonyms).forEach(add);
+    Object.keys(D.aliases || {}).forEach(add);
+    Object.keys(D.facets).forEach(function (fc) { Object.keys(D.facets[fc].values).forEach(function (c) { add(D.facets[fc].values[c]); }); });
+    D.items.forEach(function (it) { add(it.n); if (it.z && it.z.length <= 12) add(it.z); });
+    $('qList').innerHTML = opts.join('');
+  })();
+
+  $('ioSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    toggle(want, 'io', b.dataset.c); render();
+  });
+  $('facets').addEventListener('click', function (e) {
+    var x = e.target.closest('[data-neg]');
+    if (x) { e.preventDefault(); var p = x.dataset.neg.split(':'); toggle(neg, p[0], p[1]); render(); }
+  });
+  $('facets').addEventListener('change', function (e) {
+    var cb = e.target; if (!cb.dataset.fc) return;
+    toggle(want, cb.dataset.fc, cb.dataset.c); render();
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('details.fd')) document.querySelectorAll('details.fd[open]').forEach(function (d) { d.open = false; });
+  });
+  $('sel').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rm]'); if (!b) return;
+    var p = b.dataset.rm.split('|');
+    if (p[0] === 't') { text = ''; $('q').value = ''; } else toggle(p[0] === 'w' ? want : neg, p[1], p[2]);
+    render();
+  });
+  $('q').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var q = this.value.trim(); if (!q) return;
+    var tok = resolve(q);
+    if (tok) { var p = tok.split(':'); if ((want[p[0]] || []).indexOf(p[1]) < 0) toggle(want, p[0], p[1]); text = ''; this.value = ''; }
+    else { text = q.toLowerCase(); }
+    render();
+    if (!tok && !D.items.some(function (it) { return match(it, null); })) logMiss(q);
+  });
+  $('q').addEventListener('input', function () {
+    if (!this.value.trim() && text) { text = ''; render(); }
+  });
+  $('clearBtn').addEventListener('click', function () { want = {}; neg = {}; text = ''; $('q').value = ''; render(); });
+  $('clearPickBtn').addEventListener('click', function () {
+    pickSet = {};
+    saveState();
+    renderGrid();
+    updatePickControls();
+    reportStatus('已清空選取清單', true);
+  });
+  $('exportSpecBtn').addEventListener('click', function () {
+    var spec = buildPrimitiveSpec();
+    if (!spec.count) return;
+    var json = JSON.stringify(spec, null, 2);
+    var done = function () { reportStatus('已複製 ' + spec.count + ' 項原語 Spec', true); };
+    var dlFallback = function () {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      a.download = 'ui_primitive_spec_' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      reportStatus('剪貼簿不可用，已改下載 JSON', true);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(json).then(done, function () {
+        if (legacyCopy(json)) done(); else dlFallback();
+      });
+    } else if (legacyCopy(json)) {
+      done();
+    } else {
+      dlFallback();
+    }
+  });
+  $('missBtn').addEventListener('click', function () {
+    var m = '{}'; try { m = localStorage.getItem(MISS_KEY) || '{}'; } catch (e) { /* blocked */ }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([m], { type: 'application/json' }));
+    a.download = 'ui_intent_miss_' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+  });
+  $('grid').addEventListener('click', function (e) {
+    var btn = e.target.closest('.pick-btn');
+    if (!btn) return;
+    var key = btn.dataset.pickKey;
+    var it = D.items.find(function (x, idx) { return String(x.k || x.id || x.n || idx) === key; });
+    if (!it) return;
+    var willPick = !pickSet[key];
+    if (willPick) pickSet[key] = 1; else delete pickSet[key];
+    saveState();
+    btn.classList.toggle('picked', willPick);
+    btn.setAttribute('aria-pressed', willPick ? 'true' : 'false');
+    btn.textContent = isEmbed ? (willPick ? '✓ 已帶入' : '➕ 帶入') : (willPick ? '✓ 已選' : '＋ 選取');
+    updatePickControls();
+    if (isEmbed && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'ui-intent-pick',
+        action: willPick ? 'add' : 'remove',
+        item: {
+          key: key,
+          id: it.k || it.id || key,
+          name: it.n || '',
+          zh: it.z || '',
+          src: D.src_label[it.s] || it.s || '',
+          desc: it.d || ''
+        }
+      }, parentTargetOrigin);
+    }
+  });
+  if (isEmbed) {
+    window.addEventListener('message', function (ev) {
+      if (!isTrustedParentMessage(ev)) return;
+      if (!ev.data || ev.data.type !== 'ui-intent-sync') return;
+      if (!Array.isArray(ev.data.keys)) return;
+      pickSet = {};
+      addPickKeys(ev.data.keys);
+      saveState();
+      renderGrid();
+      updatePickControls();
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && window.parent !== window) window.parent.postMessage({ type: 'ui-intent-close' }, parentTargetOrigin);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

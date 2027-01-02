@@ -478,17 +478,31 @@ def main():
 
     out_dir = os.path.dirname(os.path.abspath(__file__))
     out_path = os.path.join(out_dir, "data_inv.js")
+    out_b_path = os.path.join(out_dir, "data_inv_b.js")
+    mid = 55
+    payload_a = dict(payload, skus=skus[:mid])
+    skus_b = skus[mid:]
+
     js_content = (
         '/* note: "模擬資料" — A23 庫存戰情組件模擬資料 (seed=20261116, 120 SKU x 4 倉 x 12 月) */\n'
         "window.A23_DEMO_INV = "
-        + json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        + json.dumps(payload_a, ensure_ascii=False, separators=(",", ":"))
         + ";\n"
+    )
+    js_b_content = (
+        '/* note: "模擬資料" — A23 庫存戰情組件模擬資料 (Part B: SKUs 61-120) */\n'
+        "window.A23_DEMO_INV=window.A23_DEMO_INV||{};"
+        "(window.A23_DEMO_INV.skus=window.A23_DEMO_INV.skus||[]).push.apply(window.A23_DEMO_INV.skus,"
+        + json.dumps(skus_b, ensure_ascii=False, separators=(",", ":"))
+        + ");\n"
     )
     with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(js_content)
+    with open(out_b_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(js_b_content)
 
     print(
-        f"[OK] Generated {out_path} ({len(js_content):,} bytes) | "
+        f"[OK] Generated {out_path} ({len(js_content):,} bytes) + {out_b_path} ({len(js_b_content):,} bytes) | "
         f"SKUs={len(skus)}, below_ROP={len(below_rop)}, transfer_priority={len(below_rop_transfer)}, "
         f"C_below_SS={len(c_below_ss)}, misplaced_F={len(misplaced_f)}"
     )

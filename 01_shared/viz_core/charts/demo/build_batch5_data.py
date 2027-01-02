@@ -762,19 +762,23 @@ def main():
 
     # Write output to demo/data_batch5.js
     # =========================================================================
-    js_content = "/* A23 Data Batch 5 - 由 build_batch5_data.py 自動產生（勿手動修改） */\n"
-    js_content += "window.A23_DEMO_B5 = " + json.dumps(b5_data, ensure_ascii=False, separators=(",", ":")) + ";\n"
-    js_content += """(function(){
-  var aliases = {"6":"waterfall","7":"funnel","9":"scatter","17":"parallel","21":"trajectory","22":"globeArcs","23":"dotDensity","25":"wordCloud","26":"timeline","27":"gantt","28":"corrMatrix","29":"surface"};
-  for (var k in aliases) {
-    if (window.A23_DEMO_B5 && window.A23_DEMO_B5[k]) {
-      window.A23_DEMO_B5[aliases[k]] = window.A23_DEMO_B5[k];
-    }
-  }
-})();\n"""
-    
-    with open(out_js, "w", encoding="utf-8") as f:
-        f.write(js_content)
+    # 2026-11-23 拆檔：重資料（21 trajectory／26 timeline）移到 data_batch5b.js，單檔 <=150KB
+    HEAVY_KEYS = ("21", "26")
+    ALIASES = {"6":"waterfall","7":"funnel","9":"scatter","17":"parallel","21":"trajectory","22":"globeArcs","23":"dotDensity","25":"wordCloud","26":"timeline","27":"gantt","28":"corrMatrix","29":"surface"}
+    def _emit(path, data, label):
+        al = {k: v for k, v in ALIASES.items() if k in data}
+        js = "/* A23 Data Batch 5" + label + " - 由 build_batch5_data.py 自動產生（勿手動修改） */\n"
+        js += "window.A23_DEMO_B5 = window.A23_DEMO_B5 || {};\n"
+        js += "Object.assign(window.A23_DEMO_B5, " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n"
+        js += "(function(){\n  var aliases = " + json.dumps(al, ensure_ascii=False, separators=(",", ":")) + ";\n"
+        js += "  for (var k in aliases) {\n    if (window.A23_DEMO_B5[k]) window.A23_DEMO_B5[aliases[k]] = window.A23_DEMO_B5[k];\n  }\n})();\n"
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(js)
+    out_js_b = os.path.join(os.path.dirname(out_js), "data_batch5b.js")
+    _emit(out_js, {k: v for k, v in b5_data.items() if k not in HEAVY_KEYS}, "")
+    _emit(out_js_b, {k: v for k, v in b5_data.items() if k in HEAVY_KEYS}, "b")
+    size_kb_b = os.path.getsize(out_js_b) / 1024.0
+    print(f"data_batch5b.js generated: {size_kb_b:.2f} KB")
 
     size_kb = os.path.getsize(out_js) / 1024.0
     print(f"data_batch5.js generated successfully! Size: {size_kb:.2f} KB (Limit: 500 KB)")

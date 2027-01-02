@@ -112,7 +112,7 @@
   }
 
   /* #49 swarmBurst — 放射爆發群集圖 (driver n=60，支援可選 opt.data) */
-  function swarmBurst(cv, _data, opt) {
+  function swarmBurstLegacy(cv, _data, opt) {
     var o = opt || {};
     var D = o.data || (_data && (_data.workers || _data.spikes) ? _data : null);
     var nFrames = 60, N_SPIKES = (D && D.nSpikes) || 720;
@@ -369,6 +369,255 @@
     }, o);
   }
 
+  /* #49 swarmBurst v2（2026-11-29，借鏡 OmniQuant 主視覺）— 神經樹狀分支＋8 六角節點（W1–W8＝8 市場 lane，旁標 fills）
+   * ＋說明框（輪播 7.5 幀／滑鼠移上：best window・UP/DOWN・merged・pairs）＋跑馬燈。
+   * 保留 SWM 語意：8 workers、三態證據（conflict/noev/done/run）、Step n/4；無 A23Tex 或自訂 spikes 時回退 Legacy。
+   * seek(t) 決定性：幾何全為 t 與 LCG 的純函式；hover 只是互動選取，不隨 t 累加。 */
+  var SWM_LANES = [
+    { a: "BTC", tf: "5M" }, { a: "BTC", tf: "15M" }, { a: "BTC", tf: "1H" }, { a: "BTC", tf: "4H" },
+    { a: "ETH", tf: "5M" }, { a: "ETH", tf: "1H" }, { a: "SOL", tf: "15M" }, { a: "ALTS", tf: "MIX" }
+  ];
+  function swmHex(c, x, y, r) {
+    c.beginPath();
+    for (var k = 0; k < 6; k++) {
+      var a = -Math.PI / 2 + k * Math.PI / 3, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+      if (k) c.lineTo(px, py); else c.moveTo(px, py);
+    }
+    c.closePath();
+  }
+  function swmBezPts(p0, p1, p2, p3, n) {
+    var out = [];
+    for (var i = 0; i <= n; i++) {
+      var u = i / n, v = 1 - u;
+      out.push([v * v * v * p0[0] + 3 * v * v * u * p1[0] + 3 * v * u * u * p2[0] + u * u * u * p3[0],
+                v * v * v * p0[1] + 3 * v * v * u * p1[1] + 3 * v * u * u * p2[1] + u * u * u * p3[1]]);
+    }
+    return out;
+  }
+  function swmPoly(c, pts, upto) {
+    var n = Math.max(1, Math.min(pts.length - 1, upto));
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i <= n; i++) c.lineTo(pts[i][0], pts[i][1]);
+    c.stroke();
+  }
+  function swmComma(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+  function swarmTreeCore(cv, _data, opt) {
+    var TX = g.A23Tex, o = opt || {};
+    var D = o.data || (_data && (_data.workers || _data.spikes) ? _data : null);
+    if (!TX || (D && D.spikes)) return swarmBurstLegacy(cv, _data, opt);
+    var K = TX.kit(TX.theme("#22d3ee")), V = K.V, SR = "#f43f5e", AMB = "#f59e0b";
+    var nFrames = 60, hover = -1, nodes = [], NB = 18, GLOW = !!o.glow;
+
+    var ctl = driver(nFrames, function (t) {
+      var s = fit(cv), c = s.c, w = s.w, h = s.h, compact = w < 380;
+      var f = K.infoFont(w), F = compact ? f + 2 : f, pad = compact ? 6 : 10;
+      c.fillStyle = V.bg; c.fillRect(0, 0, w, h);
+      K.dotGrid(c, 0, 0, w, h, compact ? 6 : 8, V.dot);
+
+      var stepNum = Math.min(4, Math.floor(t / 15) + 1), stepLabel = "Step " + stepNum + "/4";
+      var topH = compact ? 16 : 24, tickerH = compact ? 16 : 22;
+      var bodyY = topH, bodyH = Math.max(80, h - topH - tickerH);
+      K.tx(c, K.fitM(c, (D && D.title) || (compact ? "SWARM TREE · 8W" : "SWARM TREE · 8 WORKERS → 8 MARKET LANES"), w * 0.68, F, "700"), pad, topH * 0.5, F, V.dim, "left", "700");
+      K.tx(c, (D && D.badge) || ("STEP " + stepNum + "/4"), w - pad, topH * 0.5, F, V.acc2, "right", "700");
+
+      var workers;
+      if (D && Array.isArray(D.workers) && D.workers.length) {
+        workers = D.workers.map(function (wItem, i) {
+          var st = wItem.status || "run";
+          var isConf = !!(wItem.conflict || st === "conflict" || st === "failed" || st === "needs_you");
+          var isNoev = !isConf && !!(wItem.noev || st === "noev" || st === "spec_only");
+          var normSt = isConf ? "conflict" : (isNoev ? "noev" : (st === "done" || st === "standby" ? "done" : "run"));
+          return { idx: i, id: wItem.id || ("W" + (i + 1)), prog: wItem.prog != null ? clamp(wItem.prog, 0.06, 1) : (normSt === "done" ? 1 : 0.72),
+            status: normSt, conflict: isConf, noev: isNoev, lane: wItem.lane || SWM_LANES[i % 8], fills: wItem.fills, stTxt: wItem.stTxt || null };
+        });
+      } else {
+        workers = workerStates(t, nFrames).map(function (wk, i) { wk.id = "W" + (i + 1); wk.lane = SWM_LANES[i]; return wk; });
+      }
+      var nW = workers.length || 8, slice = Math.PI * 2 / nW;
+      var stripH = compact ? 12 : 0, treeH = bodyH - stripH;
+      var panX = compact ? w : Math.round(w * 0.72), panW = w - pad - panX;
+      var cx = compact ? w * 0.5 : w * 0.35, cy = bodyY + treeH * 0.5;
+      var rx = w * (compact ? 0.39 : 0.27), ry = treeH * (compact ? 0.35 : 0.36);
+      var rCore = compact ? 13 : Math.max(20, Math.min(30, bodyH * 0.085));
+      var rHex = compact ? 9 : Math.max(14, Math.min(20, bodyH * 0.05));
+      var act = (hover >= 0 && hover < nW) ? hover : Math.floor(t / 7.5) % nW;
+
+      /* 幾何：節點位置（橢圓＋LCG 擾動）與 S 形分支 */
+      nodes.length = 0;
+      var geo = [];
+      for (var i = 0; i < nW; i++) {
+        var wk = workers[i];
+        var ang = -Math.PI / 2 + i * slice + (hashLcg(i, 3) - 0.5) * slice * 0.22;
+        var fac = 0.9 + 0.12 * hashLcg(i, 5);
+        var nx = clamp(cx + Math.cos(ang) * rx * fac, rHex + pad, compact ? w - rHex - pad : panX - rHex - 40);
+        var ny = clamp(cy + Math.sin(ang) * ry * fac, bodyY + rHex + 4, bodyY + treeH - rHex - 4);
+        var dx = nx - cx, dy = ny - cy, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+        var p0 = [cx + ux * rCore * 0.95, cy + uy * rCore * 0.95], p3 = [nx - ux * rHex, ny - uy * rHex];
+        var bend = (hashLcg(i, 11) - 0.5) * 2 * len * 0.26, qx = -uy, qy = ux;
+        var p1 = [lerp(p0[0], p3[0], 0.33) + qx * bend, lerp(p0[1], p3[1], 0.33) + qy * bend];
+        var p2 = [lerp(p0[0], p3[0], 0.68) - qx * bend * 0.6, lerp(p0[1], p3[1], 0.68) - qy * bend * 0.6];
+        var col = wk.conflict ? SR : (wk.noev ? V.mute : (wk.status === "done" ? V.ink : V.acc));
+        var fills = wk.fills != null ? wk.fills : Math.round((180 + 1700 * hashLcg(i, 31)) * wk.prog);
+        geo.push({ x: nx, y: ny, ux: ux, uy: uy, len: len, pts: swmBezPts(p0, p1, p2, p3, NB), col: col, fills: fills });
+        nodes.push([nx, ny, rHex]);
+      }
+
+      /* 核心神經絲（30 根短捲鬚） */
+      c.lineWidth = 0.7;
+      for (var k = 0; k < 30; k++) {
+        var ha = k / 30 * Math.PI * 2 + hashLcg(k, 41) * 0.2, hl = rCore * (0.5 + 0.7 * hashLcg(k, 43));
+        var hx0 = cx + Math.cos(ha) * rCore, hy0 = cy + Math.sin(ha) * rCore;
+        var hx1 = cx + Math.cos(ha) * (rCore + hl), hy1 = cy + Math.sin(ha) * (rCore + hl);
+        var hb = (hashLcg(k, 47) - 0.5) * hl * 0.9 + Math.sin(t * 0.3 + k) * 1.2;
+        c.strokeStyle = K.rgba(V.acc, 0.10 + 0.12 * hashLcg(k, 53));
+        c.beginPath(); c.moveTo(hx0, hy0);
+        c.quadraticCurveTo((hx0 + hx1) / 2 - Math.sin(ha) * hb, (hy0 + hy1) / 2 + Math.cos(ha) * hb, hx1, hy1); c.stroke();
+      }
+
+      /* 分支：輝光底線 → 暗全段 → 依 prog 點亮 → 樹突 → 封包 */
+      for (i = 0; i < nW; i++) {
+        var G = geo[i], W0 = workers[i], pts = G.pts;
+        c.strokeStyle = K.rgba(G.col, GLOW ? 0.4 : 0.08); c.lineWidth = GLOW ? (compact ? 10 : 20) : (compact ? 3 : 5); swmPoly(c, pts, NB);
+        if (W0.noev) c.setLineDash([3, 3]);
+        c.strokeStyle = K.rgba(G.col, GLOW ? 0.65 : 0.28); c.lineWidth = GLOW ? (compact ? 1.8 : 2.4) : (compact ? 0.9 : 1.2); swmPoly(c, pts, NB);
+        c.setLineDash([]);
+        c.strokeStyle = K.rgba(G.col, i === act ? 0.95 : 0.75); c.lineWidth = compact ? 1.2 : (i === act ? 2 : 1.6);
+        if (GLOW) { c.save(); c.shadowColor = G.col; c.shadowBlur = compact ? 7 : 14; c.lineWidth = compact ? 2.2 : (i === act ? 3.8 : 3); c.lineCap = "round"; }
+        swmPoly(c, pts, Math.round(W0.prog * NB));
+        if (GLOW) c.restore();
+        /* 樹突：3 根側枝＋各 1 根次枝，交替左右 */
+        var nD = compact ? 2 : 3;
+        for (var d = 0; d < nD; d++) {
+          var bi = Math.round(NB * (0.26 + d * (0.46 / Math.max(1, nD - 1))));
+          var q0 = pts[bi], q1 = pts[Math.min(NB, bi + 1)];
+          var ta = Math.atan2(q1[1] - q0[1], q1[0] - q0[0]), side = ((i + d) % 2) ? 1 : -1;
+          var da = ta + side * (0.6 + 0.4 * hashLcg(i * 7 + d, 61)), dl = G.len * (0.09 + 0.08 * hashLcg(i * 7 + d, 67));
+          var ex = q0[0] + Math.cos(da) * dl, ey = q0[1] + Math.sin(da) * dl;
+          var lit = bi <= W0.prog * NB;
+          c.strokeStyle = K.rgba(G.col, lit ? (GLOW ? 0.8 : 0.45) : (GLOW ? 0.3 : 0.18)); c.lineWidth = GLOW ? 1.5 : 0.8;
+          c.beginPath(); c.moveTo(q0[0], q0[1]);
+          c.quadraticCurveTo(q0[0] + Math.cos(da - side * 0.5) * dl * 0.6, q0[1] + Math.sin(da - side * 0.5) * dl * 0.6, ex, ey); c.stroke();
+          var sx0 = lerp(q0[0], ex, 0.6), sy0 = lerp(q0[1], ey, 0.6), sa = da + side * 0.7, sl = dl * 0.45;
+          c.beginPath(); c.moveTo(sx0, sy0); c.lineTo(sx0 + Math.cos(sa) * sl, sy0 + Math.sin(sa) * sl); c.stroke();
+          c.fillStyle = K.rgba(G.col, lit ? 0.7 : 0.25);
+          c.beginPath(); c.arc(ex, ey, compact ? 0.9 : 1.3, 0, Math.PI * 2); c.fill();
+        }
+        if (W0.status === "run") K.hotPacket(c, pts, (t * 0.045 + hashLcg(i, 21)) % 1 * W0.prog, G.col, compact ? 1.6 : 2.4);
+        else if (W0.conflict) K.hotPacket(c, pts, 0.45 + 0.06 * Math.sin(t * 0.8 + i), SR, compact ? 1.6 : 2.4);
+      }
+
+      /* 核心六角（SWM / 6.7x）＋旋轉虛線外環 */
+      c.save(); c.setLineDash([4, 5]); c.lineDashOffset = -t * 1.5;
+      c.strokeStyle = K.rgba(V.acc, 0.35); c.lineWidth = 1; swmHex(c, cx, cy, rCore * 1.38); c.stroke(); c.restore();
+      var cg = c.createRadialGradient(cx - rCore * 0.3, cy - rCore * 0.3, 2, cx, cy, rCore);
+      cg.addColorStop(0, V.card); cg.addColorStop(1, V.bg);
+      c.fillStyle = cg; swmHex(c, cx, cy, rCore); c.fill();
+      c.save(); c.shadowColor = K.rgba(V.acc, 0.6); c.shadowBlur = 10;
+      c.strokeStyle = K.rgba(V.acc, 0.75); c.lineWidth = 1.4; swmHex(c, cx, cy, rCore); c.stroke(); c.restore();
+      K.tx(c, (D && D.centerLabel) || "SWM", cx, cy - (compact ? 3 : 5), compact ? 7 : f, V.ink, "center", "700");
+      K.tx(c, (D && D.centerValue) || "6.7x", cx, cy + (compact ? 5 : 7), compact ? 6.5 : f - 0.5, V.acc2, "center", "700");
+
+      /* 六角節點＋fills 標籤 */
+      for (i = 0; i < nW; i++) {
+        var N = geo[i], WN = workers[i], x = N.x, y = N.y;
+        var hg = c.createLinearGradient(x, y - rHex, x, y + rHex);
+        hg.addColorStop(0, V.card); hg.addColorStop(1, V.bg);
+        c.fillStyle = hg; swmHex(c, x, y, rHex); c.fill();
+        c.fillStyle = K.rgba(N.col, 0.08 + 0.22 * WN.prog); swmHex(c, x, y, rHex * 0.78); c.fill();
+        if (WN.noev) c.setLineDash([2, 2]);
+        c.strokeStyle = N.col; c.lineWidth = i === act ? 1.8 : 1.3; swmHex(c, x, y, rHex); c.stroke();
+        c.setLineDash([]);
+        if (WN.conflict) { c.strokeStyle = K.rgba(SR, 0.7); c.lineWidth = 1; swmHex(c, x, y, rHex + 3); c.stroke(); }
+        if (i === act) {
+          c.strokeStyle = AMB; c.lineWidth = 1.2; swmHex(c, x, y, rHex + (compact ? 3 : 5)); c.stroke();
+          K.activeHalo(c, x - rHex, y - rHex, rHex * 2, rHex * 2, 9);
+        }
+        K.tx(c, WN.lane.tf, x, y, compact ? 6.5 : f, WN.conflict ? SR : V.ink, "center", "700");
+        var right = x >= cx - 2, lx = right ? x + rHex + (compact ? 4 : 7) : x - rHex - (compact ? 4 : 7), al = right ? "left" : "right";
+        if (compact) {
+          K.tx(c, N.fills >= 1000 ? (N.fills / 1000).toFixed(1) + "k" : String(N.fills), lx, y, 6, V.acc2, al, "700");
+        } else {
+          /* 寬版標籤置於節點外側上／下方（水平足跡小，留右側說明面板） */
+          var upL = N.uy < -0.2, ly0 = upL ? y - rHex - f * 2.1 : y + rHex + f * 0.85;
+          K.tx(c, WN.id + " · " + WN.lane.a, x, ly0, f - 0.5, V.dim, "center", "600");
+          K.tx(c, swmComma(N.fills) + " fills", x, ly0 + f * 1.2, f - 0.5, WN.conflict ? SR : V.acc2, "center", "700");
+          if (WN.conflict || WN.noev) K.tx(c, WN.conflict ? "CONFLICT" : "NO EVIDENCE", x, upL ? ly0 - f * 1.2 : ly0 + f * 2.4, f - 1.5, WN.conflict ? SR : V.dim, "center", "700");
+        }
+      }
+
+      /* 說明：寬版＝右側固定面板（作用 lane 說明框＋8 lane fills 排名）；縮圖＝底部琥珀單行 */
+      var A = geo[act], WA = workers[act];
+      var sum = Math.round((96 + 3.5 * hashLcg(act, 7)) * 10) / 10;
+      var up = Math.round(sum * (0.3 + 0.4 * hashLcg(act, 9)) * 10) / 10, down = Math.round((sum - up) * 10) / 10;
+      var hr = 6 + Math.floor(hashLcg(act, 13) * 14), hh = (hr < 10 ? "0" : "") + hr + ":00";
+      var stT = WA.stTxt || (WA.conflict ? "CONFLICT · FLG" : (WA.noev ? "NO EVIDENCE" : (WA.status === "done" ? "OK" : "RUN " + Math.round(WA.prog * 100) + "%")));
+      if (compact) {
+        var sy2 = bodyY + treeH + stripH * 0.5;
+        c.strokeStyle = K.rgba(AMB, 0.45); c.lineWidth = 1; K.ln(c, pad, bodyY + treeH + 0.5, w - pad, bodyY + treeH + 0.5);
+        K.tx(c, K.fitM(c, WA.id + " " + WA.lane.a + " " + WA.lane.tf + " · " + swmComma(A.fills) + " fills · Σ " + sum.toFixed(1) + "¢ · " + stT, w - pad * 2, 6.5, "700"), pad, sy2, 6.5, AMB, "left", "700");
+      } else {
+        var pb = { x: panX, y: bodyY + 4, w: panW, h: bodyH - 8 };
+        c.fillStyle = K.rgba(V.card, 0.9); K.roundRect(c, pb.x, pb.y, pb.w, pb.h, 4); c.fill();
+        c.strokeStyle = V.line; c.lineWidth = 1; K.roundRect(c, pb.x + 0.5, pb.y + 0.5, pb.w - 1, pb.h - 1, 4); c.stroke();
+        K.specEdge(c, pb.x + 3, pb.y + 1, pb.w - 6, 0.12);
+        var fb = Math.max(7, f - 1), rowH = fb + Math.max(5, Math.round(fb * 0.8));
+        var yy = pb.y + fb;
+        K.tx(c, "ACTIVE LANE", pb.x + 6, yy, fb, V.dim, "left", "700");
+        K.tx(c, hover >= 0 ? "HOVER" : "AUTO " + (act + 1) + "/" + nW, pb.x + pb.w - 6, yy, fb, V.mute, "right", "600");
+        var rows = [["UP / DOWN", up.toFixed(1) + "¢ / " + down.toFixed(1) + "¢", false], ["MERGED", sum.toFixed(1) + "¢", false],
+          ["PAIRS", swmComma(Math.round(A.fills * 0.24)), false], ["FILLS", swmComma(A.fills), true], ["STATUS", stT, false]];
+        var db = { x: pb.x + 4, y: yy + fb * 0.9, w: pb.w - 8, h: fb * 2.6 + rowH * rows.length };
+        c.save(); c.shadowColor = "rgba(0,0,0,0.6)"; c.shadowBlur = 8;
+        c.fillStyle = K.rgba(V.bg, 0.94); K.roundRect(c, db.x, db.y, db.w, db.h, 3); c.fill(); c.restore();
+        c.strokeStyle = K.rgba(AMB, 0.8); K.roundRect(c, db.x + 0.5, db.y + 0.5, db.w - 1, db.h - 1, 3); c.stroke();
+        K.tx(c, K.fitM(c, WA.id + " · " + WA.lane.a + " " + WA.lane.tf, db.w * 0.5, fb, "700"), db.x + 5, db.y + fb * 0.95, fb, AMB, "left", "700");
+        K.tx(c, "BEST " + hh + " ET", db.x + db.w - 5, db.y + fb * 0.95, fb - 0.5, V.acc2, "right", "600");
+        K.kvBlock(c, { x: db.x + 1, y: db.y + fb * 1.9, w: db.w - 2, h: db.h - fb * 1.9 }, rows, fb, null);
+        var ly = db.y + db.h + fb * 1.4, maxF = 1;
+        K.tx(c, "LANES · FILLS", pb.x + 6, ly, fb, V.dim, "left", "700");
+        for (i = 0; i < nW; i++) maxF = Math.max(maxF, geo[i].fills);
+        var lr = Math.min(fb + 8, (pb.y + pb.h - ly - fb) / nW);
+        for (i = 0; i < nW; i++) {
+          var yI = ly + fb * 0.9 + lr * (i + 0.5), WI = workers[i], isA = i === act, cI = isA ? AMB : geo[i].col;
+          K.tx(c, WI.lane.a + " " + WI.lane.tf, pb.x + 6, yI, fb - 1, isA ? AMB : V.txt, "left", isA ? "700" : "600");
+          var bx0 = pb.x + pb.w * 0.4, bw = pb.w * 0.36;
+          c.fillStyle = V.track; c.fillRect(bx0, yI - 2, bw, 4);
+          c.fillStyle = K.rgba(cI, 0.85); c.fillRect(bx0, yI - 2, Math.max(1, bw * geo[i].fills / maxF), 4);
+          K.tx(c, swmComma(geo[i].fills), pb.x + pb.w - 6, yI, fb - 1, isA ? AMB : V.dim, "right", "600");
+        }
+      }
+
+      /* 跑馬燈 */
+      var tickY = h - tickerH;
+      c.fillStyle = V.card; c.fillRect(0, tickY, w, tickerH);
+      c.strokeStyle = V.line; c.lineWidth = 1; K.ln(c, 0, tickY + 0.5, w, tickY + 0.5);
+      var msg = (D && D.ticker) || "$2 IN · $6 OUT · OUT GAP 6.7x · 8 WORKERS × 8 MARKET LANES · BEST WINDOW PER LANE · HOVER A NODE FOR DETAIL ·   ";
+      c.save(); c.beginPath(); c.rect(0, tickY, w, tickerH); c.clip();
+      var tf = compact ? 7 : f; c.font = "600 " + tf + "px " + K.MONO;
+      var mw = c.measureText(msg).width || 480, tx1 = -((t * 26) % mw);
+      while (tx1 < w) { K.tx(c, msg, tx1, tickY + tickerH * 0.5, tf, V.txt, "left", "600"); tx1 += mw; }
+      c.restore();
+
+      return stepLabel;
+    }, o);
+
+    function onMove(e) {
+      var r = cv.getBoundingClientRect(), sx = (cv.__w || r.width) / (r.width || 1), sy = (cv.__h || r.height) / (r.height || 1);
+      var mx = (e.clientX - r.left) * sx, my = (e.clientY - r.top) * sy, best = -1, bd = 1e9;
+      for (var i = 0; i < nodes.length; i++) {
+        var dd = Math.hypot(nodes[i][0] - mx, nodes[i][1] - my);
+        if (dd < nodes[i][2] * 1.8 && dd < bd) { bd = dd; best = i; }
+      }
+      if (best !== hover) { hover = best; ctl.redraw(); }
+    }
+    function onLeave() { if (hover !== -1) { hover = -1; ctl.redraw(); } }
+    if (cv.__swmMove) { cv.removeEventListener("mousemove", cv.__swmMove); cv.removeEventListener("mouseleave", cv.__swmLeave); }
+    cv.__swmMove = onMove; cv.__swmLeave = onLeave;
+    cv.addEventListener("mousemove", onMove); cv.addEventListener("mouseleave", onLeave);
+    return ctl;
+  }
+
   /* #50 runLog — 終端串流＋直立階段 (driver n=60)；舊式 Legacy（無 A23Tex 時回退） */
   function runLogLegacy(cv, _data, opt) {
     var o = opt || {};
@@ -535,6 +784,43 @@
     }, o);
   }
 
+  /* #50 mode:"fills" 成交明細表（借鏡 OmniQuant fills table）：TIME／LANE／SIDE／PX／QTY／PNL；列數隨 u 逐筆新增，當前行底條，PNL 綠正紅負 */
+  function swmFillsRows(K, n) {
+    var rows = [], sec = 9 * 3600 + 5 * 60, i;
+    for (i = 0; i < n; i++) {
+      sec += 7 + Math.floor(K.hh(i, 51) * 41);
+      var L = SWM_LANES[Math.floor(K.hh(i, 52) * 8) % 8], up = K.hh(i, 53) > 0.42;
+      var px = 0.38 + K.hh(i, 54) * 0.26, qty = 20 + Math.round(K.hh(i, 55) * 180);
+      var pnl = (K.hh(i, 56) - 0.38) * qty * 0.12;
+      rows.push({ t: ("0" + Math.floor(sec / 3600) % 24).slice(-2) + ":" + ("0" + Math.floor(sec / 60) % 60).slice(-2) + ":" + ("0" + sec % 60).slice(-2),
+        lane: L.a + " " + L.tf, side: up ? "UP" : "DOWN", px: px.toFixed(3), qty: String(qty), pnl: pnl });
+    }
+    return rows;
+  }
+  function swmFillsTable(c, K, V, F, b, top, ROWS, nVis, compact, SG, SR) {
+    var cols = compact
+      ? [["LANE", 0, "left", 0.38], ["SIDE", 0.38, "left", 0.2], ["PX", 0.58, "right", 0.2], ["PNL", 0.78, "right", 0.22]]
+      : [["TIME", 0, "left", 0.17], ["LANE", 0.17, "left", 0.22], ["SIDE", 0.39, "left", 0.13], ["PX", 0.52, "right", 0.15], ["QTY", 0.67, "right", 0.15], ["PNL", 0.82, "right", 0.18]];
+    var x0 = b.x + 8, w0 = b.w - 16, lnH = F + Math.max(4, Math.round(F * 0.6)), hy = top + lnH * 0.5;
+    function cx(cl) { return cl[2] === "right" ? x0 + w0 * (cl[1] + cl[3]) : x0 + w0 * cl[1]; }
+    for (var ci = 0; ci < cols.length; ci++) K.tx(c, cols[ci][0], cx(cols[ci]), hy, F, V.dim, cols[ci][2], "700");
+    c.strokeStyle = V.line2; c.lineWidth = 1; K.ln(c, b.x + 4, Math.round(top + lnH) + 0.5, b.x + b.w - 4, Math.round(top + lnH) + 0.5);
+    var y1 = top + lnH + 2, maxRows = Math.max(2, Math.floor((b.y + b.h - y1 - 4) / lnH)), s0 = Math.max(0, nVis - maxRows);
+    c.save(); c.beginPath(); c.rect(b.x + 2, y1 - 1, b.w - 4, b.y + b.h - y1); c.clip();
+    for (var r = s0; r < nVis; r++) {
+      var it = ROWS[r], yy = Math.round(y1 + (r - s0 + 0.5) * lnH), last = r === nVis - 1;
+      if (last) { c.fillStyle = V.track; c.fillRect(b.x + 3, yy - lnH * 0.5, b.w - 6, lnH); c.fillStyle = V.acc; c.fillRect(b.x + 3, yy - lnH * 0.5 + 1, 2, lnH - 2); }
+      else if ((r & 1) === 1) { c.globalAlpha = 0.35; c.fillStyle = V.track; c.fillRect(b.x + 3, yy - lnH * 0.5, b.w - 6, lnH); c.globalAlpha = 1; }
+      var vals = { TIME: it.t, LANE: it.lane, SIDE: it.side, PX: it.px, QTY: it.qty, PNL: (it.pnl >= 0 ? "+" : "") + it.pnl.toFixed(2) };
+      for (var k = 0; k < cols.length; k++) {
+        var nm = cols[k][0], col = last ? V.ink : V.txt;
+        if (nm === "PNL") col = it.pnl >= 0 ? SG : SR; else if (nm === "SIDE") col = it.side === "UP" ? V.acc2 : V.dim;
+        K.tx(c, K.fitM(c, vals[nm], w0 * cols[k][3] - 2, F, "400"), cx(cols[k]), yy, F, col, cols[k][2], last ? "700" : "400");
+      }
+    }
+    c.restore();
+  }
+
   /* #50 runLog — 終端串流 §6.7 新式（A23Tex；S20 2026-11-17）
    * 01 STAGES 直立階段（軌道 orthPath＋hotPacket＋埠點；唯一作用列 activeHalo）＋02 RUN LOG 終端（行號槽＋當前行底條＋游標）
    * ＋03 THROUGHPUT 插畫顯影（tok/s 柱 develop＋柱頂 hotPacket）＋kvBlock（tokens／cost／flags）。
@@ -544,6 +830,7 @@
     var K = TX.kit(TX.theme("#22d3ee")), V = K.V, SR = "#f43f5e", SG = "#22c55e";
     var hasD = _data && typeof _data === "object";
     var o = opt || {}, nFrames = 60;
+    var fillsMode = (o.mode === "fills") || (hasD && _data.mode === "fills");
     var STAGES = (hasD && _data.stages && _data.stages.length) ? _data.stages : [
       { id: "01", name: "SCOUT", desc: "fan-out 8 workers" },
       { id: "02", name: "MERGE", desc: "collect 8 drafts" },
@@ -670,7 +957,11 @@
       }
 
       /* ── 02 RUN LOG：行號槽＋當前行底條＋游標 ── */
-      var lTop = head(bL, (hasD && _data.logTitle) ? _data.logTitle : (compact ? "02 LOG" : "02 RUN LOG · STDOUT"), (hasD && _data.logSub != null) ? _data.logSub : (compact ? "8W" : "8W · 1M CTX"));
+      var lTop = head(bL, (hasD && _data.logTitle) ? _data.logTitle : (fillsMode ? (compact ? "02 FILLS" : "02 FILLS · EXEC TABLE") : (compact ? "02 LOG" : "02 RUN LOG · STDOUT")), (hasD && _data.logSub != null) ? _data.logSub : (compact ? "8W" : "8W · 1M CTX"));
+      if (fillsMode) {
+        var FR = swmFillsRows(K, 24), nVisF = hasD ? FR.length : Math.max(1, Math.ceil(u * FR.length));
+        swmFillsTable(c, K, V, F, bL, lTop, FR, nVisF, compact, SG, SR);
+      } else {
       var budget = hasD ? (totalChars + 10) : Math.floor(K.lerp(34, totalChars + 10, u)), vis = [], rem = budget;
       for (var i = 0; i < LOG.length && rem > 0; i++) {
         var take = Math.min(LOG[i][1].length, rem);
@@ -694,6 +985,7 @@
         }
       }
       c.restore();
+      }
 
       /* ── 03 THROUGHPUT：tok/s 柱插畫顯影＋柱頂熱封包＋kvBlock ── */
       var pTop = head(bP, (hasD && _data.tpsTitle) ? _data.tpsTitle : (compact ? "03 TPS" : "03 THROUGHPUT · tok/s"), (hasD && _data.tpsVal != null) ? String(_data.tpsVal) : ("" + TPS[Math.min(NB - 1, Math.floor(u * (NB - 0.01)))]));
@@ -1501,7 +1793,19 @@
     }, o);
   }
 
+  /* #90 swarmBurstGlow：同 #49 樹狀分支，分支輝光加粗（首幀覆蓋率補強；#49 本體不動） */
+  function swarmBurst(cv, _data, opt) {
+    if (!g.A23Tex) return swarmBurstLegacy(cv, _data, opt);
+    return swarmTreeCore(cv, _data, opt);
+  }
+  function swarmBurstGlow(cv, _data, opt) {
+    var o2 = {}, k;
+    for (k in (opt || {})) o2[k] = opt[k];
+    o2.glow = true;
+    return swarmTreeCore(cv, _data, o2);
+  }
   A23.swarmBurst = swarmBurst;
+  A23.swarmBurstGlow = swarmBurstGlow;
   A23.runLog = runLog;
   A23.unitGapBoard = unitGapBoard;
   A23.moduleMultiples = moduleMultiples;

@@ -123,10 +123,15 @@ def main() -> int:
     for i in range(64, 68):
         expected_kit[i] = "STU"
     expected_kit[71] = "MNL"
+    expected_kit[82] = "MNL"
     for i in range(72, 75):
         expected_kit[i] = "QNT"
     for i in range(75, 82):
         expected_kit[i] = "HUD"
+    for i in range(83, 90):
+        expected_kit[i] = "QNT"
+    expected_kit[90] = "SWM"
+    expected_kit[92] = "SWM"
 
     for n in range(1, n_total + 1):
         k = str(n)

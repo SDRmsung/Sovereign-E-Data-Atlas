@@ -67,7 +67,19 @@
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
     overflow: hidden; word-break: break-word;
   }
+  /* 影片預設無文字（2026-12-22 用戶規則：說明寫在文章內）；?text=1 才顯示 */
+  .no-text .top-bar, .no-text .src-bar { display: none; }
+  .no-text .canvas-wrap { padding: 0; }
 </style>
+<script>
+  /* 必須在圖表腳本之前執行：離屏畫布的文字也一併關閉 */
+  window.__a23Text = new URLSearchParams(location.search).get("text") === "1";
+  if (!window.__a23Text) {
+    document.documentElement.classList.add("no-text");
+    CanvasRenderingContext2D.prototype.fillText = function () {};
+    CanvasRenderingContext2D.prototype.strokeText = function () {};
+  }
+</script>
 </head>
 <body>
 <div class="frame-root" id="root">
@@ -90,8 +102,9 @@
 <script src="../demo/data_s02.js"></script>
 <script src="../demo/data_batch4.js"></script>
 <script src="../demo/data_batch5.js"></script>
-<script src="../demo/data_inv.js"></script>
-<script src="../a23_charts_tex.js"></script><script src="../a23_charts.js"></script>
+<script src="../demo/data_batch5b.js"></script>
+<script src="../demo/data_inv.js"></script><script src="../demo/data_inv_b.js"></script>
+<script src="../a23_charts_tex.js"></script><script src="../a23_charts.js"></script><script src="../a23_charts_flow_balance.js"></script><script src="../a23_charts_p2.js"></script><script src="../a23_charts_p3.js"></script>
 <script src="../a23_charts_inv.js"></script>
 <script src="../a23_charts_stanford.js"></script>
 <script src="../a23_charts_quant.js"></script>
@@ -102,6 +115,12 @@
 <script src="../a23_charts_studio.js"></script>
 <script src="../a23_charts_monolith.js"></script>
 <script src="../a23_charts_hud.js"></script>
+<script src="../a23_charts_desk.js"></script>
+<script src="../a23_charts_omni.js"></script>
+<script src="../a23_charts_agenttree.js"></script>
+<script src="../a23_charts_shellhub.js"></script>
+<script src="../a23_charts_starhub.js"></script>
+<script src="../a23_charts_secgov.js"></script>
 <script src="../../../geo/tw_towns_2021_rings.js"></script>
 <script src="../gallery/chart_registry.js"></script>
 <script>
@@ -142,8 +161,8 @@
     if (!builder) throw new Error("Unknown chart: " + chartKey);
     var SANKEY_ZH = { campus: "校園", cbd: "商業核心", commercial: "商圈", hub: "轉運", residential: "住宅" };
     ctl = builder(cv, {
-      labels: true,
-      labelBg: true,
+      labels: window.__a23Text,
+      labelBg: window.__a23Text,
       rightPad: 165,
       labelWrap: true,
       labelFit: true,

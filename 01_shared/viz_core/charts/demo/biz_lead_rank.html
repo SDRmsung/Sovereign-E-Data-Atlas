@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>名單排序與原因</title>
+<style>
+:root {
+  --bg: #0f1419; --surface: #161d26; --surface-2: #1e2733; --border: #2a3544;
+  --text: #e6edf3; --muted: #8b949e; --accent: #38bdf8; --accent-2: #10b981;
+  --warn: #f59e0b; --danger: #ef4444;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+  --z-base: 1; --z-sticky: 10; --z-modal: 50; --z-toast: 60;
+}
+html[data-theme='light'] {
+  --bg: #f6f8fa; --surface: #ffffff; --surface-2: #eef2f6; --border: #d0d7de;
+  --text: #1f2328; --muted: #59636e; --accent: #0969da; --accent-2: #1a7f37;
+  --warn: #9a6700; --danger: #cf222e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-3); padding: var(--space-3) var(--space-4);
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: var(--z-sticky);
+}
+.topbar h1 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: var(--space-2); }
+.badge {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: 4px var(--space-2); border-radius: 999px; font-size: 12px;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+}
+.badge.ok { color: var(--accent-2); border-color: var(--accent-2); }
+.badge.warn { color: var(--warn); border-color: var(--warn); }
+.badge.danger { color: var(--danger); border-color: var(--danger); }
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button, select, input {
+  font: inherit; color: var(--text); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 8px; padding: 4px var(--space-3);
+}
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.main { padding: var(--space-4); max-width: 1440px; margin: 0 auto; }
+.kpi-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--space-3); margin-bottom: var(--space-4);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: var(--space-3);
+}
+.kpi-val { font-size: 22px; font-weight: 700; margin-top: var(--space-1); }
+.muted { color: var(--muted); font-size: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+.why{margin-top:var(--space-2);padding:var(--space-2);background:var(--surface-2);border-radius:8px;display:none;}.why.open{display:block;}
+.bc{margin-bottom:var(--space-3);font-size:12px;color:var(--muted);}
+.bc ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.bc li+li::before{content:"›";margin-right:8px;color:var(--muted);}
+.bc a{color:var(--accent);text-decoration:none;}
+.bc a:hover{text-decoration:underline;}
+.info-btn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border-radius:999px;font-size:12px;line-height:1;background:var(--surface-2);color:var(--muted);border:1px solid var(--border);vertical-align:middle;}
+.info-btn:hover,.info-btn:focus-visible{color:var(--accent);border-color:var(--accent);}
+.hover-card{margin:0;position:fixed;z-index:var(--z-modal);max-width:260px;padding:var(--space-2) var(--space-3);border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12px;line-height:1.5;}
+</style>
+<style id="publish-a23">a[href="#vault-only"]{display:none!important}#islandNav:not(:has(a:not([href="#vault-only"]))),#islandNav .isn-row1:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd:not(:has(a:not([href="#vault-only"]))),#islandNav .nav-dd-sep:not(:has(~ a:not([href="#vault-only"]))){display:none!important}</style>
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>名單排序與原因 <span class="badge">可解釋推薦</span></h1>
+  </div>
+  <div class="controls">
+    <button id="resetBtn" type="button">重設</button>
+    <button id="themeBtn" type="button" aria-label="切換深淺色">深淺色</button>
+  </div>
+</header>
+<main class="main">
+<nav aria-label="麵包屑" class="bc"><ol><li><a href="#vault-only">主權島</a></li><li><a href="../../../../../../../index.html">A23 資料圖譜</a></li><li><a href="../gallery/chart_grid.html#tab=full">完整頁面</a></li><li aria-current="page">名單排序與原因</li></ol></nav>
+<section class="card" style="margin-bottom:var(--space-4);display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:center;">
+  <label>互動權重：<input id="wEng" type="range" min="0" max="100" value="50"></label>
+  <label>預算權重：<input id="wBud" type="range" min="0" max="100" value="50"></label>
+  <button type="button" class="info-btn" aria-label="說明：分數與權重" aria-describedby="hc-score" popovertarget="hc-score">ⓘ</button>
+  <button type="button" class="info-btn" aria-label="說明：為什麼排這裡" aria-describedby="hc-why" popovertarget="hc-why">ⓘ</button>
+  <button type="button" class="info-btn" aria-label="說明：滑桿" aria-describedby="hc-slider" popovertarget="hc-slider">ⓘ</button>
+</section>
+<div id="hc-score" role="tooltip" popover="manual" class="hover-card">依互動熱度與預算明確度加權計算總分，分數高者優先聯絡。</div>
+<div id="hc-why" role="tooltip" popover="manual" class="hover-card">點擊「為什麼排這裡」可展開該客戶的關鍵行為證據清單。</div>
+<div id="hc-slider" role="tooltip" popover="manual" class="hover-card">拖動上方權重滑桿可即時重排名單，調整結果會自動保存。</div>
+<section id="list" style="display:grid;gap:var(--space-3);"></section>
+</main>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script>
+const themeBtn = document.getElementById('themeBtn');
+const live = document.getElementById('live');
+function announce(msg) { if (live) live.textContent = msg; }
+if (themeBtn) {
+  themeBtn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', cur);
+    announce('已切換為' + (cur === 'light' ? '淺色' : '深色') + '模式');
+  });
+}
+
+const LS_KEY='a23_biz_biz_lead_rank';
+const leads=[
+  {id:1,name:'林志明｜宏遠科技',eng:92,bud:78,reasons:['近 7 天開啟報價單 4 次','已完成需求訪談']},
+  {id:2,name:'陳雅婷｜新創雲端',eng:65,bud:95,reasons:['年度預算已核准','指定 Q1 上線']},
+  {id:3,name:'王建國｜大華製造',eng:80,bud:60,reasons:['技術主管已加入評估','提出 POC 申請']}
+];
+try{const raw=localStorage.getItem(LS_KEY);if(raw){const p=JSON.parse(raw);if(p.wEng!=null)document.getElementById('wEng').value=p.wEng;if(p.wBud!=null)document.getElementById('wBud').value=p.wBud;}}catch(e){}
+function saveState(){try{localStorage.setItem(LS_KEY,JSON.stringify({wEng:document.getElementById('wEng').value,wBud:document.getElementById('wBud').value}));}catch(e){}}
+function render(){
+  const we=Number(document.getElementById('wEng').value), wb=Number(document.getElementById('wBud').value);
+  const sum=we+wb||1;
+  const sorted=[...leads].map(l=>({...l,score:Math.round((l.eng*we+l.bud*wb)/sum)})).sort((a,b)=>b.score-a.score);
+  document.getElementById('list').innerHTML=sorted.map((l,i)=>`
+    <article class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-2);">
+        <div><strong>#${i+1} ${l.name}</strong> <span class="badge ok">${l.score} 分</span></div>
+        <button type="button" onclick="toggleWhy(${l.id})">為什麼排這裡</button>
+      </div>
+      <div id="why-${l.id}" class="why"><ul>${l.reasons.map(r=>`<li>${r}</li>`).join('')}</ul></div>
+    </article>`).join('');
+}
+function toggleWhy(id){const el=document.getElementById('why-'+id);el.classList.toggle('open');announce('已切換原因說明');}
+document.getElementById('wEng').oninput=()=>{saveState();render();};
+document.getElementById('wBud').oninput=()=>{saveState();render();};
+document.getElementById('resetBtn').onclick=()=>{try{localStorage.removeItem(LS_KEY);}catch(e){}document.getElementById('wEng').value=50;document.getElementById('wBud').value=50;render();announce('已重設為初始資料');};
+(function initHoverCards(){
+  let t=null;
+  const closeAll=()=>document.querySelectorAll('.hover-card').forEach(c=>{if(c.matches(':popover-open'))c.hidePopover();});
+  const pos=(btn,card)=>{
+    const r=btn.getBoundingClientRect();
+    card.style.left='0px';card.style.top='0px';
+    if(!card.matches(':popover-open'))card.showPopover();
+    const cr=card.getBoundingClientRect();
+    card.style.left=Math.max(8,Math.min(window.innerWidth-cr.width-8,r.left))+'px';
+    card.style.top=Math.max(8,Math.min(window.innerHeight-cr.height-8,r.bottom+6))+'px';
+  };
+  document.querySelectorAll('.info-btn').forEach(btn=>{
+    const card=document.getElementById(btn.getAttribute('aria-describedby'));
+    if(!card)return;
+    btn.addEventListener('pointerenter',()=>{clearTimeout(t);t=setTimeout(()=>{closeAll();pos(btn,card);},150);});
+    btn.addEventListener('pointerleave',()=>{clearTimeout(t);if(card.matches(':popover-open'))card.hidePopover();});
+    btn.addEventListener('focus',()=>{closeAll();pos(btn,card);});
+    btn.addEventListener('blur',()=>{if(card.matches(':popover-open'))card.hidePopover();});
+    btn.addEventListener('click',e=>{e.preventDefault();if(card.matches(':popover-open'))card.hidePopover();else{closeAll();pos(btn,card);}});
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
+})();
+render();</script>
+</body>
+</html>

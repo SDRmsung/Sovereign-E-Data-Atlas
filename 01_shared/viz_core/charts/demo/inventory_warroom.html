@@ -158,6 +158,23 @@
       padding: 4px 8px;
       border-radius: 4px;
     }
+    .card.has-tag-bar canvas { height: calc(100% - 26px); }
+    .card.has-tag-bar .focus-overlay {
+      top: auto;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 26px;
+      padding: 0 8px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .card.has-tag-bar .focus-overlay.show { display: flex; }
+    .card.has-tag-bar .focus-tag {
+      position: static;
+      white-space: nowrap;
+      line-height: 1;
+    }
   </style>
 </head>
 <body>
@@ -190,13 +207,13 @@
         </div>
       </div>
 
-      <div class="card" data-layers="wh" id="cardHeat">
+      <div class="card has-tag-bar" data-layers="wh" id="cardHeat">
         <canvas id="cvHeat"></canvas>
         <div class="focus-overlay" id="ovHeat"><span class="focus-tag" id="ovHeatTxt">主角料儲位 A-R06-C05</span></div>
       </div>
 
       <div class="right-stack">
-        <div class="card" data-layers="mc" id="cardBullet">
+        <div class="card has-tag-bar" data-layers="mc" id="cardBullet">
           <canvas id="cvBullet"></canvas>
           <div class="focus-overlay" id="ovBullet"><span class="focus-tag" id="ovBulletTxt">SKU-001 預警</span></div>
         </div>
@@ -238,33 +255,25 @@
     </footer>
   </div>
 
-  <script src="../a23_charts_tex.js"></script><script src="../a23_charts.js"></script>
+  <script src="../a23_charts_tex.js"></script><script src="../a23_charts.js"></script><script src="../a23_charts_p2.js"></script><script src="../a23_charts_p3.js"></script>
   <script src="../a23_charts_inv.js"></script>
-  <script src="data_inv.js"></script>
+  <script src="data_inv.js"></script><script src="data_inv_b.js"></script>
   <script>
     (function () {
       var HERO_SKU = "SKU-001";
       var data = window.A23_DEMO_INV || {};
       var C = window.A23Charts || {};
-      var R = (window.A23_REGISTRY && window.A23_REGISTRY.INV_REUSE) || {};
-
-      function pickFn(reuseKey, fallbackName) {
-        if (R[reuseKey] && typeof C[R[reuseKey]] === "function") return C[R[reuseKey]];
-        if (typeof C[fallbackName] === "function") return C[fallbackName];
-        return null;
-      }
-
       var specs = [
-        { id: "cvCcc", fn: C.invCccBar, d: data, opt: { focusSku: HERO_SKU } },
-        { id: "cvWaterfall", fn: pickFn("waterfall", "invWaterfall") || C.waterfall, d: data.reuse && data.reuse.waterfall ? data.reuse.waterfall : data, opt: {} },
-        { id: "cvTreemap", fn: pickFn("treemap", "invAgingTreemap") || C.treemap, d: data.reuse && data.reuse.treemap ? data.reuse.treemap : data, opt: {} },
+        { id: "cvCcc", fn: C.invCccBar, d: data, opt: { focusSku: HERO_SKU, strip: true } },
+        { id: "cvWaterfall", fn: C.waterfall, d: data.invWaterfall, opt: { fps: 1.2, title: "INV · 庫存資金瀑布 (期初→入庫→領用→報廢→期末)", note: "模擬資料·萬元" } },
+        { id: "cvTreemap", fn: C.treemap, d: data.invAgingTreemap, opt: { fps: 1.2, title: "INV · 呆滯品類庫齡面積 (萬元·模擬資料)" } },
         { id: "cvHeat", fn: C.invWarehouseHeat, d: data, opt: { focusSku: HERO_SKU } },
         { id: "cvBullet", fn: C.invBulletWall, d: data, opt: { focusSku: HERO_SKU } },
-        { id: "cvIra", fn: pickFn("gauge", "invIraGauge") || C.gauge, d: data.reuse && data.reuse.gauge ? data.reuse.gauge : data, opt: {} },
-        { id: "cvLead", fn: pickFn("boxplot", "invLeadBox") || C.boxplot, d: data.reuse && data.reuse.boxplot ? data.reuse.boxplot : data, opt: {} },
+        { id: "cvIra", fn: C.gauge, d: data.invIraGauge, opt: { fps: 1.2, min: 0.7, max: 1.0, bands: [[0.85, "#f43f5e"], [0.95, "#f59e0b"], [1.0, "#10b981"]], title: "INV · 盤點帳實相符率 (IRA)", unit: "帳實相符率 (模擬資料)" } },
+        { id: "cvLead", fn: C.boxPlot, d: data.invLeadBox, opt: { fps: 1.2, title: "INV · 供應商交期變異 (天)", unit: "天", note: "模擬資料·交期天數" } },
         { id: "cvPareto", fn: C.invPareto, d: data, opt: { focusSku: HERO_SKU } },
         { id: "cvMatrix", fn: C.invAbcXyz, d: data, opt: { focusSku: HERO_SKU } },
-        { id: "cvSankey", fn: pickFn("sankey", "invKitSankey") || C.sankey, d: data.reuse && data.reuse.sankey ? data.reuse.sankey : data, opt: {} },
+        { id: "cvSankey", fn: C.sankey, d: data.invKitSankey, opt: { rightPad: 175, labelFit: true, rightLabelLeft: true } },
         { id: "cvTradeoff", fn: C.invTradeoff, d: data, opt: { focusSku: HERO_SKU } }
       ];
 
@@ -276,6 +285,7 @@
           if (ctrl && typeof ctrl.stop === "function") ctrl.stop();
           return ctrl;
         } catch (e) {
+          console.error(sp.id, e);
           return null;
         }
       });

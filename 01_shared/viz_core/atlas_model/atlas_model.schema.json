@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "atlas_model/1",
+  "description": "A23 共用資料模型：同一份資料餵 2D 圖表、deck.gl 地圖、3D 場景（partId 綁定）。",
+  "type": "object",
+  "required": ["schema", "meta", "metrics", "entities"],
+  "properties": {
+    "schema": { "const": "atlas_model/1" },
+    "meta": {
+      "type": "object",
+      "required": ["title", "source"],
+      "properties": { "title": {"type": "string"}, "source": {"type": "string"}, "note": {"type": "string"} }
+    },
+    "metrics": {
+      "type": "array",
+      "description": "指標定義與宣告式門檻（取代公式）。higher_is_worse=true：值>=alert 為 alert，>=warn 為 warn；false 反向。",
+      "items": {
+        "type": "object",
+        "required": ["key", "unit"],
+        "properties": {
+          "key": {"type": "string"}, "unit": {"type": "string"}, "label": {"type": "string"},
+          "warn": {"type": "number"}, "alert": {"type": "number"}, "higher_is_worse": {"type": "boolean"}
+        }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "name", "values"],
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {"enum": ["station", "part", "region"]},
+          "name": {"type": "string"},
+          "geo": {"type": "object", "required": ["lon", "lat"], "properties": {"lon": {"type": "number"}, "lat": {"type": "number"}}},
+          "geoRef": {
+            "type": "object",
+            "required": ["layer", "key"],
+            "properties": {
+              "layer": {"type": "string", "description": "圖層識別（如 tw_counties / tw_towns）"},
+              "key": {"type": "string", "description": "與 GeoJSON 屬性或 rings.js 對值的鍵（如 臺北市 / 10014020）"}
+            }
+          },
+          "partId": {"type": "string", "description": "對應 3D 場景 userData.partId"},
+          "attrs": {"type": "object"},
+          "values": {"type": "object", "additionalProperties": {"type": "number"}},
+          "ts": {"type": "string"}
+        }
+      }
+    }
+  }
+}

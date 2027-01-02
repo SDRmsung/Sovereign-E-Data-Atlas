@@ -461,93 +461,295 @@
     }, o);
   }
 
-  /* #44 §6.7（2026-11-16 S11）：雙層 DAG 子窗（曼哈頓 arcTo 跨層依賴＋埠點＋單一作用節點光暈＋熱封包）＋STAGE SPEC 鍵值＋TRACE 插畫顯影 */
+  /* #44 §6.7（2026-12-22 Tier-3 Fix）：未選節點文字與連線對比 >=4.5:1；目前路徑整條高亮；右側/下方置執行時間軸 */
   function dagPipeline(cv, _data, opt) {
     var TX = g.A23Tex;
     if (!TX) return dagPipelineLegacy(cv, _data, opt);
     if (_data && Array.isArray(_data.stages) && Array.isArray(_data.owners)) {
       return dagPipelineLive(cv, _data, opt, TX);
     }
+    function cssVar(name, fb) {
+      try {
+        if (typeof g.getComputedStyle === "function" && g.document && g.document.documentElement) {
+          var v = g.getComputedStyle(g.document.documentElement).getPropertyValue(name);
+          if (v && v.trim()) return v.trim();
+        }
+      } catch (e) {}
+      return fb;
+    }
     var o = opt || {};
-    var K = TX.kit(TX.theme("#38bdf8")), V = K.V, tx = K.tx;
+    var cssBg = cssVar("--bg", BG), cssCard = cssVar("--card", BG), cssLine = cssVar("--line", "#1e293b");
+    var cssInk = cssVar("--ink", FG), cssDim = cssVar("--dim", DIM);
+    var cssAcc = cssVar("--acc", "#38bdf8"), cssOk = cssVar("--ok", "#10b981");
+    var K = TX.kit(TX.theme(cssAcc)), V = K.V, tx = K.tx;
+    /* 高對比色彩：未選文字與連線在深底 >=4.5:1 */
+    var unSelTxt = K.mix(cssInk, cssDim, 0.22);
+    var unSelEdge = K.mix(cssDim, cssInk, 0.48);
     var row1 = ["system_query", "extract_pipe", "select_eval", "act_propose", "eval_metric", "act_verify"];
     var row2 = ["parse_ast", "cypher_hop", "hypo_rank", "sandbox_run", "reward_bp", "commit_node"];
+    var row1Short = ["QRY", "EXT", "SEL", "PRO", "EVL", "VRF"];
+    var row2Short = ["AST", "HOP", "RNK", "SBX", "RWD", "CMT"];
+    var lats = row1.map(function (_, idx) { return Math.round(45 + K.hh(idx, 4.4) * 145); });
+    var totalLat = lats.reduce(function (a, b) { return a + b; }, 0);
     var n = row1.length, nFrames = 12;
     return driver(nFrames, function (t) {
-      var s = fit(cv), c = s.c, w = s.w, h = s.h, f = K.infoFont(w), wide = w >= 540;
-      var phase = t / (nFrames - 1), pos = phase * n, act = Math.floor(pos) % n, sub = pos - Math.floor(pos);
-      var pad = wide ? 10 : 6, top = wide ? Math.round(f * 2.4) : 4;
-      if (wide) {
-        tx(c, "EXECUTION DAG // DUAL-TIER STATE PIPELINE", pad + 2, Math.round(f * 1.2), f, V.dim, "left", "700");
-        tx(c, "STAGE " + (act + 1) + " / " + n, w - pad - 2, Math.round(f * 1.2), f, V.acc2, "right", "600");
+      var s = fit(cv), c = s.c, w = s.w, h = s.h;
+      var dispW = (cv.clientWidth && cv.clientWidth > 0) ? cv.clientWidth : (cv.getBoundingClientRect ? cv.getBoundingClientRect().width : w);
+      var dispScale = (dispW > 0 && w > 0) ? Math.min(1, dispW / w) : 1;
+      var effScale = Math.max(0.45, dispScale);
+      var cardMode = dispScale < 0.85 || w < 540;
+      var wide = !cardMode && w >= 540;
+      var bodyF = Math.max(11, Math.ceil(11 / effScale), K.infoFont(w));
+      var kpiF = Math.max(14, Math.ceil(14 / effScale), bodyF + 2);
+      var _audItems = [], _audHdr = [];
+      function meas(str, sz, wt) {
+        c.font = (wt ? wt + " " : "") + sz + "px " + K.MONO;
+        return c.measureText(String(str)).width;
       }
-      var side = wide ? Math.round(w * 0.3) : 0;
-      var dag = { x: pad, y: top, w: w - pad * 2 - (side ? side + 6 : 0), h: wide ? h - top - pad : Math.round((h - top - pad) * 0.6) };
-      var inr = K.pane(c, dag, "DAG · 2 TIERS", n * 2 + " NODES");
-      K.dotGrid(c, inr.x, inr.y, inr.w, inr.h, wide ? 10 : 8, V.dot);
-      var stepX = inr.w / n, boxW = Math.max(18, stepX - (wide ? 14 : 6));
-      var boxH = Math.round(Math.max(f + 6, Math.min(wide ? 30 : 18, inr.h * 0.2)));
-      var yA = Math.round(inr.y + inr.h * 0.24 - boxH / 2), yB = Math.round(inr.y + inr.h * 0.76 - boxH / 2), ym = (yA + boxH + yB) / 2;
+      function drawT(str, x, y, sz, col, align, wt, isHdr, isKpi) {
+        tx(c, str, x, y, sz, col, align, wt);
+        var mw = meas(str, sz, wt);
+        var bx = align === "right" ? x - mw : (align === "center" ? x - mw / 2 : x);
+        var rec = { text: String(str), x: +bx.toFixed(1), y: +y.toFixed(1), w: +mw.toFixed(1), px: sz, effPx: +(sz * dispScale).toFixed(2), isKpi: !!isKpi, isHeader: !!isHdr };
+        _audItems.push(rec);
+        if (isHdr) _audHdr.push(rec);
+      }
+
+      var phase = t / (nFrames - 1), pos = phase * n, act = Math.floor(pos) % n, tgt = Math.min(act + 1, n - 1), sub = pos - Math.floor(pos);
+      var pad = wide ? 16 : 8;
+      var availW = w - pad * 2;
+      var hdrLeft = cardMode ? "DAG 雙層管線" : "EXECUTION DAG // 雙層狀態管線";
+      var hdrRight = cardMode ? ("S" + (act + 1) + "/" + n + " · " + lats[act] + "ms") : ("STAGE " + (act + 1) + " / " + n + " · " + lats[act] + "ms");
+      var hdrY1 = pad + Math.round(kpiF * 0.5);
+      var top = hdrY1 + Math.round(kpiF * 0.5) + 8;
+      if (meas(hdrLeft, kpiF, "700") + 8 + meas(hdrRight, kpiF, "700") <= availW) {
+        drawT(hdrLeft, pad, hdrY1, kpiF, cssInk, "left", "700", true, false);
+        drawT(hdrRight, w - pad, hdrY1, kpiF, V.acc3, "right", "700", true, true);
+      } else {
+        drawT(hdrLeft, pad, hdrY1, kpiF, cssInk, "left", "700", true, false);
+        var hdrY2 = hdrY1 + kpiF + 4;
+        drawT(hdrRight, w - pad, hdrY2, kpiF, V.acc3, "right", "700", true, true);
+        top = hdrY2 + Math.round(kpiF * 0.5) + 8;
+      }
+      top = Math.ceil(top / 8) * 8;
+
+      var side = wide ? Math.round(w * 0.30) : 0;
+      var dag = {
+        x: pad, y: top,
+        w: w - pad * 2 - (side ? side + 8 : 0),
+        h: wide ? (h - top - pad) : Math.round((h - top - pad - 8) * 0.60)
+      };
+      var inr = K.pane(c, dag);
+      K.dotGrid(c, inr.x, inr.y, inr.w, inr.h, wide ? 16 : 8, V.dot);
+      var dagHdrH = 8;
+      if (!cardMode) {
+        var dlTxt = "DAG · 2 TIERS (" + (n * 2) + " NODES)";
+        var drTxt = "ACTIVE PATH HIGHLIGHT";
+        drawT(dlTxt, dag.x + 8, dag.y + Math.round(bodyF * 0.65) + 4, bodyF, unSelTxt, "left", "700", true, false);
+        if (meas(dlTxt, bodyF, "700") + 8 + meas(drTxt, bodyF, "600") <= dag.w - 16) {
+          drawT(drTxt, dag.x + dag.w - 8, dag.y + Math.round(bodyF * 0.65) + 4, bodyF, V.acc3, "right", "600", true, false);
+        }
+        dagHdrH = bodyF + 12;
+      }
+
+      var graphTop = dag.y + dagHdrH, graphH = Math.max(48, dag.h - dagHdrH - 8);
+      var stepX = (inr.w - 8) / n, boxW = Math.max(22, stepX - (wide ? 16 : 8));
+      var boxH = Math.round(Math.max(cardMode ? bodyF + 10 : 30, Math.min(wide ? 48 : 42, graphH * 0.34)));
+      var yA = Math.round(graphTop + graphH * 0.26 - boxH / 2);
+      var yB = Math.round(graphTop + graphH * 0.74 - boxH / 2);
+      var ym = (yA + boxH + yB) / 2;
       var rad = wide ? 6 : 3, i;
-      function bx(k) { return Math.round(inr.x + k * stepX + (stepX - boxW) / 2); }
-      /* 同層邊：完成＝亮實線、未到＝虛線 */
+      function bx(k) { return Math.round(inr.x + 4 + k * stepX + (stepX - boxW) / 2); }
+
+      /* 1. 未選同層邊（對比 >=4.5:1） */
       for (i = 0; i < n - 1; i++) {
         [yA, yB].forEach(function (yy, ri) {
           var y0 = yy + boxH / 2 + 0.5;
-          c.strokeStyle = i < act ? V.acc2 : V.line2; c.lineWidth = 1;
-          if (i >= act) c.setLineDash([2, 2]);
-          K.ln(c, bx(i) + boxW, y0, bx(i + 1), y0); c.setLineDash([]);
+          var onAct = ri ? (i < tgt) : (i < act);
+          if (onAct) return;
+          c.strokeStyle = unSelEdge;
+          c.lineWidth = 1.4;
+          c.setLineDash([4, 3]);
+          K.ln(c, bx(i) + boxW, y0, bx(i + 1), y0);
+          c.setLineDash([]);
         });
       }
-      /* 跨層依賴：row1[i] → row2[i+1]（末節點直下），曼哈頓圓角走線，奇偶錯開兩條車道 */
+
+      /* 2. 未選跨層依賴邊（對比 >=4.5:1） */
       var paths = [];
       for (i = 0; i < n; i++) {
         var j = Math.min(i + 1, n - 1), xa = bx(i) + boxW * 0.35, xb = bx(j) + boxW * (j === i ? 0.35 : 0.65);
-        var lane = Math.round(ym + (i % 2 ? 1 : -1) * (wide ? 3 : 2)) + 0.5;
+        var lane = Math.round(ym + (i % 2 ? 1 : -1) * (wide ? 6 : 3)) + 0.5;
         paths[i] = j === i ? [[xa, yA + boxH], [xa, yB]] : [[xa, yA + boxH], [xa, lane], [xb, lane], [xb, yB]];
-        c.strokeStyle = i < act ? V.acc2 : (i === act ? V.acc : V.line2); c.lineWidth = 1;
-        if (i > act) c.setLineDash([2, 2]);
-        K.orthPath(c, paths[i], rad); c.setLineDash([]);
+        if (i !== act) {
+          c.strokeStyle = i < act ? V.acc2 : unSelEdge;
+          c.lineWidth = i < act ? 1.8 : 1.3;
+          if (i > act) c.setLineDash([4, 3]);
+          K.orthPath(c, paths[i], rad);
+          c.setLineDash([]);
+        }
       }
-      /* 節點 */
+
+      /* 3. 目前路徑整條高亮（上層 0..act + 跨層 act→tgt + 下層 0..tgt） */
+      c.save();
+      c.shadowColor = K.rgba(cssAcc, 0.75);
+      c.shadowBlur = 8;
+      c.strokeStyle = V.acc3;
+      c.lineWidth = 2.6;
+      for (i = 0; i < act; i++) {
+        K.ln(c, bx(i) + boxW, yA + boxH / 2 + 0.5, bx(i + 1), yA + boxH / 2 + 0.5);
+      }
+      for (i = 0; i < tgt; i++) {
+        K.ln(c, bx(i) + boxW, yB + boxH / 2 + 0.5, bx(i + 1), yB + boxH / 2 + 0.5);
+      }
+      K.orthPath(c, paths[act], rad);
+      c.restore();
+
+      /* 4. 節點繪製 */
       [row1, row2].forEach(function (row, ri) {
-        var yy = ri ? yB : yA;
+        var yy = ri ? yB : yA, curIdx = ri ? tgt : act;
+        var sRow = ri ? row2Short : row1Short;
         row.forEach(function (id, k) {
-          var x = bx(k), hot = k === act, done = k < act, wt = ri ? "400" : "600";
-          c.fillStyle = hot ? K.mix(V.pane, V.acc, 0.24) : (done ? K.mix(V.pane, V.acc, 0.1) : V.card);
-          K.roundRect(c, x, yy, boxW, boxH, 4); c.fill();
-          c.strokeStyle = hot ? V.acc3 : (done ? V.acc2 : V.line2); c.lineWidth = 1;
-          K.roundRect(c, x + 0.5, yy + 0.5, boxW - 1, boxH - 1, 4); c.stroke();
-          K.specEdge(c, x + 3, yy + 1, boxW - 6, hot ? 0.16 : 0.06);
-          if (hot && !ri) K.activeHalo(c, x, yy, boxW, boxH, wide ? 12 : 6);
-          var lc = hot ? V.ink : (done ? V.txt : V.dim), cx = x + boxW / 2, cy = yy + boxH / 2 + 0.5, parts = id.split("_");
-          c.font = wt + " " + f + "px " + K.MONO;
-          if (c.measureText(id).width > boxW - 6 && parts.length > 1 && boxH >= f * 2.2 + 4) {
-            tx(c, K.fitM(c, parts[0], boxW - 6, f, wt), cx, cy - f * 0.55, f, lc, "center", wt);
-            tx(c, K.fitM(c, parts.slice(1).join("_"), boxW - 6, f, wt), cx, cy + f * 0.55, f, lc, "center", wt);
-          } else tx(c, K.fitM(c, id, boxW - 6, f, wt), cx, cy, f, lc, "center", wt);
-          K.kvPort(c, x, yy + boxH / 2, done || hot); K.kvPort(c, x + boxW, yy + boxH / 2, done);
+          var x = bx(k), hot = k === curIdx, done = k < curIdx, wt = (hot || !ri) ? "700" : "600";
+          c.fillStyle = hot ? K.mix(cssCard, cssAcc, 0.30) : (done ? K.mix(cssCard, cssAcc, 0.14) : cssCard);
+          K.roundRect(c, x, yy, boxW, boxH, 6);
+          c.fill();
+          c.strokeStyle = hot ? V.acc3 : (done ? cssAcc : unSelEdge);
+          c.lineWidth = hot ? 2.2 : (done ? 1.6 : 1.3);
+          K.roundRect(c, x + 0.5, yy + 0.5, boxW - 1, boxH - 1, 6);
+          c.stroke();
+          K.specEdge(c, x + 4, yy + 1, boxW - 8, hot ? 0.22 : 0.08);
+          if (hot) K.activeHalo(c, x, yy, boxW, boxH, wide ? 10 : 6);
+
+          var lc = hot ? cssInk : (done ? cssInk : unSelTxt);
+          var cx = x + boxW / 2, cy = yy + boxH / 2 + 0.5;
+          var nf = bodyF;
+          if (cardMode) {
+            drawT(sRow[k], cx, cy, nf, lc, "center", wt, false, false);
+          } else {
+            var parts = id.split("_");
+            c.font = wt + " " + nf + "px " + K.MONO;
+            if (c.measureText(id).width > boxW - 8 && parts.length > 1 && boxH >= nf * 2.1 + 4) {
+              drawT(K.fitM(c, parts[0], boxW - 8, nf, wt), cx, cy - nf * 0.55, nf, lc, "center", wt, false, false);
+              drawT(K.fitM(c, parts.slice(1).join("_"), boxW - 8, nf, wt), cx, cy + nf * 0.55, nf, lc, "center", wt, false, false);
+            } else {
+              drawT(K.fitM(c, id, boxW - 8, nf, wt), cx, cy, nf, lc, "center", wt, false, false);
+            }
+          }
+          K.kvPort(c, x, yy + boxH / 2, done || hot);
+          K.kvPort(c, x + boxW, yy + boxH / 2, done || hot);
         });
       });
-      K.hotPacket(c, paths[act], sub, V.acc3, wide ? 2.6 : 1.8);
-      /* 右側（窄版下方）：STAGE SPEC 鍵值＋TRACE 顯影 */
-      var rest = wide ? { x: dag.x + dag.w + 6, y: top, w: side, h: h - top - pad } : { x: pad, y: dag.y + dag.h + 4, w: w - pad * 2, h: h - dag.y - dag.h - 4 - pad };
-      var specB = wide ? { x: rest.x, y: rest.y, w: rest.w, h: Math.round(rest.h * 0.56) } : { x: rest.x, y: rest.y, w: Math.round(rest.w * 0.56), h: rest.h };
-      var devB = wide ? { x: rest.x, y: specB.y + specB.h + 6, w: rest.w, h: rest.h - specB.h - 6 } : { x: specB.x + specB.w + 4, y: rest.y, w: rest.w - specB.w - 4, h: rest.h };
-      var si = K.pane(c, specB, "STAGE SPEC", "S" + (act + 1));
-      var lat = Math.round(40 + K.hh(act, 4.4) * 160);
-      K.kvBlock(c, si, [["node", row1[act], true], ["tier-2", row2[act]], ["deps", act ? row1[act - 1] : "—"],
-        ["latency", lat + " ms"], ["done", act + "/" + n], ["retry", String(Math.floor(K.hh(act, 9.1) * 3))]], f, specB.x);
-      var di = K.pane(c, devB, "TRACE PREVIEW", Math.round(phase * 100) + "%");
-      K.develop(c, di, phase, function (cc, col) {
-        var rh = Math.max(3, Math.floor((di.h - 4) / n));
-        for (var q = 0; q < n; q++) {
-          var x0 = di.x + 3 + (di.w - 6) * (q / n) * 0.82, ww = Math.max(4, (di.w - 6) * (0.12 + K.hh(q, 2.7) * 0.14));
-          var by = Math.round(di.y + 2 + q * rh + rh / 2), bh = Math.max(2, Math.min(6, Math.round(rh * 0.4)));
-          cc.strokeStyle = col; cc.globalAlpha *= 0.35; K.ln(cc, di.x + 3, by + 0.5, di.x + di.w - 3, by + 0.5); cc.globalAlpha /= 0.35;
-          cc.fillStyle = col; K.roundRect(cc, Math.round(x0), by - bh / 2, Math.round(ww), bh, 1.5); cc.fill();
+
+      K.hotPacket(c, paths[act], sub, V.acc3, wide ? 3.2 : 2.2);
+
+      /* 5. 右側（窄版下方）：STAGE SPEC + 執行時間軸（取代原空白 TRACE 面板） */
+      var rest = wide
+        ? { x: dag.x + dag.w + 8, y: dag.y, w: side, h: dag.h }
+        : { x: pad, y: dag.y + dag.h + 8, w: w - pad * 2, h: h - dag.y - dag.h - 8 - pad };
+      var specB = wide
+        ? { x: rest.x, y: rest.y, w: rest.w, h: Math.round(rest.h * 0.42) }
+        : { x: rest.x, y: rest.y, w: Math.round(rest.w * 0.46), h: rest.h };
+      var tlB = wide
+        ? { x: rest.x, y: specB.y + specB.h + 8, w: rest.w, h: rest.h - specB.h - 8 }
+        : { x: specB.x + specB.w + 8, y: rest.y, w: rest.w - specB.w - 8, h: rest.h };
+
+      var si = K.pane(c, specB);
+      var spHdrY = specB.y + Math.round(kpiF * 0.55) + 4;
+      var spL = cardMode ? "STAGE" : "STAGE SPEC";
+      var spR = "S" + (act + 1);
+      if (meas(spL, bodyF, "700") + 8 + meas(spR, kpiF, "700") <= specB.w - 16) {
+        drawT(spL, specB.x + 8, spHdrY, bodyF, unSelTxt, "left", "700", true, false);
+        drawT(spR, specB.x + specB.w - 8, spHdrY, kpiF, V.acc3, "right", "700", true, true);
+      } else {
+        drawT(spR, specB.x + 8, spHdrY, kpiF, V.acc3, "left", "700", true, true);
+      }
+      if (cardMode) {
+        var r1Y = spHdrY + Math.round((kpiF + bodyF) * 0.5) + 6;
+        var r2Y = r1Y + bodyF + 6;
+        drawT(K.fitM(c, row1[act], si.w - 12, bodyF, "600"), si.x + 6, r1Y, bodyF, cssInk, "left", "600", false, false);
+        if (r2Y + bodyF * 0.5 <= si.y + si.h - 2) {
+          drawT(lats[act] + " ms", si.x + 6, r2Y, kpiF, V.acc3, "left", "700", false, true);
         }
-      });
+      } else {
+        var kvRows = [
+          ["node", row1[act], true],
+          ["tier-2", row2[tgt], false],
+          ["latency", lats[act] + " ms", true],
+          ["done", (act + 1) + " / " + n, false]
+        ];
+        K.kvBlock(c, { x: si.x + 4, y: si.y + bodyF + 14, w: si.w - 8, h: si.h - bodyF - 18 }, kvRows, bodyF, specB.x);
+        kvRows.forEach(function (kr, ki) {
+          var ky = si.y + bodyF + 14 + (ki + 0.5) * ((si.h - bodyF - 18) / kvRows.length);
+          _audItems.push({ text: kr[0], x: si.x + 8, y: +ky.toFixed(1), w: +meas(kr[0], bodyF, "").toFixed(1), px: bodyF, effPx: +(bodyF * dispScale).toFixed(2), isKpi: false, isHeader: false });
+          _audItems.push({ text: kr[1], x: si.x + si.w - 8, y: +ky.toFixed(1), w: +meas(kr[1], bodyF, "600").toFixed(1), px: bodyF, effPx: +(bodyF * dispScale).toFixed(2), isKpi: false, isHeader: false });
+        });
+      }
+
+      var ti = K.pane(c, tlB);
+      var tlHdrY = tlB.y + Math.round(bodyF * 0.55) + 4;
+      var tlL = cardMode ? "TIMELINE" : "執行時間軸 TIMELINE";
+      var tlR = totalLat + "ms";
+      if (meas(tlL, bodyF, "700") + 8 + meas(tlR, bodyF, "700") <= tlB.w - 16) {
+        drawT(tlL, tlB.x + 8, tlHdrY, bodyF, unSelTxt, "left", "700", true, false);
+        drawT(tlR, tlB.x + tlB.w - 8, tlHdrY, bodyF, V.acc3, "right", "700", true, false);
+      } else {
+        drawT(tlR, tlB.x + tlB.w - 8, tlHdrY, bodyF, V.acc3, "right", "700", true, false);
+      }
+      var tlTop = tlHdrY + Math.round(bodyF * 0.5) + 6, tlH = Math.max(24, ti.y + ti.h - tlTop - 4);
+      var rH = tlH / n;
+      var cumMs = 0;
+      if (cardMode) {
+        var trackX = ti.x + 8, trackW = Math.max(32, ti.w - 16);
+        for (var qc = 0; qc < n; qc++) {
+          var ryc = tlTop + qc * rH + rH / 2;
+          var isQCAct = qc === act, isQCDone = qc < act;
+          c.fillStyle = V.track;
+          K.roundRect(c, trackX, ryc - 3, trackW, 6, 2);
+          c.fill();
+          var bxc = trackX + (cumMs / totalLat) * trackW;
+          var bwc = Math.max(6, (lats[qc] / totalLat) * trackW);
+          c.fillStyle = isQCAct ? cssAcc : (isQCDone ? cssOk : unSelEdge);
+          K.roundRect(c, bxc, ryc - 3, bwc, 6, 2);
+          c.fill();
+          cumMs += lats[qc];
+        }
+      } else {
+        var lblW = Math.max(28, Math.ceil(meas("S6", bodyF, "700")) + 8);
+        var valW = Math.max(52, Math.ceil(meas("999ms", bodyF, "700")) + 8);
+        var trackX2 = ti.x + 8 + lblW, trackW2 = Math.max(32, ti.w - 16 - lblW - valW);
+        for (var q = 0; q < n; q++) {
+          var ry = tlTop + q * rH + rH / 2;
+          var isQAct = q === act, isQDone = q < act;
+          drawT("S" + (q + 1), ti.x + 8, ry, bodyF, isQAct ? V.acc3 : (isQDone ? cssInk : unSelTxt), "left", isQAct ? "700" : "600", false, false);
+          c.fillStyle = V.track;
+          K.roundRect(c, trackX2, ry - 4, trackW2, 8, 2);
+          c.fill();
+          var bx0 = trackX2 + (cumMs / totalLat) * trackW2;
+          var bw0 = Math.max(6, (lats[q] / totalLat) * trackW2);
+          c.fillStyle = isQAct ? cssAcc : (isQDone ? cssOk : unSelEdge);
+          K.roundRect(c, bx0, ry - 4, bw0, 8, 2);
+          c.fill();
+          drawT(lats[q] + "ms", ti.x + ti.w - 8, ry, bodyF, isQAct ? cssInk : unSelTxt, "right", isQAct ? "700" : "500", false, false);
+          cumMs += lats[q];
+        }
+      }
+
+      var hdrOverlaps = [];
+      for (var hi = 0; hi < _audHdr.length; hi++) {
+        for (var hj = hi + 1; hj < _audHdr.length; hj++) {
+          var ha = _audHdr[hi], hb = _audHdr[hj];
+          if (Math.abs(ha.y - hb.y) < Math.max(ha.px, hb.px) * 0.85 && ha.x < hb.x + hb.w && hb.x < ha.x + ha.w) {
+            hdrOverlaps.push([ha.text, hb.text]);
+          }
+        }
+      }
+      var minEff = _audItems.reduce(function (m, it) { return Math.min(m, it.effPx); }, Infinity);
+      var kpiList = _audItems.filter(function (it) { return it.isKpi; });
+      var minKpiEff = kpiList.reduce(function (m, it) { return Math.min(m, it.effPx); }, Infinity);
+      cv.__a23TextAudit = { id: 44, scale: +dispScale.toFixed(4), clientW: +dispW.toFixed(1), logicW: w, minEffPx: isFinite(minEff) ? minEff : 0, minKpiEffPx: isFinite(minKpiEff) ? minKpiEff : 0, headerOverlaps: hdrOverlaps, headerItems: _audHdr, itemCount: _audItems.length };
+      if (cv.dataset) cv.dataset.a23Audit = JSON.stringify(cv.__a23TextAudit);
+
       return "Step " + (act + 1) + "/" + n;
     }, o);
   }
